@@ -123,11 +123,12 @@
       .breakdown { margin: 0; padding-left: 1.2em; font-size: 1.02rem; line-height: 1.65; }
       .breakdown .sum { font-weight: 800; }
 
-      .traffic-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+      .traffic-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(102px, 1fr)); gap: 8px; margin-bottom: 14px; }
       .traffic-tab {
         appearance: none; border: 2px solid var(--line); background: var(--surface); color: var(--ink);
-        border-radius: 12px; padding: 12px 8px; font-weight: 800; font-size: 1.05rem; min-height: 54px; line-height: 1.3;
+        border-radius: 12px; padding: 10px 6px; font-weight: 800; font-size: 1.02rem; min-height: 54px; line-height: 1.3;
       }
+      .panel-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
       .traffic-tab small { display: block; font-weight: 500; color: var(--muted); font-size: .82rem; }
       .traffic-tab[aria-selected="true"] { border-color: var(--accent); background: var(--accent-soft); }
       .traffic-tab[aria-selected="true"] small { color: var(--ink); }
@@ -202,7 +203,7 @@
   <body>
     <main>
       <h1>TimeMasterhk</h1>
-      <p class="sub">幾點要出門？揀去邊、入開始時間，即刻計好幾點開始準備、幾點出門。仲可以喺「交通實況」查九巴同地鐵實時到站時間，睇下一班車趕唔趕得切。</p>
+      <p class="sub">幾點要出門？揀去邊、入開始時間，即刻計好幾點開始準備、幾點出門。仲可以喺「交通實況」查九巴、城巴、地鐵、輕鐵、小巴、電車同渡輪嘅到站實況，睇下一班車趕唔趕得切。</p>
 
       <div role="group" aria-label="揀去邊">
         <div class="presets">
@@ -285,8 +286,13 @@
       <section class="card" aria-label="交通實況">
         <h2>交通實況</h2>
         <div class="traffic-tabs" role="tablist" aria-label="揀交通工具">
-          <button type="button" class="traffic-tab" id="tabKmb" role="tab" aria-selected="true" aria-controls="panelKmb">九巴到站實況<small>巴士下一班幾時到</small></button>
-          <button type="button" class="traffic-tab" id="tabMtr" role="tab" aria-selected="false" aria-controls="panelMtr">地鐵到站實況<small>港鐵下一班幾時到</small></button>
+          <button type="button" class="traffic-tab" id="tabKmb" data-traffic="kmb" role="tab" aria-selected="true" aria-controls="panelKmb">九巴<small>下一班幾時到</small></button>
+          <button type="button" class="traffic-tab" id="tabCtb" data-traffic="ctb" role="tab" aria-selected="false" aria-controls="panelCtb">城巴<small>下一班幾時到</small></button>
+          <button type="button" class="traffic-tab" id="tabMtr" data-traffic="mtr" role="tab" aria-selected="false" aria-controls="panelMtr">地鐵<small>下一班幾時到</small></button>
+          <button type="button" class="traffic-tab" id="tabLrt" data-traffic="lrt" role="tab" aria-selected="false" aria-controls="panelLrt">輕鐵<small>下一班幾時到</small></button>
+          <button type="button" class="traffic-tab" id="tabGmb" data-traffic="gmb" role="tab" aria-selected="false" aria-controls="panelGmb">小巴<small>專線小巴實況</small></button>
+          <button type="button" class="traffic-tab" id="tabTram" data-traffic="tram" role="tab" aria-selected="false" aria-controls="panelTram">電車<small>下一班幾時到</small></button>
+          <button type="button" class="traffic-tab" id="tabFerry" data-traffic="ferry" role="tab" aria-selected="false" aria-controls="panelFerry">渡輪<small>下一班船實況</small></button>
         </div>
         <div id="panelKmb" role="tabpanel" aria-labelledby="tabKmb">
         <div class="kmb-head">
@@ -347,6 +353,168 @@
         <div id="mtrList"></div>
         <p class="kmb-status" id="mtrStatus" aria-live="polite">載入緊地鐵班次…</p>
         </div>
+
+        <div id="panelCtb" role="tabpanel" aria-labelledby="tabCtb" hidden>
+        <div class="kmb-head">
+          <h3><span class="live-dot" aria-hidden="true"></span>城巴實時到站</h3>
+          <button type="button" class="refresh-btn" id="ctbRefresh">更新到站時間</button>
+        </div>
+        <p class="kmb-status" style="margin-top:6px">入城巴路線號碼，揀方向同上車站，就會顯示下一班車幾時到，同埋你最遲幾點要出門先趕得切。</p>
+        <div class="route-row">
+          <label class="field" for="ctbRouteInput">路線號碼
+            <span class="hint">例如 1、720、962</span>
+            <input type="text" id="ctbRouteInput" value="1" maxlength="6" autocomplete="off" autocapitalize="characters" />
+          </label>
+          <button type="button" class="action-btn" id="ctbRouteSearch" style="min-height:54px">查路線</button>
+        </div>
+        <div class="dir-options" id="ctbDirOptions" role="group" aria-label="揀城巴方向"></div>
+        <div class="kmb-grid">
+          <label class="field" for="ctbStopSelect">上車站
+            <span class="hint">你平時喺邊個站上車</span>
+            <select id="ctbStopSelect"><option value="">撳「查路線」載入車站</option></select>
+          </label>
+          <div class="field">行去車站要幾耐？
+            <span class="hint">由屋企門口行到站</span>
+            <div class="stepper">
+              <button type="button" data-walk="ctb:-1" aria-label="減少步行去城巴站時間">−</button>
+              <div class="value" id="walkValueCtb">5 分鐘</div>
+              <button type="button" data-walk="ctb:1" aria-label="增加步行去城巴站時間">＋</button>
+            </div>
+          </div>
+        </div>
+        <ul class="eta-list" id="ctbEtaList"></ul>
+        <p class="kmb-status" id="ctbStatus" aria-live="polite">撳入嚟就會載入 1 號城巴路線。</p>
+        </div>
+
+        <div id="panelLrt" role="tabpanel" aria-labelledby="tabLrt" hidden>
+        <div class="kmb-head">
+          <h3><span class="live-dot" aria-hidden="true"></span>輕鐵實時到站</h3>
+          <button type="button" class="refresh-btn" id="lrtRefresh">更新到站時間</button>
+        </div>
+        <p class="kmb-status" style="margin-top:6px">揀輕鐵站，就會顯示各個月台下一班車幾時到，同埋你最遲幾點要出門先趕得切。</p>
+        <div class="kmb-grid">
+          <label class="field" for="lrtStation">上車站
+            <span class="hint">屯門、元朗、天水圍一帶</span>
+            <select id="lrtStation"></select>
+          </label>
+          <div class="field">行去車站要幾耐？
+            <span class="hint">由屋企門口行到站</span>
+            <div class="stepper">
+              <button type="button" data-walk="lrt:-1" aria-label="減少步行去輕鐵站時間">−</button>
+              <div class="value" id="walkValueLrt">5 分鐘</div>
+              <button type="button" data-walk="lrt:1" aria-label="增加步行去輕鐵站時間">＋</button>
+            </div>
+          </div>
+        </div>
+        <div id="lrtList"></div>
+        <p class="kmb-status" id="lrtStatus" aria-live="polite">撳入嚟就會載入輕鐵班次。</p>
+        </div>
+
+        <div id="panelGmb" role="tabpanel" aria-labelledby="tabGmb" hidden>
+        <div class="kmb-head">
+          <h3><span class="live-dot" aria-hidden="true"></span>專線小巴實時到站</h3>
+          <button type="button" class="refresh-btn" id="gmbRefresh">更新到站時間</button>
+        </div>
+        <p class="kmb-status" style="margin-top:6px">揀地區，入小巴路線號碼，再揀方向同上車站，就會顯示下一班車幾時到。部分小巴路線未提供實時到站，會喺下面講明。</p>
+        <div class="kmb-grid">
+          <label class="field" for="gmbRegion">地區
+            <span class="hint">小巴分港島、九龍、新界</span>
+            <select id="gmbRegion">
+              <option value="HKI">港島</option>
+              <option value="KLN" selected>九龍</option>
+              <option value="NT">新界</option>
+            </select>
+          </label>
+          <div class="route-row">
+            <label class="field" for="gmbRouteInput">路線號碼
+              <span class="hint">例如 2、44、101M</span>
+              <input type="text" id="gmbRouteInput" value="2" maxlength="6" autocomplete="off" autocapitalize="characters" />
+            </label>
+            <button type="button" class="action-btn" id="gmbRouteSearch" style="min-height:54px">查路線</button>
+          </div>
+        </div>
+        <div class="dir-options" id="gmbDirOptions" role="group" aria-label="揀小巴方向"></div>
+        <div class="kmb-grid">
+          <label class="field" for="gmbStopSelect">上車站
+            <span class="hint">你平時喺邊個站上車</span>
+            <select id="gmbStopSelect"><option value="">撳「查路線」載入車站</option></select>
+          </label>
+          <div class="field">行去車站要幾耐？
+            <span class="hint">由屋企門口行到站</span>
+            <div class="stepper">
+              <button type="button" data-walk="gmb:-1" aria-label="減少步行去小巴站時間">−</button>
+              <div class="value" id="walkValueGmb">5 分鐘</div>
+              <button type="button" data-walk="gmb:1" aria-label="增加步行去小巴站時間">＋</button>
+            </div>
+          </div>
+        </div>
+        <ul class="eta-list" id="gmbEtaList"></ul>
+        <p class="kmb-status" id="gmbStatus" aria-live="polite">撳入嚟就會載入九龍 2 號小巴路線。</p>
+        </div>
+
+        <div id="panelTram" role="tabpanel" aria-labelledby="tabTram" hidden>
+        <div class="kmb-head">
+          <h3><span class="live-dot" aria-hidden="true"></span>電車到站實況</h3>
+          <button type="button" class="refresh-btn" id="tramRefresh">更新到站時間</button>
+        </div>
+        <p class="kmb-status" style="margin-top:6px">揀方向同電車站，查下一班電車幾時到。</p>
+        <div class="dir-options" role="group" aria-label="揀電車方向">
+          <button type="button" class="dir-btn" id="tramWest" aria-pressed="true">西行<small>往堅尼地城方向</small></button>
+          <button type="button" class="dir-btn" id="tramEast" aria-pressed="false">東行<small>往筲箕灣方向</small></button>
+        </div>
+        <div class="kmb-grid">
+          <label class="field" for="tramStation">上車站
+            <span class="hint">港島電車站</span>
+            <select id="tramStation"></select>
+          </label>
+          <div class="field">行去車站要幾耐？
+            <span class="hint">由屋企門口行到站</span>
+            <div class="stepper">
+              <button type="button" data-walk="tram:-1" aria-label="減少步行去電車站時間">−</button>
+              <div class="value" id="walkValueTram">5 分鐘</div>
+              <button type="button" data-walk="tram:1" aria-label="增加步行去電車站時間">＋</button>
+            </div>
+          </div>
+        </div>
+        <ul class="eta-list" id="tramEtaList"></ul>
+        <p class="kmb-status" id="tramStatus" aria-live="polite">撳入嚟就會查下一班電車。</p>
+        <div class="panel-actions">
+          <a class="action-btn secondary" href="https://www.hktramways.com/en/schedules-fares" target="_blank" rel="noopener">電車官方班次同車費</a>
+        </div>
+        </div>
+
+        <div id="panelFerry" role="tabpanel" aria-labelledby="tabFerry" hidden>
+        <div class="kmb-head">
+          <h3><span class="live-dot" aria-hidden="true"></span>渡輪到站實況</h3>
+          <button type="button" class="refresh-btn" id="ferryRefresh">更新到站時間</button>
+        </div>
+        <p class="kmb-status" style="margin-top:6px">揀航線同方向，就會顯示行緊嗰班船幾時開出、預計幾時到達目的地碼頭。</p>
+        <label class="field" for="ferryRoute" style="margin-top:10px">航線（港九小輪）
+          <span class="hint">中環來往南丫島、坪洲</span>
+          <select id="ferryRoute">
+            <option value="1">中環 ↔ 索罟灣</option>
+            <option value="2" selected>中環 ↔ 榕樹灣</option>
+            <option value="3">中環 ↔ 坪洲</option>
+            <option value="4">坪洲 ↔ 喜靈洲</option>
+          </select>
+        </label>
+        <div class="dir-options" id="ferryDirOptions" role="group" aria-label="揀渡輪方向"></div>
+        <div class="field" style="margin-top:12px">行去碼頭要幾耐？
+          <span class="hint">由屋企門口行到碼頭</span>
+          <div class="stepper">
+            <button type="button" data-walk="ferry:-1" aria-label="減少步行去碼頭時間">−</button>
+            <div class="value" id="walkValueFerry">10 分鐘</div>
+            <button type="button" data-walk="ferry:1" aria-label="增加步行去碼頭時間">＋</button>
+          </div>
+        </div>
+        <ul class="eta-list" id="ferryEtaList"></ul>
+        <p class="kmb-status" id="ferryStatus" aria-live="polite">撳入嚟就會載入渡輪實況。</p>
+        <p class="kmb-status">上面嘅實況涵蓋港九小輪四條航線。新渡輪（長洲、梅窩、北角來往紅磡／九龍城、橫水渡）同天星小輪（中環／灣仔來往尖沙咀）暫時未開放即時到站數據俾其他網站直接讀取，嗰啲航線請睇船期表，計下一班船幾點開：</p>
+        <div class="panel-actions">
+          <a class="action-btn secondary" href="https://www.starferry.com.hk/tc/service" target="_blank" rel="noopener">天星小輪官方船期</a>
+          <a class="action-btn secondary" href="https://www.publictransport.hk/ferries" target="_blank" rel="noopener">其他渡輪航線船期表</a>
+        </div>
+        </div>
       </section>
 
       <section class="card" aria-label="點計出嚟">
@@ -361,7 +529,7 @@
       </section>
 
       <p class="note"><strong>提提你：</strong>呢頁只係幫你計時間，唔會自動幫你 set 鬧鐘。計好之後，撳上面加入行事曆，或者自己喺手機時鐘 set 返「開始準備」同「出門」兩個鬧鐘。</p>
-      <p class="source">巴士到站時間來自九巴開放數據（data.etabus.gov.hk）；地鐵班次來自港鐵開放數據（data.gov.hk）。兩者約每 30 秒自動更新，實際到站以現場情況為準。</p>
+      <p class="source">到站時間來自各營運商開放數據：九巴（data.etabus.gov.hk）、城巴／地鐵／輕鐵（data.gov.hk）、專線小巴（data.etagmb.gov.hk）、港九小輪（hkkfeta.com）；電車實況由香港電車提供。數據約每 30 秒自動更新，實際到站以現場情況為準。</p>
     </main>
 
     <script>
@@ -857,16 +1025,70 @@
       });
 
       /* ---------- 交通實況分頁 ---------- */
+      var trafficNow = "kmb";
+      var trafficLoaded = { kmb: true, mtr: true };
       function showTraffic(which) {
-        var isKmb = which === "kmb";
-        document.getElementById("tabKmb").setAttribute("aria-selected", isKmb ? "true" : "false");
-        document.getElementById("tabMtr").setAttribute("aria-selected", isKmb ? "false" : "true");
-        document.getElementById("panelKmb").hidden = !isKmb;
-        document.getElementById("panelMtr").hidden = isKmb;
-        if (!isKmb) fetchMtr();
+        trafficNow = which;
+        document.querySelectorAll(".traffic-tab").forEach(function (b) {
+          b.setAttribute("aria-selected", b.getAttribute("data-traffic") === which ? "true" : "false");
+        });
+        ["Kmb", "Ctb", "Mtr", "Lrt", "Gmb", "Tram", "Ferry"].forEach(function (name) {
+          document.getElementById("panel" + name).hidden = name.toLowerCase() !== which;
+        });
+        if (which === "mtr") fetchMtr();
+        if (!trafficLoaded[which]) {
+          trafficLoaded[which] = true;
+          if (which === "ctb") searchCtbRoute();
+          if (which === "lrt") fetchLrt();
+          if (which === "gmb") searchGmbRoute();
+          if (which === "tram") fetchTram();
+          if (which === "ferry") fetchFerry();
+        }
       }
-      document.getElementById("tabKmb").addEventListener("click", function () { showTraffic("kmb"); });
-      document.getElementById("tabMtr").addEventListener("click", function () { showTraffic("mtr"); });
+      document.querySelectorAll(".traffic-tab").forEach(function (b) {
+        b.addEventListener("click", function () { showTraffic(b.getAttribute("data-traffic")); });
+      });
+
+      /* ---------- 共用：步行時間 + 到站列表 ---------- */
+      var walkMins = { ctb: 5, lrt: 5, gmb: 5, tram: 5, ferry: 10 };
+      var walkRender = {};
+      document.querySelectorAll("[data-walk]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var parts = b.getAttribute("data-walk").split(":");
+          var key = parts[0];
+          walkMins[key] = Math.max(0, Math.min(90, walkMins[key] + parseInt(parts[1], 10)));
+          document.getElementById("walkValue" + key.charAt(0).toUpperCase() + key.slice(1)).textContent = walkMins[key] + " 分鐘";
+          if (walkRender[key]) walkRender[key]();
+        });
+      });
+      function etaItemHtml(item, walk) {
+        var now = new Date();
+        var mins = item.mins;
+        if (mins == null && item.eta) mins = Math.max(0, Math.round((item.eta - now) / 60000));
+        var leaveHtml;
+        if (item.eta) {
+          var leaveBy = new Date(item.eta.getTime() - walk * 60000);
+          leaveHtml = leaveBy <= now
+            ? '<span class="leave missed">趕唔切呢班，要搭下一班</span>'
+            : '<span class="leave">最遲 ' + fmtClock(leaveBy) + " 出門</span>（行 " + walk + " 分鐘去站）";
+        } else {
+          leaveHtml = '<span class="leave">預計 ' + mins + " 分鐘後到</span>";
+        }
+        if (item.headline) leaveHtml = item.headline;
+        return '<li class="' + (item.next ? "next" : "") + '">' +
+          '<div class="eta-mins"><div class="n">' + (mins === 0 ? "即將" : mins) + '</div><div class="u">' + (mins === 0 ? "到站" : "分鐘") + "</div></div>" +
+          '<div class="eta-info">' + leaveHtml + "<small>" + item.small + "</small></div></li>";
+      }
+      function setStatus(el, msg, isError) {
+        el.textContent = msg;
+        el.className = "kmb-status" + (isError ? " error" : "");
+      }
+      function jsonFetch(url) {
+        return fetch(url, { headers: { accept: "application/json" } }).then(function (res) {
+          if (!res.ok) throw new Error("http " + res.status);
+          return res.json();
+        });
+      }
 
       /* ---------- 地鐵實時到站（港鐵開放數據，瀏覽器直接讀取） ---------- */
       var MTR_LINES = [
@@ -1015,13 +1237,593 @@
         if (mtr.data) renderMtr();
       });
 
+      /* ---------- 城巴實時到站（政府開放數據，瀏覽器直接讀取） ---------- */
+      var CTB = "https://rt.data.gov.hk/v2/transport/citybus";
+      var ctb = { route: "", dir: "O", directions: [], stopId: "", etas: [], generatedAt: null, loading: false };
+      var ctbStopCache = {};
+      var ctbStatus = document.getElementById("ctbStatus");
+      var ctbEtaList = document.getElementById("ctbEtaList");
+      var ctbStopSelect = document.getElementById("ctbStopSelect");
+      var ctbRouteInput = document.getElementById("ctbRouteInput");
+
+      function ctbDirection() {
+        for (var i = 0; i < ctb.directions.length; i++) {
+          if (ctb.directions[i].dir === ctb.dir) return ctb.directions[i];
+        }
+        return ctb.directions[0] || null;
+      }
+      function renderCtbDirections() {
+        var wrap = document.getElementById("ctbDirOptions");
+        wrap.innerHTML = "";
+        ctb.directions.forEach(function (d) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "dir-btn";
+          btn.setAttribute("aria-pressed", d.dir === ctb.dir ? "true" : "false");
+          btn.innerHTML = "往 " + esc(d.destTc) + "<small>由 " + esc(d.origTc) + " 開出</small>";
+          btn.addEventListener("click", function () {
+            if (ctb.dir === d.dir) return;
+            ctb.dir = d.dir;
+            renderCtbDirections();
+            renderCtbStops();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+      function renderCtbStops() {
+        var d = ctbDirection();
+        ctbStopSelect.innerHTML = "";
+        if (!d || !d.stops.length) {
+          ctbStopSelect.innerHTML = '<option value="">冇車站資料</option>';
+          ctb.stopId = "";
+          ctbEtaList.innerHTML = "";
+          return;
+        }
+        d.stops.forEach(function (s) {
+          var opt = document.createElement("option");
+          opt.value = s.stopId;
+          opt.textContent = s.seq + ". " + (ctbStopCache[s.stopId] || s.stopId);
+          ctbStopSelect.appendChild(opt);
+        });
+        ctb.stopId = d.stops[0].stopId;
+        ctbStopSelect.value = ctb.stopId;
+        fetchCtbEta();
+      }
+      function searchCtbRoute() {
+        var route = (ctbRouteInput.value || "").trim().toUpperCase();
+        ctbRouteInput.value = route;
+        if (!/^[0-9A-Z]{1,6}$/.test(route)) {
+          setStatus(ctbStatus, "入返正確嘅城巴路線號碼，例如 1、720、962。", true);
+          return;
+        }
+        if (ctb.loading) return;
+        ctb.loading = true;
+        setStatus(ctbStatus, "查緊城巴 " + route + " 號路線…");
+        ctbEtaList.innerHTML = "";
+        jsonFetch(CTB + "/route/CTB/" + route).then(function (json) {
+          var r = (json && json.data) || {};
+          if (!r.route) throw new Error("notfound");
+          return Promise.all(["outbound", "inbound"].map(function (dirName) {
+            return jsonFetch(CTB + "/route-stop/CTB/" + route + "/" + dirName)
+              .then(function (j) { return (j && j.data) || []; })
+              .catch(function () { return []; });
+          })).then(function (lists) {
+            var dirs = [];
+            if (lists[0].length) dirs.push({ dir: "O", origTc: r.orig_tc || "", destTc: r.dest_tc || "", stops: lists[0] });
+            if (lists[1].length) dirs.push({ dir: "I", origTc: r.dest_tc || "", destTc: r.orig_tc || "", stops: lists[1] });
+            dirs.forEach(function (d) {
+              d.stops = d.stops.map(function (row) {
+                return { seq: parseInt(row.seq, 10) || 0, stopId: row.stop };
+              }).filter(function (s) { return s.stopId; }).sort(function (a, b) { return a.seq - b.seq; });
+            });
+            if (!dirs.length) throw new Error("notfound");
+            ctb.route = route;
+            ctb.directions = dirs;
+            ctb.dir = dirs[0].dir;
+            var ids = [];
+            dirs.forEach(function (d) { d.stops.forEach(function (s) { if (ids.indexOf(s.stopId) < 0) ids.push(s.stopId); }); });
+            setStatus(ctbStatus, "載入緊車站名…");
+            var missing = ids.filter(function (id) { return !ctbStopCache[id]; });
+            var chain = Promise.resolve();
+            for (var i = 0; i < missing.length; i += 12) {
+              (function (chunk) {
+                chain = chain.then(function () {
+                  return Promise.all(chunk.map(function (id) {
+                    return jsonFetch(CTB + "/stop/" + id).then(function (j) {
+                      ctbStopCache[id] = ((j && j.data) || {}).name_tc || id;
+                    }).catch(function () { ctbStopCache[id] = id; });
+                  }));
+                });
+              })(missing.slice(i, i + 12));
+            }
+            return chain.then(function () {
+              renderCtbDirections();
+              renderCtbStops();
+            });
+          });
+        }).catch(function (err) {
+          ctb.directions = [];
+          renderCtbDirections();
+          ctbStopSelect.innerHTML = '<option value="">搵唔到車站</option>';
+          setStatus(ctbStatus, err && err.message === "notfound"
+            ? "搵唔到城巴 " + route + " 號路線，檢查吓號碼啱唔啱。"
+            : "城巴數據暫時拎唔到，檢查吓網絡，遲啲再撳「查路線」。", true);
+        }).then(function () { ctb.loading = false; });
+      }
+      function fetchCtbEta() {
+        if (!ctb.route || !ctb.stopId) return;
+        var btn = document.getElementById("ctbRefresh");
+        btn.disabled = true;
+        btn.textContent = "更新緊…";
+        jsonFetch(CTB + "/eta/CTB/" + ctb.stopId + "/" + ctb.route).then(function (json) {
+          ctb.generatedAt = json.generated_timestamp || null;
+          ctb.etas = ((json && json.data) || [])
+            .filter(function (row) { return row.dir === ctb.dir && row.eta; })
+            .map(function (row) { return { eta: new Date(row.eta), remark: row.rmk_tc || "", dest: row.dest_tc || "" }; })
+            .sort(function (a, b) { return a.eta - b.eta; })
+            .slice(0, 3);
+          renderCtbEta();
+        }).catch(function () {
+          setStatus(ctbStatus, "城巴實時到站時間暫時拎唔到，遲啲再撳「更新到站時間」。", true);
+        }).then(function () {
+          btn.disabled = false;
+          btn.textContent = "更新到站時間";
+        });
+      }
+      function renderCtbEta() {
+        var d = ctbDirection();
+        var stopName = ctbStopCache[ctb.stopId] || "";
+        if (!ctb.etas.length) {
+          ctbEtaList.innerHTML = "";
+          setStatus(ctbStatus, "城巴 " + ctb.route + " 號往" + (d ? d.destTc : "") + "，喺「" + stopName + "」暫時冇到站時間，可能未開車或者已經收車。");
+          return;
+        }
+        ctbEtaList.innerHTML = ctb.etas.map(function (e, idx) {
+          return etaItemHtml({
+            eta: e.eta, next: idx === 0,
+            small: fmtClock(e.eta) + " 到「" + esc(stopName) + "」 · 往" + esc(e.dest || (d ? d.destTc : "")) + (e.remark ? " · " + esc(e.remark) : "")
+          }, walkMins.ctb);
+        }).join("");
+        var updated = ctb.generatedAt ? fmtClock(new Date(ctb.generatedAt)) : fmtClock(new Date());
+        setStatus(ctbStatus, "城巴 " + ctb.route + " 號往" + (d ? d.destTc : "") + " · 「" + stopName + "」 · 數據更新於 " + updated + "，每 30 秒自動更新。");
+      }
+      walkRender.ctb = function () { if (ctb.etas.length) renderCtbEta(); };
+      document.getElementById("ctbRouteSearch").addEventListener("click", searchCtbRoute);
+      ctbRouteInput.addEventListener("keydown", function (ev) { if (ev.key === "Enter") searchCtbRoute(); });
+      ctbStopSelect.addEventListener("change", function () { ctb.stopId = ctbStopSelect.value; fetchCtbEta(); });
+      document.getElementById("ctbRefresh").addEventListener("click", fetchCtbEta);
+
+      /* ---------- 專線小巴實時到站（運輸署開放數據，瀏覽器直接讀取） ---------- */
+      var GMB = "https://data.etagmb.gov.hk";
+      var gmb = { region: "KLN", route: "", options: [], current: null, stopSeq: null, etas: [], enabled: true, generatedAt: null, loading: false };
+      var gmbStatus = document.getElementById("gmbStatus");
+      var gmbEtaList = document.getElementById("gmbEtaList");
+      var gmbStopSelect = document.getElementById("gmbStopSelect");
+      var gmbRouteInput = document.getElementById("gmbRouteInput");
+      var gmbRegionSelect = document.getElementById("gmbRegion");
+      var GMB_REGION_NAME = { HKI: "港島", KLN: "九龍", NT: "新界" };
+
+      function renderGmbDirections() {
+        var wrap = document.getElementById("gmbDirOptions");
+        wrap.innerHTML = "";
+        gmb.options.forEach(function (o) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "dir-btn";
+          btn.setAttribute("aria-pressed", o === gmb.current ? "true" : "false");
+          btn.innerHTML = "往 " + esc(o.destTc) + "<small>由 " + esc(o.origTc) + " 開出" +
+            (o.description && o.description !== "正常班次" ? " · " + esc(o.description) : "") + "</small>";
+          btn.addEventListener("click", function () {
+            if (gmb.current === o) return;
+            gmb.current = o;
+            renderGmbDirections();
+            loadGmbStops();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+      function loadGmbStops() {
+        var o = gmb.current;
+        if (!o) return;
+        setStatus(gmbStatus, "載入緊車站…");
+        gmbEtaList.innerHTML = "";
+        jsonFetch(GMB + "/route-stop/" + o.routeId + "/" + o.routeSeq).then(function (json) {
+          o.stops = (((json && json.data) || {}).route_stops || []).slice()
+            .sort(function (a, b) { return a.stop_seq - b.stop_seq; });
+          gmbStopSelect.innerHTML = "";
+          if (!o.stops.length) {
+            gmbStopSelect.innerHTML = '<option value="">冇車站資料</option>';
+            setStatus(gmbStatus, "呢個方向暫時冇車站資料。", true);
+            return;
+          }
+          o.stops.forEach(function (s) {
+            var opt = document.createElement("option");
+            opt.value = s.stop_seq;
+            opt.textContent = s.stop_seq + ". " + s.name_tc;
+            gmbStopSelect.appendChild(opt);
+          });
+          gmb.stopSeq = o.stops[0].stop_seq;
+          gmbStopSelect.value = gmb.stopSeq;
+          fetchGmbEta();
+        }).catch(function () {
+          setStatus(gmbStatus, "小巴車站資料暫時拎唔到，遲啲再試。", true);
+        });
+      }
+      function searchGmbRoute() {
+        var route = (gmbRouteInput.value || "").trim().toUpperCase();
+        gmbRouteInput.value = route;
+        gmb.region = gmbRegionSelect.value;
+        if (!/^[0-9A-Z]{1,6}$/.test(route)) {
+          setStatus(gmbStatus, "入返正確嘅小巴路線號碼，例如 2、44、101M。", true);
+          return;
+        }
+        if (gmb.loading) return;
+        gmb.loading = true;
+        setStatus(gmbStatus, "查緊" + GMB_REGION_NAME[gmb.region] + " " + route + " 號小巴路線…");
+        gmbEtaList.innerHTML = "";
+        jsonFetch(GMB + "/route/" + gmb.region + "/" + route).then(function (json) {
+          var entries = (json && json.data) || [];
+          var options = [];
+          entries.forEach(function (entry) {
+            (entry.directions || []).forEach(function (d) {
+              options.push({
+                routeId: entry.route_id, routeSeq: d.route_seq,
+                origTc: d.orig_tc || "", destTc: d.dest_tc || "",
+                description: entry.description_tc || "", stops: []
+              });
+            });
+          });
+          if (!options.length) throw new Error("notfound");
+          gmb.route = route;
+          gmb.options = options;
+          gmb.current = options[0];
+          renderGmbDirections();
+          loadGmbStops();
+        }).catch(function (err) {
+          gmb.options = [];
+          gmb.current = null;
+          renderGmbDirections();
+          gmbStopSelect.innerHTML = '<option value="">搵唔到車站</option>';
+          setStatus(gmbStatus, err && err.message === "notfound"
+            ? "喺" + GMB_REGION_NAME[gmb.region] + "搵唔到 " + route + " 號專線小巴，檢查吓地區同號碼啱唔啱。"
+            : "小巴數據暫時拎唔到，檢查吓網絡，遲啲再撳「查路線」。", true);
+        }).then(function () { gmb.loading = false; });
+      }
+      function fetchGmbEta() {
+        var o = gmb.current;
+        if (!o || gmb.stopSeq == null) return;
+        var btn = document.getElementById("gmbRefresh");
+        btn.disabled = true;
+        btn.textContent = "更新緊…";
+        jsonFetch(GMB + "/eta/route-stop/" + o.routeId + "/" + o.routeSeq + "/" + gmb.stopSeq).then(function (json) {
+          gmb.generatedAt = json.generated_timestamp || null;
+          var data = (json && json.data) || {};
+          gmb.enabled = data.enabled !== false;
+          gmb.etas = (data.eta || []).map(function (row) {
+            return { eta: row.timestamp ? new Date(row.timestamp) : null, diff: row.diff, remark: row.remarks_tc || "" };
+          }).filter(function (e) { return e.eta; }).slice(0, 3);
+          renderGmbEta();
+        }).catch(function () {
+          setStatus(gmbStatus, "小巴實時到站時間暫時拎唔到，遲啲再撳「更新到站時間」。", true);
+        }).then(function () {
+          btn.disabled = false;
+          btn.textContent = "更新到站時間";
+        });
+      }
+      function gmbStopName() {
+        var o = gmb.current;
+        if (!o) return "";
+        for (var i = 0; i < o.stops.length; i++) {
+          if (o.stops[i].stop_seq === gmb.stopSeq) return o.stops[i].name_tc;
+        }
+        return "";
+      }
+      function renderGmbEta() {
+        var o = gmb.current;
+        var stopName = gmbStopName();
+        if (!gmb.enabled) {
+          gmbEtaList.innerHTML = "";
+          setStatus(gmbStatus, GMB_REGION_NAME[gmb.region] + " " + gmb.route + " 號小巴往" + (o ? o.destTc : "") + "暫時未提供實時到站時間，班次請睇返站牌公布。");
+          return;
+        }
+        if (!gmb.etas.length) {
+          gmbEtaList.innerHTML = "";
+          setStatus(gmbStatus, GMB_REGION_NAME[gmb.region] + " " + gmb.route + " 號小巴往" + (o ? o.destTc : "") + "，喺「" + stopName + "」暫時冇到站時間，可能未開車或者已經收車。");
+          return;
+        }
+        gmbEtaList.innerHTML = gmb.etas.map(function (e, idx) {
+          return etaItemHtml({
+            eta: e.eta, mins: typeof e.diff === "number" ? Math.max(0, e.diff) : null, next: idx === 0,
+            small: fmtClock(e.eta) + " 到「" + esc(stopName) + "」 · 往" + esc(o ? o.destTc : "") + (e.remark ? " · " + esc(e.remark) : "")
+          }, walkMins.gmb);
+        }).join("");
+        var updated = gmb.generatedAt ? fmtClock(new Date(gmb.generatedAt)) : fmtClock(new Date());
+        setStatus(gmbStatus, GMB_REGION_NAME[gmb.region] + " " + gmb.route + " 號小巴往" + (o ? o.destTc : "") + " · 「" + stopName + "」 · 數據更新於 " + updated + "，每 30 秒自動更新。");
+      }
+      walkRender.gmb = function () { if (gmb.etas.length) renderGmbEta(); };
+      document.getElementById("gmbRouteSearch").addEventListener("click", searchGmbRoute);
+      gmbRouteInput.addEventListener("keydown", function (ev) { if (ev.key === "Enter") searchGmbRoute(); });
+      gmbRegionSelect.addEventListener("change", searchGmbRoute);
+      gmbStopSelect.addEventListener("change", function () { gmb.stopSeq = parseInt(gmbStopSelect.value, 10); fetchGmbEta(); });
+      document.getElementById("gmbRefresh").addEventListener("click", fetchGmbEta);
+
+      /* ---------- 輕鐵實時到站（港鐵開放數據，瀏覽器直接讀取） ---------- */
+      var LRT_STATIONS = [[1,"屯門碼頭"],[10,"美樂"],[15,"蝴蝶"],[20,"輕鐵車廠"],[30,"龍門"],[40,"青山村"],[50,"青雲"],[60,"建安"],[70,"河田"],[75,"蔡意橋"],[80,"澤豐"],[90,"屯門醫院"],[100,"兆康"],[110,"麒麟"],[120,"青松"],[130,"建生"],[140,"田景"],[150,"良景"],[160,"新圍"],[170,"石排"],[180,"山景（北）"],[190,"山景（南）"],[200,"鳴琴"],[212,"大興（北）"],[220,"大興（南）"],[230,"銀圍"],[240,"兆禧"],[250,"海皇路"],[260,"豐景園"],[265,"兆麟"],[270,"安定"],[275,"友愛"],[280,"市中心"],[295,"屯門"],[300,"杯渡"],[310,"何福堂"],[320,"新墟"],[330,"景峰"],[340,"鳳地"],[350,"藍地"],[360,"泥圍"],[370,"鍾屋村"],[380,"洪水橋"],[390,"塘坊村"],[400,"屏山"],[425,"坑尾村"],[430,"天水圍"],[435,"天慈"],[445,"天耀"],[448,"樂湖"],[450,"天湖"],[455,"銀座"],[460,"天瑞"],[468,"頌富"],[480,"天富"],[490,"翠湖"],[500,"天榮"],[510,"天悅"],[520,"天秀"],[530,"濕地公園"],[540,"天恒"],[550,"天逸"],[560,"水邊圍"],[570,"豐年路"],[580,"康樂路"],[590,"大棠路"],[600,"元朗"],[920,"三聖"]];
+      var lrt = { stationId: 600, platforms: [], systemTime: null, loading: false };
+      var lrtStatus = document.getElementById("lrtStatus");
+      var lrtList = document.getElementById("lrtList");
+      var lrtStationSelect = document.getElementById("lrtStation");
+      LRT_STATIONS.forEach(function (s) {
+        var opt = document.createElement("option");
+        opt.value = s[0];
+        opt.textContent = s[1] + "站";
+        lrtStationSelect.appendChild(opt);
+      });
+      lrtStationSelect.value = String(lrt.stationId);
+      function lrtStationName() {
+        for (var i = 0; i < LRT_STATIONS.length; i++) {
+          if (LRT_STATIONS[i][0] === lrt.stationId) return LRT_STATIONS[i][1];
+        }
+        return "";
+      }
+      function fetchLrt() {
+        if (lrt.loading) return;
+        lrt.loading = true;
+        var btn = document.getElementById("lrtRefresh");
+        btn.disabled = true;
+        btn.textContent = "更新緊…";
+        jsonFetch("https://rt.data.gov.hk/v1/transport/mtr/lrt/getSchedule?station_id=" + lrt.stationId + "&with_special=1")
+          .then(function (json) {
+            lrt.systemTime = json.system_time || null;
+            lrt.platforms = (json.platform_list || []).filter(function (p) {
+              return p.route_list && p.route_list.length;
+            });
+            renderLrt();
+          }).catch(function () {
+            setStatus(lrtStatus, "輕鐵班次暫時拎唔到，檢查吓網絡，遲啲再撳「更新到站時間」。", true);
+          }).then(function () {
+            lrt.loading = false;
+            btn.disabled = false;
+            btn.textContent = "更新到站時間";
+          });
+      }
+      function renderLrt() {
+        var stationName = lrtStationName();
+        if (!lrt.platforms.length) {
+          lrtList.innerHTML = "";
+          setStatus(lrtStatus, "輕鐵「" + stationName + "站」暫時冇班次資料，可能未開車、已經收車，或者港鐵數據暫時未有更新。");
+          return;
+        }
+        var now = new Date();
+        lrtList.innerHTML = lrt.platforms.map(function (p) {
+          var items = p.route_list.slice(0, 4).map(function (t, idx) {
+            var timeCh = String(t.time_ch || "").trim();
+            var mins = null;
+            if (/即將|到站|離站/.test(timeCh)) mins = 0;
+            else {
+              var m = timeCh.match(/(\d+)/);
+              if (m) mins = parseInt(m[1], 10);
+            }
+            var eta = mins == null ? null : new Date(now.getTime() + mins * 60000);
+            return etaItemHtml({
+              eta: eta, mins: mins == null ? 0 : mins, next: idx === 0,
+              small: (eta ? fmtClock(eta) + " " : "") + "到「" + esc(stationName) + "站」" + esc(p.platform_id) + " 號月台 · " +
+                esc(t.route_no || "") + " 綫往" + esc(t.dest_ch || "") +
+                (t.train_length ? " · " + esc(t.train_length) + " 卡車" : "") +
+                (timeCh && mins == null ? " · " + esc(timeCh) : "")
+            }, walkMins.lrt);
+          }).join("");
+          return '<p class="mtr-dir">' + esc(p.platform_id) + ' 號月台</p><ul class="eta-list" style="margin-top:8px">' + items + "</ul>";
+        }).join("");
+        var updated = lrt.systemTime ? String(lrt.systemTime).slice(11, 16) : fmtClock(now);
+        setStatus(lrtStatus, "輕鐵「" + stationName + "站」 · 數據更新於 " + updated + "，每 30 秒自動更新。");
+      }
+      walkRender.lrt = function () { if (lrt.platforms.length) renderLrt(); };
+      lrtStationSelect.addEventListener("change", function () {
+        lrt.stationId = parseInt(lrtStationSelect.value, 10);
+        lrtList.innerHTML = "";
+        setStatus(lrtStatus, "載入緊輕鐵班次…");
+        fetchLrt();
+      });
+      document.getElementById("lrtRefresh").addEventListener("click", fetchLrt);
+
+      /* ---------- 電車到站實況（香港電車提供；未開放跨網站讀取時會講明） ---------- */
+      var TRAM_STATIONS = {
+        westbound: [["SKT","筲箕灣總站"],["02W","柴灣道"],["04W","新成街"],["06W","海富街"],["08W","聖十字徑"],["10W","太康街"],["12W","太古城道"],["14W","康山"],["16W","船塢里"],["18W","柏架山道"],["20W","芬尼街"],["22W","渣華道"],["24W","健康東街"],["26W","健康西街"],["28W","電照街"],["30W","書局街"],["NPT","北角總站"],["32W","北角道"],["34W","炮台山"],["36W","木星街"],["38W","琉璃街"],["40W","留仙街"],["42W","維多利亞公園"],["44W","信德街"],["CBT","銅鑼灣總站"],["46W","邊寧頓街"],["48W","百德新街"],["105","富明街"],["106","禮頓道"],["107","樂活道"],["108","黃泥涌道"],["HVT","跑馬地總站"],["109","香港墳場"],["110","皇后大道東"],["111","摩理臣山道"],["112","天樂里"],["50W","堅拿道西"],["52W","杜老誌道"],["54W","巴路士街"],["56W","柯布連道"],["58W","汕頭街"],["60W","機利臣街"],["62W","軍器廠街"],["64W","金鐘港鐵站"],["66W","紅棉道"],["68W","銀行街"],["70W","畢打街"],["72W","砵甸乍街"],["74W","機利文街"],["76W","文華里"],["WM","上環（西港城）"],["78W","港澳碼頭"],["80W","干諾道西"],["82W","修打蘭街"],["84W","東邊街"],["86W","西邊街"],["88W","水街"],["90W","屈地街"],["92W","山道"],["96W","皇后大道西"],["98W","堅尼地城海傍"],["100W","山市街"],["102W","士美菲路"],["104W","爹核士街"],["KTT","堅尼地城總站"]],
+        eastbound: [["KTT","堅尼地城總站"],["01E","北街"],["03E","荷蘭街"],["05E","皇后大道西"],["07E","山道"],["WST","石塘咀總站"],["09E","屈地街"],["11E","水街"],["13E","西邊街"],["15E","東邊街"],["17E","皇后街"],["19E","港澳碼頭"],["WMT","上環（西港城）總站"],["21E","禧利街"],["23E","機利文街"],["25E","租庇利街"],["27E","畢打街"],["29E","雪廠街"],["31E","銀行街"],["33E","美利道"],["35E","金鐘港鐵站"],["37E","軍器廠街"],["39E","分域街"],["41E","盧押道"],["43E","柯布連道"],["45E","菲林明道"],["47E","杜老誌道"],["49E","堅拿道西"],["105","富明街"],["106","禮頓道"],["107","樂活道"],["108","黃泥涌道"],["HVT","跑馬地總站"],["109","香港墳場"],["110","皇后大道東"],["111","摩理臣山道"],["112","天樂里"],["51E","波斯富街"],["53E","百德新街"],["55E","信德街"],["57E","維多利亞公園"],["59E","興發街"],["61E","永興街"],["63E","木星街"],["65E","炮台山"],["67E","春秧街"],["69E","北角道"],["71E","書局街"],["73E","電照街"],["75E","健康西街"],["77E","健康東街"],["79E","渣華道"],["81E","芬尼街"],["83E","柏架山道"],["85E","船塢里"],["87E","康山"],["89E","太古城道"],["91E","太康街"],["93E","太安街"],["95E","海富街"],["99E","南康街"],["101E","柴灣道"],["SKT","筲箕灣總站"]]
+      };
+      var TRAM_DEST_TC = { KTT: "堅尼地城", SKT: "筲箕灣", HVT: "跑馬地", CBT: "銅鑼灣", NPT: "北角", WST: "石塘咀", WM: "上環（西港城）", WMT: "上環（西港城）", WD: "屈地街車廠" };
+      var tram = { dir: "westbound", station: "70W", etas: [], loading: false };
+      var tramStatus = document.getElementById("tramStatus");
+      var tramEtaList = document.getElementById("tramEtaList");
+      var tramStationSelect = document.getElementById("tramStation");
+      function renderTramStations(keep) {
+        tramStationSelect.innerHTML = "";
+        TRAM_STATIONS[tram.dir].forEach(function (s) {
+          var opt = document.createElement("option");
+          opt.value = s[0];
+          opt.textContent = s[1];
+          tramStationSelect.appendChild(opt);
+        });
+        var exists = TRAM_STATIONS[tram.dir].some(function (s) { return s[0] === keep; });
+        tram.station = exists ? keep : TRAM_STATIONS[tram.dir][0][0];
+        tramStationSelect.value = tram.station;
+      }
+      function tramStationName() {
+        var list = TRAM_STATIONS[tram.dir];
+        for (var i = 0; i < list.length; i++) {
+          if (list[i][0] === tram.station) return list[i][1];
+        }
+        return tram.station;
+      }
+      function setTramDir(dir) {
+        tram.dir = dir;
+        document.getElementById("tramWest").setAttribute("aria-pressed", dir === "westbound" ? "true" : "false");
+        document.getElementById("tramEast").setAttribute("aria-pressed", dir === "eastbound" ? "true" : "false");
+        renderTramStations(tram.station);
+        fetchTram();
+      }
+      function fetchTram() {
+        if (tram.loading) return;
+        tram.loading = true;
+        var btn = document.getElementById("tramRefresh");
+        btn.disabled = true;
+        btn.textContent = "更新緊…";
+        setStatus(tramStatus, "查緊下一班電車…");
+        jsonFetch("https://api.hktramways.com/api/v1/tram-eta/" + encodeURIComponent(tram.station) + "/" + tram.dir)
+          .then(function (json) {
+            tram.etas = (((json && json.data) || {}).etas || []).slice(0, 3).map(function (row) {
+              return {
+                mins: parseInt(row.arriving_in, 10),
+                eta: row.estimated_arrival_time ? new Date(String(row.estimated_arrival_time).replace(" ", "T")) : null,
+                dest: TRAM_DEST_TC[row.destination_code] || row.destination || ""
+              };
+            });
+            renderTram();
+          }).catch(function () {
+            tram.etas = [];
+            tramEtaList.innerHTML = "";
+            setStatus(tramStatus, "電車公司嘅即時到站數據暫時未開放俾其他網站直接讀取，所以呢度顯示唔到「" + tramStationName() + "」下一班電車。請撳下面官方班次頁，或者用香港電車官方渠道查即時到站。", true);
+          }).then(function () {
+            tram.loading = false;
+            btn.disabled = false;
+            btn.textContent = "更新到站時間";
+          });
+      }
+      function renderTram() {
+        if (!tram.etas.length) {
+          tramEtaList.innerHTML = "";
+          setStatus(tramStatus, "「" + tramStationName() + "」暫時冇電車到站資料，可能未開車或者已經收車。");
+          return;
+        }
+        tramEtaList.innerHTML = tram.etas.map(function (e, idx) {
+          return etaItemHtml({
+            eta: e.eta, mins: isNaN(e.mins) ? null : e.mins, next: idx === 0,
+            small: (e.eta ? fmtClock(e.eta) + " " : "") + "到「" + esc(tramStationName()) + "」 · 往" + esc(e.dest)
+          }, walkMins.tram);
+        }).join("");
+        setStatus(tramStatus, (tram.dir === "westbound" ? "西行" : "東行") + "「" + tramStationName() + "」 · 數據更新於 " + fmtClock(new Date()) + "，每 30 秒自動更新。");
+      }
+      walkRender.tram = function () { if (tram.etas.length) renderTram(); };
+      document.getElementById("tramWest").addEventListener("click", function () { setTramDir("westbound"); });
+      document.getElementById("tramEast").addEventListener("click", function () { setTramDir("eastbound"); });
+      tramStationSelect.addEventListener("change", function () { tram.station = tramStationSelect.value; fetchTram(); });
+      document.getElementById("tramRefresh").addEventListener("click", fetchTram);
+      renderTramStations(tram.station);
+
+      /* ---------- 渡輪到站實況（港九小輪開放數據，瀏覽器直接讀取） ---------- */
+      var FERRY_ROUTES = {
+        "1": { origin: "中環", dest: "索罟灣" },
+        "2": { origin: "中環", dest: "榕樹灣" },
+        "3": { origin: "中環", dest: "坪洲" },
+        "4": { origin: "坪洲", dest: "喜靈洲" }
+      };
+      var ferry = { routeId: "2", dir: "outbound", rows: [], generatedAt: null, loading: false };
+      var ferryStatus = document.getElementById("ferryStatus");
+      var ferryEtaList = document.getElementById("ferryEtaList");
+      var ferryRouteSelect = document.getElementById("ferryRoute");
+      function ferryFromTo() {
+        var r = FERRY_ROUTES[ferry.routeId];
+        return ferry.dir === "outbound"
+          ? { from: r.origin, to: r.dest }
+          : { from: r.dest, to: r.origin };
+      }
+      function renderFerryDirections() {
+        var wrap = document.getElementById("ferryDirOptions");
+        var r = FERRY_ROUTES[ferry.routeId];
+        wrap.innerHTML = "";
+        [["outbound", r.origin, r.dest], ["inbound", r.dest, r.origin]].forEach(function (cfg) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "dir-btn";
+          btn.setAttribute("aria-pressed", ferry.dir === cfg[0] ? "true" : "false");
+          btn.innerHTML = esc(cfg[1]) + " → " + esc(cfg[2]) + "<small>由" + esc(cfg[1]) + "碼頭開出</small>";
+          btn.addEventListener("click", function () {
+            if (ferry.dir === cfg[0]) return;
+            ferry.dir = cfg[0];
+            renderFerryDirections();
+            fetchFerry();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+      function fetchFerry() {
+        if (ferry.loading) return;
+        ferry.loading = true;
+        var btn = document.getElementById("ferryRefresh");
+        btn.disabled = true;
+        btn.textContent = "更新緊…";
+        setStatus(ferryStatus, "載入緊渡輪實況…");
+        jsonFetch("https://www.hkkfeta.com/opendata/eta/" + ferry.routeId + "/" + ferry.dir)
+          .then(function (json) {
+            ferry.generatedAt = json.generated_timestamp || null;
+            ferry.rows = ((json && json.data) || []).map(function (row) {
+              var depart = null;
+              if (row.date && row.session_time) depart = new Date(row.date + "T" + row.session_time);
+              return { depart: depart, eta: row.ETA ? new Date(row.ETA) : null };
+            }).filter(function (row) { return row.eta; });
+            renderFerry();
+          }).catch(function () {
+            ferry.rows = [];
+            ferryEtaList.innerHTML = "";
+            setStatus(ferryStatus, "渡輪實況暫時拎唔到，檢查吓網絡，遲啲再撳「更新到站時間」。", true);
+          }).then(function () {
+            ferry.loading = false;
+            btn.disabled = false;
+            btn.textContent = "更新到站時間";
+          });
+      }
+      function renderFerry() {
+        var ft = ferryFromTo();
+        if (!ferry.rows.length) {
+          ferryEtaList.innerHTML = "";
+          setStatus(ferryStatus, ft.from + " → " + ft.to + "暫時冇行緊嘅船嘅到站資料，可能未開船、已經收船，或者下一班未開出；開船時間請睇碼頭船期表。");
+          return;
+        }
+        var now = new Date();
+        ferryEtaList.innerHTML = ferry.rows.map(function (row, idx) {
+          var mins = Math.max(0, Math.round((row.eta - now) / 60000));
+          var headline;
+          if (row.depart && row.depart > now) {
+            var leaveBy = new Date(row.depart.getTime() - walkMins.ferry * 60000);
+            headline = leaveBy <= now
+              ? '<span class="leave missed">就嚟開船，要快啲去碼頭</span>'
+              : '<span class="leave">最遲 ' + fmtClock(leaveBy) + " 出門</span>（行 " + walkMins.ferry + " 分鐘去碼頭）";
+          } else {
+            headline = '<span class="leave">呢班船已經開出</span>';
+          }
+          return etaItemHtml({
+            eta: row.eta, mins: mins, next: idx === 0, headline: headline,
+            small: (row.depart ? fmtClock(row.depart) + " 由" + esc(ft.from) + "開出 · " : "") +
+              "預計 " + fmtClock(row.eta) + " 到達" + esc(ft.to) + "碼頭"
+          }, walkMins.ferry);
+        }).join("");
+        var updated = ferry.generatedAt ? fmtClock(new Date(ferry.generatedAt)) : fmtClock(now);
+        setStatus(ferryStatus, "港九小輪 " + ft.from + " → " + ft.to + " · 數據更新於 " + updated + "，每 30 秒自動更新。");
+      }
+      walkRender.ferry = function () { if (ferry.rows.length) renderFerry(); };
+      ferryRouteSelect.addEventListener("change", function () {
+        ferry.routeId = ferryRouteSelect.value;
+        renderFerryDirections();
+        fetchFerry();
+      });
+      document.getElementById("ferryRefresh").addEventListener("click", fetchFerry);
+      renderFerryDirections();
+
       applyMode();
       searchRoute(); // 預設查 26 號，一開頁就見到實時到站
       initMtr();
       fetchMtr(); // 預設查屯馬綫土瓜灣站，撳去地鐵分頁即刻見到
       setInterval(function () { updateCountdown(); if (kmb.etas.length) renderEta(); }, 20000);
-      setInterval(fetchEta, 30000);
-      setInterval(fetchMtr, 30000);
+      setInterval(function () {
+        if (trafficNow === "kmb") fetchEta();
+        else if (trafficNow === "mtr") fetchMtr();
+        else if (trafficNow === "ctb") fetchCtbEta();
+        else if (trafficNow === "lrt") fetchLrt();
+        else if (trafficNow === "gmb") fetchGmbEta();
+        else if (trafficNow === "tram") fetchTram();
+        else if (trafficNow === "ferry") fetchFerry();
+      }, 30000);
     </script>
   </body>
 </html>
