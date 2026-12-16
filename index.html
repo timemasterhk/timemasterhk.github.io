@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>出門時間計時器</title>
+    <title>TimeMasterhk</title>
     <style>
       :root {
         color-scheme: light dark;
@@ -201,8 +201,8 @@
   </head>
   <body>
     <main>
-      <h1>幾點要出門？</h1>
-      <p class="sub">揀去邊、入開始時間，即刻計好幾點開始準備、幾點出門。仲可以喺「交通實況」查九巴同地鐵實時到站時間，睇下一班車趕唔趕得切。</p>
+      <h1>TimeMasterhk</h1>
+      <p class="sub">幾點要出門？揀去邊、入開始時間，即刻計好幾點開始準備、幾點出門。仲可以喺「交通實況」查九巴同地鐵實時到站時間，睇下一班車趕唔趕得切。</p>
 
       <div role="group" aria-label="揀去邊">
         <div class="presets">
@@ -508,7 +508,7 @@
       function updateCalendarLink() {
         var a = document.getElementById("gcalLink");
         if (!plan) { a.href = "#"; return; }
-        var details = "時間表：\n" + plan.rows.join("\n") + "\n\n由「出門時間計時器」計出嚟。";
+        var details = "時間表：\n" + plan.rows.join("\n") + "\n\n由「TimeMasterhk」計出嚟。";
         a.href = "https://calendar.google.com/calendar/render?action=TEMPLATE" +
           "&text=" + encodeURIComponent(plan.title) +
           "&dates=" + utcStamp(plan.departDate) + "/" + utcStamp(plan.startDate) +
@@ -527,9 +527,9 @@
                  p(d.getHours()) + p(d.getMinutes()) + "00";
         }
         var ics = [
-          "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//departure-timer//zh-HK//",
+          "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//timemasterhk//zh-HK//",
           "BEGIN:VEVENT",
-          "UID:depart-" + plan.departDate.getTime() + "@departure-timer",
+          "UID:depart-" + plan.departDate.getTime() + "@timemasterhk",
           "DTSTAMP:" + utcStamp(new Date()),
           "DTSTART:" + localStamp(plan.departDate),
           "DTEND:" + localStamp(plan.startDate),
