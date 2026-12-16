@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="zh-HK">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>出門時間計時器</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #e9f0f3;
+        --surface: #ffffff;
+        --surface-2: #e1ebf0;
+        --ink: #12242f;
+        --muted: #4f6673;
+        --line: #c4d5dd;
+        --accent: #0b7285;
+        --accent-ink: #ffffff;
+        --accent-soft: #d7eef2;
+        --warn: #b5500a;
+        --warn-soft: #fbe9da;
+        --good: #177245;
+        --good-soft: #dcf2e4;
+        --shadow: 0 10px 28px rgba(18, 50, 66, 0.10);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c161c;
+          --surface: #15242e;
+          --surface-2: #1c303c;
+          --ink: #ecf5f8;
+          --muted: #a5bcc7;
+          --line: #2c4351;
+          --accent: #35b6c4;
+          --accent-ink: #05262b;
+          --accent-soft: #12363d;
+          --warn: #ffab6b;
+          --warn-soft: #3a2614;
+          --good: #6fd598;
+          --good-soft: #14301f;
+          --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "PingFang HK", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      main { max-width: 780px; margin: 0 auto; padding: 18px 16px 30px; }
+      h1 { font-size: 1.5rem; margin: 2px 0 4px; }
+      .sub { color: var(--muted); margin: 0 0 16px; font-size: 1rem; line-height: 1.5; }
+      h2 { font-size: 1.15rem; margin: 0 0 10px; }
+      button, select, input { font: inherit; }
+      button { cursor: pointer; }
+      [hidden] { display: none !important; }
+
+      .presets { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+      .preset {
+        appearance: none; border: 2px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 14px; padding: 12px 6px; font-size: 1.08rem; font-weight: 700;
+        min-height: 58px; line-height: 1.25;
+      }
+      .preset small { display: block; font-size: .8rem; font-weight: 500; color: var(--muted); margin-top: 2px; }
+      .preset[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+      .preset[aria-pressed="true"] small { color: var(--ink); }
+      .custom-special {
+        background: var(--surface); border: 1.5px dashed var(--accent); border-radius: 16px;
+        padding: 12px; margin: -4px 0 14px;
+      }
+      .custom-special .special-label { font-weight: 800; margin: 0 0 8px; }
+      .custom-special .special-label small { display: block; font-weight: 500; color: var(--muted); font-size: .88rem; margin-top: 2px; }
+      .special-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+      .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
+      .inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      label.field, .field { display: block; font-weight: 700; font-size: 1rem; }
+      .hint { display: block; font-weight: 500; color: var(--muted); font-size: .85rem; margin-top: 2px; }
+      input[type="time"], input[type="date"], input[type="text"], select {
+        width: 100%; margin-top: 8px; font-size: 1.25rem; font-weight: 700;
+        padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line);
+        background: var(--surface-2); color: var(--ink); min-height: 54px;
+      }
+      select { font-size: 1.05rem; font-weight: 600; }
+      .stepper { display: flex; align-items: stretch; gap: 8px; margin-top: 8px; }
+      .stepper button {
+        flex: 0 0 48px; font-size: 1.4rem; font-weight: 700;
+        border-radius: 12px; border: 2px solid var(--line); background: var(--surface-2); color: var(--ink); min-height: 54px;
+      }
+      .stepper .value {
+        flex: 1; display: flex; align-items: center; justify-content: center;
+        font-size: 1.2rem; font-weight: 800; border: 2px solid var(--line); border-radius: 12px; background: var(--surface-2);
+        white-space: nowrap; padding: 0 4px; font-variant-numeric: tabular-nums;
+      }
+
+      .result { text-align: center; padding: 20px 16px 16px; }
+      .result .label { font-size: 1.05rem; font-weight: 700; color: var(--muted); }
+      .result .big { font-size: clamp(3.4rem, 16vw, 5rem); font-weight: 900; line-height: 1.05; color: var(--accent); font-variant-numeric: tabular-nums; }
+      .result .detail { font-size: 1.08rem; margin: 4px 0 0; line-height: 1.55; }
+      .countdown { display: inline-block; margin-top: 10px; padding: 6px 14px; border-radius: 999px; background: var(--accent-soft); font-weight: 800; font-size: 1rem; }
+      .countdown.late { background: var(--warn-soft); color: var(--warn); }
+      .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+      .action-btn {
+        appearance: none; border: 2px solid var(--accent); background: var(--accent); color: var(--accent-ink);
+        border-radius: 12px; padding: 10px 16px; font-weight: 800; font-size: 1rem; min-height: 48px;
+        text-decoration: none; display: inline-flex; align-items: center;
+      }
+      .action-btn.secondary { background: var(--surface); color: var(--accent); }
+      .action-feedback { min-height: 1.4em; margin: 8px 0 0; color: var(--good); font-weight: 700; font-size: .95rem; }
+
+      .timeline { list-style: none; margin: 0; padding: 0; }
+      .timeline li { display: flex; gap: 14px; align-items: baseline; padding: 11px 2px; border-top: 1px solid var(--line); }
+      .timeline li:first-child { border-top: none; padding-top: 2px; }
+      .timeline .t { flex: 0 0 5.4em; font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .timeline .what { font-size: 1.08rem; }
+      .timeline .what small { display: block; color: var(--muted); font-size: .92rem; margin-top: 1px; }
+      .timeline li.key .t, .timeline li.key .what { color: var(--accent); }
+      .timeline li.warn .t { color: var(--warn); }
+      .daytag { font-size: .72em; font-weight: 700; color: var(--warn); }
+      .breakdown { margin: 0; padding-left: 1.2em; font-size: 1.02rem; line-height: 1.65; }
+      .breakdown .sum { font-weight: 800; }
+
+      .traffic-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+      .traffic-tab {
+        appearance: none; border: 2px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 12px; padding: 12px 8px; font-weight: 800; font-size: 1.05rem; min-height: 54px; line-height: 1.3;
+      }
+      .traffic-tab small { display: block; font-weight: 500; color: var(--muted); font-size: .82rem; }
+      .traffic-tab[aria-selected="true"] { border-color: var(--accent); background: var(--accent-soft); }
+      .traffic-tab[aria-selected="true"] small { color: var(--ink); }
+      h3 { font-size: 1.08rem; margin: 0; }
+      .mtr-dir { font-size: 1rem; font-weight: 800; margin: 16px 0 0; }
+      .mtr-dir:first-child { margin-top: 4px; }
+      .kmb-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      .live-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--good); margin-right: 6px; }
+      .route-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+      .route-row input { text-transform: uppercase; font-size: 1.4rem; text-align: center; letter-spacing: .05em; }
+      .dir-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+      .dir-btn {
+        appearance: none; border: 2px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 12px; padding: 10px 8px; font-weight: 700; font-size: 1rem; min-height: 52px; line-height: 1.3;
+      }
+      .dir-btn small { display: block; font-weight: 500; color: var(--muted); font-size: .82rem; }
+      .dir-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+      .kmb-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 14px; margin-top: 12px; }
+      .eta-list { list-style: none; margin: 14px 0 0; padding: 0; }
+      .eta-list li {
+        display: flex; align-items: center; gap: 12px; padding: 12px 12px;
+        border: 1.5px solid var(--line); border-radius: 14px; margin-bottom: 8px; background: var(--surface);
+      }
+      .eta-list li.next { border-color: var(--accent); background: var(--accent-soft); }
+      .eta-mins { flex: 0 0 auto; text-align: center; min-width: 4.2em; }
+      .eta-mins .n { font-size: 1.7rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+      .eta-mins .u { font-size: .8rem; color: var(--muted); font-weight: 700; }
+      .eta-info { flex: 1; font-size: 1rem; line-height: 1.45; }
+      .eta-info .leave { font-weight: 800; }
+      .eta-info .leave.missed { color: var(--warn); }
+      .eta-info small { display: block; color: var(--muted); }
+      .kmb-status { color: var(--muted); font-size: .95rem; margin: 10px 0 0; line-height: 1.55; }
+      .kmb-status.error { color: var(--warn); font-weight: 700; }
+      .refresh-btn {
+        appearance: none; border: 2px solid var(--line); background: var(--surface-2); color: var(--ink);
+        border-radius: 10px; padding: 8px 14px; font-weight: 800; min-height: 44px;
+      }
+      .refresh-btn:disabled { opacity: .55; cursor: default; }
+
+      .checks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .checks button {
+        width: 100%; display: flex; align-items: center; gap: 10px; text-align: left;
+        border: 1.5px solid var(--line); border-radius: 12px; padding: 12px;
+        font-size: 1.05rem; min-height: 52px; background: var(--surface); color: var(--ink);
+      }
+      .checks .box {
+        flex: 0 0 auto; width: 26px; height: 26px; border-radius: 7px;
+        border: 2px solid var(--line); display: inline-flex; align-items: center; justify-content: center;
+        font-weight: 900; color: var(--accent-ink); font-size: 1rem;
+      }
+      .checks button.done { background: var(--accent-soft); border-color: var(--accent); }
+      .checks button.done .box { background: var(--accent); border-color: var(--accent); }
+      .checks button.done .txt { text-decoration: line-through; color: var(--muted); }
+      .progress { color: var(--muted); font-size: .95rem; margin: 10px 0 0; }
+      .progress.all { color: var(--good); font-weight: 700; }
+
+      .note { background: var(--warn-soft); border-radius: 14px; padding: 13px 15px; font-size: 1rem; line-height: 1.55; margin: 0; }
+      .note strong { color: var(--warn); }
+      .source { color: var(--muted); font-size: .88rem; text-align: center; margin: 4px 0 0; line-height: 1.5; }
+
+      @media (max-width: 560px) {
+        .inputs, .kmb-grid { grid-template-columns: 1fr; gap: 12px; }
+        .checks { grid-template-columns: 1fr; }
+        .preset { font-size: 1rem; padding: 12px 4px; }
+        .preset small { font-size: .75rem; }
+        .special-options, .dir-options { grid-template-columns: 1fr; }
+        .timeline .t { flex-basis: 4.7em; font-size: 1.18rem; }
+        .actions .action-btn { flex: 1 1 100%; justify-content: center; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>幾點要出門？</h1>
+      <p class="sub">揀去邊、入開始時間，即刻計好幾點開始準備、幾點出門。仲可以喺「交通實況」查九巴同地鐵實時到站時間，睇下一班車趕唔趕得切。</p>
+
+      <div role="group" aria-label="揀去邊">
+        <div class="presets">
+          <button type="button" class="preset" data-preset="school" aria-pressed="true">返學校<small>上堂唔遲到</small></button>
+          <button type="button" class="preset" data-preset="work" aria-pressed="false">返工<small>開工唔遲到</small></button>
+          <button type="button" class="preset" data-preset="custom" aria-pressed="false">自訂<small>自己入車程</small></button>
+        </div>
+        <div class="custom-special" id="customSpecial" hidden>
+          <p class="special-label">自訂入面嘅特別選項<small>去醫院覆診就揀呢個特別選項，會預鬆啲時間。</small></p>
+          <div class="special-options" role="group" aria-label="自訂特別選項">
+            <button type="button" class="preset subpreset" data-custom-mode="general" aria-pressed="true">一般自訂<small>自己入車程</small></button>
+            <button type="button" class="preset subpreset" data-custom-mode="hospital" aria-pressed="false">醫院覆診<small>特別選項 · 預早啲到</small></button>
+          </div>
+        </div>
+      </div>
+
+      <section class="card" aria-label="輸入時間">
+        <div class="inputs">
+          <label class="field" for="dateInput">日期
+            <span class="hint">邊一日要去</span>
+            <input type="date" id="dateInput" />
+          </label>
+          <label class="field" for="startTime"><span id="startLabel">開始時間</span>
+            <span class="hint" id="startHint">上堂時間</span>
+            <input type="time" id="startTime" value="08:00" />
+          </label>
+          <div class="field">車程
+            <span class="hint">由出門到到達，大約要幾耐</span>
+            <div class="stepper">
+              <button type="button" data-step="travel:-5" aria-label="減少車程">−</button>
+              <div class="value" id="travelValue">40 分鐘</div>
+              <button type="button" data-step="travel:5" aria-label="增加車程">＋</button>
+            </div>
+          </div>
+          <div class="field">等車／塞車緩衝
+            <span class="hint">預鬆啲，唔使趕</span>
+            <div class="stepper">
+              <button type="button" data-step="buffer:-5" aria-label="減少緩衝">−</button>
+              <div class="value" id="bufferValue">15 分鐘</div>
+              <button type="button" data-step="buffer:5" aria-label="增加緩衝">＋</button>
+            </div>
+          </div>
+          <div class="field">想提早幾耐到？
+            <span class="hint">早到好過遲到</span>
+            <div class="stepper">
+              <button type="button" data-step="early:-5" aria-label="減少提早時間">−</button>
+              <div class="value" id="earlyValue">10 分鐘</div>
+              <button type="button" data-step="early:5" aria-label="增加提早時間">＋</button>
+            </div>
+          </div>
+          <div class="field">準備要幾耐？
+            <span class="hint">執嘢、換衫、食嘢</span>
+            <div class="stepper">
+              <button type="button" data-step="prep:-5" aria-label="減少準備時間">−</button>
+              <div class="value" id="prepValue">30 分鐘</div>
+              <button type="button" data-step="prep:5" aria-label="增加準備時間">＋</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card result" aria-live="polite">
+        <div class="label">建議出門時間</div>
+        <div class="big" id="departBig">--:--</div>
+        <p class="detail" id="departDetail"></p>
+        <div><span class="countdown" id="countdown" hidden></span></div>
+        <div class="actions">
+          <a class="action-btn" id="gcalLink" href="#" target="_blank" rel="noopener">加入 Google 行事曆</a>
+          <button type="button" class="action-btn secondary" id="icsBtn">下載行事曆檔案</button>
+          <button type="button" class="action-btn secondary" id="copyBtn">複製時間表</button>
+        </div>
+        <p class="action-feedback" id="actionFeedback" aria-live="polite"></p>
+      </section>
+
+      <section class="card" aria-label="時間表">
+        <h2>跟住呢個時間表</h2>
+        <ul class="timeline" id="timeline"></ul>
+      </section>
+
+      <section class="card" aria-label="交通實況">
+        <h2>交通實況</h2>
+        <div class="traffic-tabs" role="tablist" aria-label="揀交通工具">
+          <button type="button" class="traffic-tab" id="tabKmb" role="tab" aria-selected="true" aria-controls="panelKmb">九巴到站實況<small>巴士下一班幾時到</small></button>
+          <button type="button" class="traffic-tab" id="tabMtr" role="tab" aria-selected="false" aria-controls="panelMtr">地鐵到站實況<small>港鐵下一班幾時到</small></button>
+        </div>
+        <div id="panelKmb" role="tabpanel" aria-labelledby="tabKmb">
+        <div class="kmb-head">
+          <h3><span class="live-dot" aria-hidden="true"></span>九巴實時到站</h3>
+          <button type="button" class="refresh-btn" id="etaRefresh">更新到站時間</button>
+        </div>
+        <p class="kmb-status" style="margin-top:6px">入路線號碼，揀方向同上車站，就會顯示下一班車幾時到，同埋你最遲幾點要出門先趕得切。</p>
+        <div class="route-row">
+          <label class="field" for="routeInput">路線號碼
+            <span class="hint">例如 26、1A、968</span>
+            <input type="text" id="routeInput" value="26" maxlength="6" autocomplete="off" autocapitalize="characters" inputmode="text" />
+          </label>
+          <button type="button" class="action-btn" id="routeSearch" style="min-height:54px">查路線</button>
+        </div>
+        <div class="dir-options" id="dirOptions" role="group" aria-label="揀方向"></div>
+        <div class="kmb-grid">
+          <label class="field" for="stopSelect">上車站
+            <span class="hint">你平時喺邊個站上車</span>
+            <select id="stopSelect"><option value="">載入緊車站…</option></select>
+          </label>
+          <div class="field">行去車站要幾耐？
+            <span class="hint">由屋企門口行到站</span>
+            <div class="stepper">
+              <button type="button" id="walkMinus" aria-label="減少步行時間">−</button>
+              <div class="value" id="walkValue">5 分鐘</div>
+              <button type="button" id="walkPlus" aria-label="增加步行時間">＋</button>
+            </div>
+          </div>
+        </div>
+        <ul class="eta-list" id="etaList"></ul>
+        <p class="kmb-status" id="kmbStatus" aria-live="polite">載入緊 26 號路線…</p>
+        </div>
+
+        <div id="panelMtr" role="tabpanel" aria-labelledby="tabMtr" hidden>
+        <div class="kmb-head">
+          <h3><span class="live-dot" aria-hidden="true"></span>地鐵實時到站</h3>
+          <button type="button" class="refresh-btn" id="mtrRefresh">更新到站時間</button>
+        </div>
+        <p class="kmb-status" style="margin-top:6px">揀路線同上車站，就會顯示兩個方向下一班車幾時到，同埋你最遲幾點要出門先趕得切。</p>
+        <div class="kmb-grid">
+          <label class="field" for="mtrLine">路線
+            <span class="hint">例如屯馬綫、觀塘綫</span>
+            <select id="mtrLine"></select>
+          </label>
+          <label class="field" for="mtrStation">上車站
+            <span class="hint">你平時喺邊個站上車</span>
+            <select id="mtrStation"></select>
+          </label>
+        </div>
+        <div class="field" style="margin-top:12px">行去車站要幾耐？
+          <span class="hint">由屋企門口行到站</span>
+          <div class="stepper">
+            <button type="button" id="mtrWalkMinus" aria-label="減少步行去地鐵站時間">−</button>
+            <div class="value" id="mtrWalkValue">5 分鐘</div>
+            <button type="button" id="mtrWalkPlus" aria-label="增加步行去地鐵站時間">＋</button>
+          </div>
+        </div>
+        <div id="mtrList"></div>
+        <p class="kmb-status" id="mtrStatus" aria-live="polite">載入緊地鐵班次…</p>
+        </div>
+      </section>
+
+      <section class="card" aria-label="點計出嚟">
+        <h2>點計出嚟</h2>
+        <ul class="breakdown" id="breakdown"></ul>
+      </section>
+
+      <section class="card" aria-label="出門前檢查">
+        <h2 id="checkTitle">出門前檢查 — 返學校</h2>
+        <ul class="checks" id="checks"></ul>
+        <p class="progress" id="progress"></p>
+      </section>
+
+      <p class="note"><strong>提提你：</strong>呢頁只係幫你計時間，唔會自動幫你 set 鬧鐘。計好之後，撳上面加入行事曆，或者自己喺手機時鐘 set 返「開始準備」同「出門」兩個鬧鐘。</p>
+      <p class="source">巴士到站時間來自九巴開放數據（data.etabus.gov.hk）；地鐵班次來自港鐵開放數據（data.gov.hk）。兩者約每 30 秒自動更新，實際到站以現場情況為準。</p>
+    </main>
+
+    <script>
+      "use strict";
+
+      /* ---------- 出門計算 ---------- */
+      var MODES = {
+        school:   { label: "返學校", startLabel: "開始時間", startHint: "上堂時間", arriveWhat: "預計到達學校", startWhat: "開始上堂",
+                    checks: ["書包／功課", "水樽", "八達通／車錢", "電話充好電", "薄外套", "鎖匙"] },
+        work:     { label: "返工", startLabel: "開始時間", startHint: "開工時間", arriveWhat: "預計到達公司", startWhat: "開工",
+                    checks: ["八達通／車錢", "電話充好電", "鎖匙", "銀包", "水樽", "薄外套"] },
+        custom:   { label: "自訂行程", startLabel: "開始時間", startHint: "活動開始時間", arriveWhat: "預計到達", startWhat: "活動開始",
+                    checks: ["銀包", "電話充好電", "鎖匙", "八達通／車錢", "水樽", "薄外套"] },
+        hospital: { label: "醫院覆診", startLabel: "覆診時間", startHint: "預約紙上面嘅時間", arriveWhat: "預計到達醫院", startWhat: "覆診",
+                    checks: ["覆診文件／預約紙", "身份證", "藥物清單", "付款方法", "電話充好電", "水樽"] }
+      };
+      // 每個模式記住自己嘅數字，轉嚟轉去唔會唔見
+      var state = {
+        school:   { time: "08:00", travel: 40, buffer: 15, early: 10, prep: 30 },
+        work:     { time: "09:00", travel: 30, buffer: 15, early: 10, prep: 30 },
+        custom:   { time: "19:00", travel: 45, buffer: 10, early: 10, prep: 30 },
+        hospital: { time: "10:00", travel: 45, buffer: 15, early: 20, prep: 45 }
+      };
+      var preset = "school";
+      var customMode = "general";
+      function mode() { return preset === "custom" && customMode === "hospital" ? "hospital" : preset; }
+
+      var dateInput = document.getElementById("dateInput");
+      var startInput = document.getElementById("startTime");
+
+      function todayStr(d) {
+        d = d || new Date();
+        function p(n) { return (n < 10 ? "0" : "") + n; }
+        return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+      }
+      dateInput.value = todayStr();
+
+      function parseTime(v) {
+        var parts = (v || "").split(":");
+        if (parts.length !== 2) return null;
+        var h = parseInt(parts[0], 10), m = parseInt(parts[1], 10);
+        if (isNaN(h) || isNaN(m)) return null;
+        return h * 60 + m;
+      }
+      function fmt(mins) {
+        var day = "", t = mins;
+        while (t < 0) { day = "前一日 "; t += 1440; }
+        while (t >= 1440) { day = "翌日 "; t -= 1440; }
+        var h = Math.floor(t / 60), m = t % 60;
+        var s = (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
+        return day ? '<span class="daytag">' + day + "</span>" + s : s;
+      }
+      function fmtPlain(mins) {
+        var t = ((mins % 1440) + 1440) % 1440;
+        var h = Math.floor(t / 60), m = t % 60;
+        return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
+      }
+      function fmtClock(d) {
+        function p(n) { return (n < 10 ? "0" : "") + n; }
+        return p(d.getHours()) + ":" + p(d.getMinutes());
+      }
+
+      var plan = null; // { prepDate, departDate, arriveDate, startDate, rows, title }
+
+      function compute() {
+        var m = mode(), s = state[m], info = MODES[m];
+        var start = parseTime(s.time);
+        document.getElementById("travelValue").textContent = s.travel + " 分鐘";
+        document.getElementById("bufferValue").textContent = s.buffer + " 分鐘";
+        document.getElementById("earlyValue").textContent = s.early + " 分鐘";
+        document.getElementById("prepValue").textContent = s.prep + " 分鐘";
+        var big = document.getElementById("departBig");
+        var detail = document.getElementById("departDetail");
+        if (start === null || !dateInput.value) {
+          big.textContent = "--:--";
+          detail.textContent = "入返日期同開始時間先計到。";
+          document.getElementById("timeline").innerHTML = "";
+          document.getElementById("breakdown").innerHTML = "";
+          document.getElementById("countdown").hidden = true;
+          plan = null;
+          return;
+        }
+        var depart = start - (s.travel + s.buffer + s.early);
+        var prep = depart - s.prep;
+        var arrive = start - s.early;
+        var rows = [
+          { t: prep, what: "開始準備", sub: "執嘢、換衫、食少少嘢", cls: "warn" }
+        ];
+        if (m === "hospital") {
+          rows.push({ t: depart - 10, what: "出門提示", sub: "最後檢查文件，準備落樓", cls: "warn" });
+        }
+        rows.push(
+          { t: depart, what: "出門", sub: "唔好遲過呢個時間", cls: "key" },
+          { t: arrive, what: info.arriveWhat, sub: s.early > 0 ? "提早 " + s.early + " 分鐘到" : "啱啱好開始嗰陣到", cls: "" },
+          { t: start, what: info.startWhat, sub: "", cls: "" }
+        );
+        big.innerHTML = fmt(depart);
+        detail.innerHTML = dateInput.value + " " + info.label + "，預計約 <strong>" + fmtPlain(arrive) + "</strong> 到達，唔使趕。";
+        document.getElementById("timeline").innerHTML = rows.map(function (r) {
+          return '<li class="' + r.cls + '"><span class="t">' + fmt(r.t) + '</span><span class="what">' +
+            r.what + (r.sub ? "<small>" + r.sub + "</small>" : "") + "</span></li>";
+        }).join("");
+        var total = s.travel + s.buffer + s.early;
+        document.getElementById("breakdown").innerHTML = [
+          "車程：" + s.travel + " 分鐘",
+          "等車／塞車緩衝：" + s.buffer + " 分鐘",
+          "提早到達：" + s.early + " 分鐘",
+          '<span class="sum">合共提早 ' + total + " 分鐘出門</span>，再預 " + s.prep + " 分鐘準備"
+        ].map(function (l) { return "<li>" + l + "</li>"; }).join("");
+
+        var base = new Date(dateInput.value + "T00:00:00");
+        function at(mins) { return new Date(base.getTime() + mins * 60000); }
+        plan = {
+          title: "出門：" + info.label,
+          prepDate: at(prep), departDate: at(depart), arriveDate: at(arrive), startDate: at(start),
+          prepMins: s.prep,
+          rows: rows.map(function (r) { return fmtPlain(r.t) + " " + r.what; })
+        };
+        updateCountdown();
+        updateCalendarLink();
+      }
+
+      function updateCountdown() {
+        var el = document.getElementById("countdown");
+        if (!plan) { el.hidden = true; return; }
+        var now = new Date();
+        var diffMin = Math.round((plan.departDate - now) / 60000);
+        el.hidden = false;
+        if (diffMin > 0) {
+          var h = Math.floor(diffMin / 60), m = diffMin % 60;
+          el.textContent = "距離出門仲有 " + (h > 0 ? h + " 小時 " : "") + m + " 分鐘";
+          el.className = "countdown";
+        } else if (diffMin > -180 && now < plan.startDate) {
+          el.textContent = "已經過咗建議出門時間，要快啲出門喇";
+          el.className = "countdown late";
+        } else {
+          el.hidden = true;
+        }
+      }
+
+      function utcStamp(d) {
+        return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+      }
+      function updateCalendarLink() {
+        var a = document.getElementById("gcalLink");
+        if (!plan) { a.href = "#"; return; }
+        var details = "時間表：\n" + plan.rows.join("\n") + "\n\n由「出門時間計時器」計出嚟。";
+        a.href = "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+          "&text=" + encodeURIComponent(plan.title) +
+          "&dates=" + utcStamp(plan.departDate) + "/" + utcStamp(plan.startDate) +
+          "&details=" + encodeURIComponent(details);
+      }
+
+      function feedback(msg) {
+        document.getElementById("actionFeedback").textContent = msg;
+      }
+
+      document.getElementById("icsBtn").addEventListener("click", function () {
+        if (!plan) { feedback("入返日期同時間先。"); return; }
+        function localStamp(d) {
+          function p(n) { return (n < 10 ? "0" : "") + n; }
+          return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "T" +
+                 p(d.getHours()) + p(d.getMinutes()) + "00";
+        }
+        var ics = [
+          "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//departure-timer//zh-HK//",
+          "BEGIN:VEVENT",
+          "UID:depart-" + plan.departDate.getTime() + "@departure-timer",
+          "DTSTAMP:" + utcStamp(new Date()),
+          "DTSTART:" + localStamp(plan.departDate),
+          "DTEND:" + localStamp(plan.startDate),
+          "SUMMARY:" + plan.title,
+          "DESCRIPTION:時間表：\\n" + plan.rows.join("\\n"),
+          "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:開始準備", "TRIGGER:-PT" + plan.prepMins + "M", "END:VALARM",
+          "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:係時候出門", "TRIGGER:PT0M", "END:VALARM",
+          "END:VEVENT", "END:VCALENDAR"
+        ].join("\r\n");
+        var blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "出門提醒.ics";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        feedback("行事曆檔案下載咗，開嚟加入手機行事曆就得，入面有準備同出門兩個提醒。");
+      });
+
+      document.getElementById("copyBtn").addEventListener("click", function () {
+        if (!plan) { feedback("入返日期同時間先。"); return; }
+        var text = plan.title + "（" + dateInput.value + "）\n" + plan.rows.join("\n");
+        function done() { feedback("時間表複製咗，可以貼去訊息度。"); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+        } else { fallbackCopy(text); done(); }
+      });
+      function fallbackCopy(text) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) { /* ignore */ }
+        ta.remove();
+      }
+
+      /* ---------- 檢查清單 ---------- */
+      function renderChecks() {
+        var m = mode();
+        document.getElementById("checkTitle").textContent = "出門前檢查 — " + MODES[m].label;
+        var list = document.getElementById("checks");
+        list.innerHTML = "";
+        MODES[m].checks.forEach(function (item) {
+          var li = document.createElement("li");
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.setAttribute("aria-pressed", "false");
+          var box = document.createElement("span");
+          box.className = "box"; box.setAttribute("aria-hidden", "true");
+          var txt = document.createElement("span");
+          txt.className = "txt"; txt.textContent = item;
+          btn.appendChild(box); btn.appendChild(txt);
+          btn.addEventListener("click", function () {
+            var done = btn.classList.toggle("done");
+            box.textContent = done ? "✓" : "";
+            btn.setAttribute("aria-pressed", done ? "true" : "false");
+            renderProgress();
+          });
+          li.appendChild(btn);
+          list.appendChild(li);
+        });
+        renderProgress();
+      }
+      function renderProgress() {
+        var btns = document.querySelectorAll("#checks button");
+        var done = 0;
+        btns.forEach(function (b) { if (b.classList.contains("done")) done++; });
+        var el = document.getElementById("progress");
+        if (done === btns.length && btns.length > 0) {
+          el.textContent = "全部搞掂，可以出門喇。";
+          el.className = "progress all";
+        } else {
+          el.textContent = "撳一撳表示準備好 · 已準備 " + done + " / " + btns.length + " 樣";
+          el.className = "progress";
+        }
+      }
+
+      /* ---------- 模式切換 ---------- */
+      function applyMode() {
+        var m = mode();
+        document.querySelectorAll(".presets .preset").forEach(function (b) {
+          b.setAttribute("aria-pressed", b.getAttribute("data-preset") === preset ? "true" : "false");
+        });
+        document.querySelectorAll(".subpreset").forEach(function (b) {
+          b.setAttribute("aria-pressed", b.getAttribute("data-custom-mode") === customMode ? "true" : "false");
+        });
+        document.getElementById("customSpecial").hidden = preset !== "custom";
+        document.getElementById("startLabel").textContent = MODES[m].startLabel;
+        document.getElementById("startHint").textContent = MODES[m].startHint;
+        startInput.value = state[m].time;
+        renderChecks();
+        compute();
+      }
+      document.querySelectorAll(".presets .preset").forEach(function (b) {
+        b.addEventListener("click", function () { preset = b.getAttribute("data-preset"); applyMode(); });
+      });
+      document.querySelectorAll(".subpreset").forEach(function (b) {
+        b.addEventListener("click", function () { customMode = b.getAttribute("data-custom-mode"); applyMode(); });
+      });
+      startInput.addEventListener("input", function () { state[mode()].time = startInput.value; compute(); });
+      dateInput.addEventListener("input", compute);
+      document.querySelectorAll("[data-step]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var parts = b.getAttribute("data-step").split(":");
+          var key = parts[0], delta = parseInt(parts[1], 10);
+          var s = state[mode()];
+          var limits = { travel: [5, 600], buffer: [0, 120], early: [0, 120], prep: [0, 240] };
+          s[key] = Math.max(limits[key][0], Math.min(limits[key][1], s[key] + delta));
+          compute();
+        });
+      });
+
+      /* ---------- 九巴實時到站（官方開放數據，瀏覽器直接讀取） ---------- */
+      var KMB = "https://data.etabus.gov.hk/v1/transport/kmb";
+      var kmb = {
+        route: "", directions: [], bound: "O", stopId: "", walk: 5,
+        etas: [], generatedAt: null, loading: false
+      };
+      var stopNameCache = {};
+
+      var routeInput = document.getElementById("routeInput");
+      var stopSelect = document.getElementById("stopSelect");
+      var kmbStatus = document.getElementById("kmbStatus");
+      var etaList = document.getElementById("etaList");
+
+      function esc(v) {
+        return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function setKmbStatus(msg, isError) {
+        kmbStatus.textContent = msg;
+        kmbStatus.className = "kmb-status" + (isError ? " error" : "");
+      }
+      function kmbFetch(path) {
+        return fetch(KMB + path, { headers: { accept: "application/json" } }).then(function (res) {
+          if (!res.ok) throw new Error("九巴數據暫時拎唔到（" + res.status + "）");
+          return res.json();
+        });
+      }
+
+      function fetchDirection(route, bound) {
+        var boundPath = bound === "O" ? "outbound" : "inbound";
+        return Promise.all([
+          kmbFetch("/route/" + route + "/" + boundPath + "/1"),
+          kmbFetch("/route-stop/" + route + "/" + boundPath + "/1")
+        ]).then(function (res) {
+          var r = (res[0] && res[0].data) || {};
+          if (!r.route) return null;
+          var stops = ((res[1] && res[1].data) || []).map(function (row) {
+            return { seq: parseInt(row.seq, 10) || 0, stopId: row.stop };
+          }).filter(function (s) { return s.stopId; })
+            .sort(function (a, b) { return a.seq - b.seq; });
+          return { bound: bound, origTc: r.orig_tc || "", destTc: r.dest_tc || "", stops: stops };
+        }).catch(function () { return { bound: bound, networkError: true }; });
+      }
+
+      function loadStopNames(ids) {
+        var missing = ids.filter(function (id) { return !stopNameCache[id]; });
+        var chain = Promise.resolve();
+        for (var i = 0; i < missing.length; i += 12) {
+          (function (chunk) {
+            chain = chain.then(function () {
+              return Promise.all(chunk.map(function (id) {
+                return kmbFetch("/stop/" + id).then(function (json) {
+                  var d = (json && json.data) || {};
+                  stopNameCache[id] = d.name_tc || id;
+                }).catch(function () { stopNameCache[id] = id; });
+              }));
+            });
+          })(missing.slice(i, i + 12));
+        }
+        return chain;
+      }
+
+      function renderDirections() {
+        var wrap = document.getElementById("dirOptions");
+        wrap.innerHTML = "";
+        kmb.directions.forEach(function (d) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "dir-btn";
+          btn.setAttribute("aria-pressed", d.bound === kmb.bound ? "true" : "false");
+          btn.innerHTML = "往 " + esc(d.destTc) + "<small>由 " + esc(d.origTc) + " 開出</small>";
+          btn.addEventListener("click", function () {
+            if (kmb.bound === d.bound) return;
+            kmb.bound = d.bound;
+            renderDirections();
+            renderStops();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function currentDirection() {
+        for (var i = 0; i < kmb.directions.length; i++) {
+          if (kmb.directions[i].bound === kmb.bound) return kmb.directions[i];
+        }
+        return kmb.directions[0] || null;
+      }
+
+      function renderStops() {
+        var d = currentDirection();
+        stopSelect.innerHTML = "";
+        if (!d || d.stops.length === 0) {
+          stopSelect.innerHTML = '<option value="">冇車站資料</option>';
+          kmb.stopId = "";
+          etaList.innerHTML = "";
+          return;
+        }
+        d.stops.forEach(function (s) {
+          var opt = document.createElement("option");
+          opt.value = s.stopId;
+          opt.textContent = s.seq + ". " + (stopNameCache[s.stopId] || s.stopId);
+          stopSelect.appendChild(opt);
+        });
+        kmb.stopId = d.stops[0].stopId;
+        stopSelect.value = kmb.stopId;
+        fetchEta();
+      }
+
+      function searchRoute() {
+        var route = (routeInput.value || "").trim().toUpperCase();
+        routeInput.value = route;
+        if (!/^[0-9A-Z]{1,6}$/.test(route)) {
+          setKmbStatus("入返正確嘅路線號碼，例如 26、1A、968。", true);
+          return;
+        }
+        if (kmb.loading) return;
+        kmb.loading = true;
+        setKmbStatus("查緊 " + route + " 號路線…");
+        etaList.innerHTML = "";
+        Promise.all([fetchDirection(route, "O"), fetchDirection(route, "I")]).then(function (dirs) {
+          kmb.loading = false;
+          var found = dirs.filter(function (d) { return d && !d.networkError; });
+          if (found.length === 0) {
+            kmb.directions = [];
+            renderDirections();
+            var networkDown = dirs.every(function (d) { return d && d.networkError; });
+            stopSelect.innerHTML = '<option value="">' + (networkDown ? "暫時拎唔到車站" : "搵唔到呢條路線") + "</option>";
+            setKmbStatus(networkDown
+              ? "九巴數據暫時拎唔到，檢查吓網絡，遲啲再撳「查路線」。"
+              : "搵唔到 " + route + " 號九巴路線，檢查吓號碼啱唔啱。", true);
+            return;
+          }
+          kmb.route = route;
+          kmb.directions = found;
+          kmb.bound = found[0].bound;
+          var ids = [];
+          found.forEach(function (d) { d.stops.forEach(function (s) { if (ids.indexOf(s.stopId) < 0) ids.push(s.stopId); }); });
+          setKmbStatus("載入緊車站名…");
+          return loadStopNames(ids).then(function () {
+            renderDirections();
+            renderStops();
+          });
+        }).catch(function () {
+          kmb.loading = false;
+          setKmbStatus("九巴數據暫時拎唔到，檢查吓網絡，遲啲再試。", true);
+        });
+      }
+
+      function fetchEta() {
+        if (!kmb.route || !kmb.stopId) return;
+        var btn = document.getElementById("etaRefresh");
+        btn.disabled = true;
+        btn.textContent = "更新緊…";
+        kmbFetch("/eta/" + kmb.stopId + "/" + kmb.route + "/1").then(function (json) {
+          kmb.generatedAt = json.generated_timestamp || null;
+          kmb.etas = ((json && json.data) || [])
+            .filter(function (r) { return r.dir === kmb.bound && r.eta; })
+            .map(function (r) { return { eta: new Date(r.eta), remark: r.rmk_tc || "", dest: r.dest_tc || "" }; })
+            .sort(function (a, b) { return a.eta - b.eta; })
+            .slice(0, 3);
+          renderEta();
+        }).catch(function () {
+          setKmbStatus("實時到站時間暫時拎唔到，遲啲再撳「更新到站時間」。", true);
+        }).then(function () {
+          btn.disabled = false;
+          btn.textContent = "更新到站時間";
+        });
+      }
+
+      function renderEta() {
+        var d = currentDirection();
+        var stopName = stopNameCache[kmb.stopId] || "";
+        if (kmb.etas.length === 0) {
+          etaList.innerHTML = "";
+          setKmbStatus(kmb.route + " 號往" + (d ? d.destTc : "") + "，喺「" + stopName + "」暫時冇到站時間，可能未開車或者已經收車。");
+          return;
+        }
+        var now = new Date();
+        etaList.innerHTML = kmb.etas.map(function (e, idx) {
+          var mins = Math.max(0, Math.round((e.eta - now) / 60000));
+          var leaveBy = new Date(e.eta.getTime() - kmb.walk * 60000);
+          var missed = leaveBy <= now;
+          var leaveHtml = missed
+            ? '<span class="leave missed">趕唔切呢班，要搭下一班</span>'
+            : '<span class="leave">最遲 ' + fmtClock(leaveBy) + " 出門</span>（行 " + kmb.walk + " 分鐘去站）";
+          var remark = e.remark ? " · " + esc(e.remark) : "";
+          return '<li class="' + (idx === 0 ? "next" : "") + '">' +
+            '<div class="eta-mins"><div class="n">' + (mins === 0 ? "即將" : mins) + '</div><div class="u">' + (mins === 0 ? "到站" : "分鐘") + "</div></div>" +
+            '<div class="eta-info">' + leaveHtml +
+            "<small>" + fmtClock(e.eta) + " 到「" + esc(stopName) + "」 · 往" + esc(e.dest || (d ? d.destTc : "")) + remark + "</small></div></li>";
+        }).join("");
+        var updated = kmb.generatedAt ? fmtClock(new Date(kmb.generatedAt)) : fmtClock(now);
+        setKmbStatus(kmb.route + " 號往" + (d ? d.destTc : "") + " · 「" + stopName + "」 · 數據更新於 " + updated + "，每 30 秒自動更新。");
+      }
+
+      document.getElementById("routeSearch").addEventListener("click", searchRoute);
+      routeInput.addEventListener("keydown", function (ev) { if (ev.key === "Enter") searchRoute(); });
+      stopSelect.addEventListener("change", function () { kmb.stopId = stopSelect.value; fetchEta(); });
+      document.getElementById("etaRefresh").addEventListener("click", fetchEta);
+      document.getElementById("walkMinus").addEventListener("click", function () {
+        kmb.walk = Math.max(0, kmb.walk - 1);
+        document.getElementById("walkValue").textContent = kmb.walk + " 分鐘";
+        renderEta();
+      });
+      document.getElementById("walkPlus").addEventListener("click", function () {
+        kmb.walk = Math.min(60, kmb.walk + 1);
+        document.getElementById("walkValue").textContent = kmb.walk + " 分鐘";
+        renderEta();
+      });
+
+      /* ---------- 交通實況分頁 ---------- */
+      function showTraffic(which) {
+        var isKmb = which === "kmb";
+        document.getElementById("tabKmb").setAttribute("aria-selected", isKmb ? "true" : "false");
+        document.getElementById("tabMtr").setAttribute("aria-selected", isKmb ? "false" : "true");
+        document.getElementById("panelKmb").hidden = !isKmb;
+        document.getElementById("panelMtr").hidden = isKmb;
+        if (!isKmb) fetchMtr();
+      }
+      document.getElementById("tabKmb").addEventListener("click", function () { showTraffic("kmb"); });
+      document.getElementById("tabMtr").addEventListener("click", function () { showTraffic("mtr"); });
+
+      /* ---------- 地鐵實時到站（港鐵開放數據，瀏覽器直接讀取） ---------- */
+      var MTR_LINES = [
+        { code: "TML", name: "屯馬綫", stations: [["TUM","屯門"],["SIH","兆康"],["TIS","天水圍"],["LOP","朗屏"],["YUL","元朗"],["KSR","錦上路"],["TWW","荃灣西"],["MEF","美孚"],["NAC","南昌"],["AUS","柯士甸"],["ETS","尖東"],["HUH","紅磡"],["HOM","何文田"],["TKW","土瓜灣"],["SUW","宋皇臺"],["KAT","啟德"],["DIH","鑽石山"],["HIK","顯徑"],["TAW","大圍"],["CKT","車公廟"],["STW","沙田圍"],["CIO","第一城"],["SHM","石門"],["TSH","大水坑"],["HEO","恒安"],["MOS","馬鞍山"],["WKS","烏溪沙"]] },
+        { code: "KTL", name: "觀塘綫", stations: [["WHA","黃埔"],["HOM","何文田"],["YMT","油麻地"],["MOK","旺角"],["PRE","太子"],["SKM","石硤尾"],["KOT","九龍塘"],["LOF","樂富"],["WTS","黃大仙"],["DIH","鑽石山"],["CHO","彩虹"],["KOB","九龍灣"],["NTK","牛頭角"],["KWT","觀塘"],["LAT","藍田"],["YAT","油塘"],["TIK","調景嶺"]] },
+        { code: "TWL", name: "荃灣綫", stations: [["CEN","中環"],["ADM","金鐘"],["TST","尖沙咀"],["JOR","佐敦"],["YMT","油麻地"],["MOK","旺角"],["PRE","太子"],["SSP","深水埗"],["CSW","長沙灣"],["LCK","荔枝角"],["MEF","美孚"],["LAK","荔景"],["KWF","葵芳"],["KWH","葵興"],["TWH","大窩口"],["TSW","荃灣"]] },
+        { code: "ISL", name: "港島綫", stations: [["KET","堅尼地城"],["HKU","香港大學"],["SYP","西營盤"],["SHW","上環"],["CEN","中環"],["ADM","金鐘"],["WAC","灣仔"],["CAB","銅鑼灣"],["TIH","天后"],["FOH","炮台山"],["NOP","北角"],["QUB","鰂魚涌"],["TAK","太古"],["SWH","西灣河"],["SKW","筲箕灣"],["HFC","杏花邨"],["CHW","柴灣"]] },
+        { code: "EAL", name: "東鐵綫", stations: [["ADM","金鐘"],["EXC","會展"],["HUH","紅磡"],["MKK","旺角東"],["KOT","九龍塘"],["TAW","大圍"],["SHT","沙田"],["FOT","火炭"],["RAC","馬場"],["UNI","大學"],["TAP","大埔墟"],["TWO","太和"],["FAN","粉嶺"],["SHS","上水"],["LOW","羅湖"],["LMC","落馬洲"]] },
+        { code: "TKL", name: "將軍澳綫", stations: [["NOP","北角"],["QUB","鰂魚涌"],["YAT","油塘"],["TIK","調景嶺"],["TKO","將軍澳"],["LHP","康城"],["HAH","坑口"],["POA","寶琳"]] },
+        { code: "TCL", name: "東涌綫", stations: [["HOK","香港"],["KOW","九龍"],["OLY","奧運"],["NAC","南昌"],["LAK","荔景"],["TSY","青衣"],["SUN","欣澳"],["TUC","東涌"]] },
+        { code: "AEL", name: "機場快綫", stations: [["HOK","香港"],["KOW","九龍"],["TSY","青衣"],["AIR","機場"],["AWE","博覽館"]] },
+        { code: "SIL", name: "南港島綫", stations: [["ADM","金鐘"],["OCP","海洋公園"],["WCH","黃竹坑"],["LET","利東"],["SOH","海怡半島"]] },
+        { code: "DRL", name: "迪士尼綫", stations: [["SUN","欣澳"],["DIS","迪士尼"]] }
+      ];
+      var mtrStationName = {};
+      MTR_LINES.forEach(function (l) {
+        l.stations.forEach(function (s) { mtrStationName[s[0]] = s[1]; });
+      });
+      var mtr = { line: "TML", station: "TKW", walk: 5, data: null, currTime: null, delayed: false, loading: false };
+      var mtrLineSelect = document.getElementById("mtrLine");
+      var mtrStationSelect = document.getElementById("mtrStation");
+      var mtrStatus = document.getElementById("mtrStatus");
+      var mtrList = document.getElementById("mtrList");
+
+      function setMtrStatus(msg, isError) {
+        mtrStatus.textContent = msg;
+        mtrStatus.className = "kmb-status" + (isError ? " error" : "");
+      }
+      function mtrLineInfo() {
+        for (var i = 0; i < MTR_LINES.length; i++) {
+          if (MTR_LINES[i].code === mtr.line) return MTR_LINES[i];
+        }
+        return MTR_LINES[0];
+      }
+      function renderMtrStations(keepStation) {
+        var info = mtrLineInfo();
+        mtrStationSelect.innerHTML = "";
+        info.stations.forEach(function (s) {
+          var opt = document.createElement("option");
+          opt.value = s[0];
+          opt.textContent = s[1] + "站";
+          mtrStationSelect.appendChild(opt);
+        });
+        var exists = info.stations.some(function (s) { return s[0] === keepStation; });
+        mtr.station = exists ? keepStation : info.stations[0][0];
+        mtrStationSelect.value = mtr.station;
+      }
+      function initMtr() {
+        MTR_LINES.forEach(function (l) {
+          var opt = document.createElement("option");
+          opt.value = l.code;
+          opt.textContent = l.name;
+          mtrLineSelect.appendChild(opt);
+        });
+        mtrLineSelect.value = mtr.line;
+        renderMtrStations(mtr.station);
+      }
+      function fetchMtr() {
+        if (mtr.loading) return;
+        mtr.loading = true;
+        var btn = document.getElementById("mtrRefresh");
+        btn.disabled = true;
+        btn.textContent = "更新緊…";
+        var url = "https://rt.data.gov.hk/v1/transport/mtr/getSchedule.php?line=" +
+          encodeURIComponent(mtr.line) + "&sta=" + encodeURIComponent(mtr.station);
+        fetch(url, { headers: { accept: "application/json" } }).then(function (res) {
+          if (!res.ok) throw new Error("mtr " + res.status);
+          return res.json();
+        }).then(function (json) {
+          var key = mtr.line + "-" + mtr.station;
+          mtr.data = (json && json.data && json.data[key]) || {};
+          mtr.currTime = json && json.curr_time && json.curr_time !== "-" ? json.curr_time : null;
+          mtr.delayed = !!(json && json.isdelay === "Y");
+          renderMtr();
+        }).catch(function () {
+          setMtrStatus("地鐵班次暫時拎唔到，檢查吓網絡，遲啲再撳「更新到站時間」。", true);
+        }).then(function () {
+          mtr.loading = false;
+          btn.disabled = false;
+          btn.textContent = "更新到站時間";
+        });
+      }
+      function renderMtr() {
+        var info = mtrLineInfo();
+        var stationName = mtrStationName[mtr.station] || mtr.station;
+        var groups = [];
+        ["UP", "DOWN"].forEach(function (dir) {
+          var trains = (mtr.data && mtr.data[dir]) || [];
+          trains = trains.filter(function (t) { return t && t.valid !== "N" && t.time && t.time !== "-"; }).slice(0, 3);
+          if (trains.length) groups.push({ dir: dir, trains: trains });
+        });
+        if (groups.length === 0) {
+          mtrList.innerHTML = "";
+          setMtrStatus(mtr.line === "TWL"
+            ? "港鐵開放數據暫時未提供荃灣綫實時班次，所以「" + stationName + "站」查唔到下一班車；其他路線就查到。"
+            : info.name + "「" + stationName + "站」暫時冇班次資料，可能未開車、已經收車，或者港鐵數據暫時未有更新。");
+          return;
+        }
+        var now = new Date();
+        mtrList.innerHTML = groups.map(function (g) {
+          var destName = mtrStationName[g.trains[0].dest] || g.trains[0].dest || "";
+          var items = g.trains.map(function (t, idx) {
+            var eta = new Date(String(t.time).replace(" ", "T"));
+            var mins = parseInt(t.ttnt, 10);
+            if (isNaN(mins)) mins = Math.max(0, Math.round((eta - now) / 60000));
+            var leaveBy = new Date(eta.getTime() - mtr.walk * 60000);
+            var missed = leaveBy <= now;
+            var leaveHtml = missed
+              ? '<span class="leave missed">趕唔切呢班，要搭下一班</span>'
+              : '<span class="leave">最遲 ' + fmtClock(leaveBy) + " 出門</span>（行 " + mtr.walk + " 分鐘去站）";
+            var trainDest = mtrStationName[t.dest] || t.dest || destName;
+            return '<li class="' + (idx === 0 ? "next" : "") + '">' +
+              '<div class="eta-mins"><div class="n">' + (mins === 0 ? "即將" : mins) + '</div><div class="u">' + (mins === 0 ? "到站" : "分鐘") + "</div></div>" +
+              '<div class="eta-info">' + leaveHtml +
+              "<small>" + fmtClock(eta) + " 到「" + esc(stationName) + "站」 · 往" + esc(trainDest) +
+              (t.plat ? " · " + esc(t.plat) + " 號月台" : "") + "</small></div></li>";
+          }).join("");
+          return '<p class="mtr-dir">往' + esc(destName) + '方向</p><ul class="eta-list" style="margin-top:8px">' + items + "</ul>";
+        }).join("");
+        var updated = mtr.currTime ? String(mtr.currTime).slice(11, 16) : fmtClock(now);
+        setMtrStatus(info.name + "「" + stationName + "站」 · 數據更新於 " + updated + "，每 30 秒自動更新。" +
+          (mtr.delayed ? "留意：港鐵顯示呢條綫而家有延誤。" : ""));
+      }
+      mtrLineSelect.addEventListener("change", function () {
+        mtr.line = mtrLineSelect.value;
+        renderMtrStations(mtr.station);
+        mtrList.innerHTML = "";
+        setMtrStatus("載入緊地鐵班次…");
+        fetchMtr();
+      });
+      mtrStationSelect.addEventListener("change", function () {
+        mtr.station = mtrStationSelect.value;
+        mtrList.innerHTML = "";
+        setMtrStatus("載入緊地鐵班次…");
+        fetchMtr();
+      });
+      document.getElementById("mtrRefresh").addEventListener("click", fetchMtr);
+      document.getElementById("mtrWalkMinus").addEventListener("click", function () {
+        mtr.walk = Math.max(0, mtr.walk - 1);
+        document.getElementById("mtrWalkValue").textContent = mtr.walk + " 分鐘";
+        if (mtr.data) renderMtr();
+      });
+      document.getElementById("mtrWalkPlus").addEventListener("click", function () {
+        mtr.walk = Math.min(60, mtr.walk + 1);
+        document.getElementById("mtrWalkValue").textContent = mtr.walk + " 分鐘";
+        if (mtr.data) renderMtr();
+      });
+
+      applyMode();
+      searchRoute(); // 預設查 26 號，一開頁就見到實時到站
+      initMtr();
+      fetchMtr(); // 預設查屯馬綫土瓜灣站，撳去地鐵分頁即刻見到
+      setInterval(function () { updateCountdown(); if (kmb.etas.length) renderEta(); }, 20000);
+      setInterval(fetchEta, 30000);
+      setInterval(fetchMtr, 30000);
+    </script>
+  </body>
+</html>
