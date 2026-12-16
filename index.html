@@ -162,6 +162,14 @@
       .eta-info small { display: block; color: var(--muted); }
       .kmb-status { color: var(--muted); font-size: .95rem; margin: 10px 0 0; line-height: 1.55; }
       .kmb-status.error { color: var(--warn); font-weight: 700; }
+      .fare-box {
+        margin-top: 14px; background: var(--accent-soft); border-radius: 14px;
+        padding: 12px 14px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      }
+      .fare-main { flex: 0 0 auto; }
+      .fare-label { display: block; font-size: .85rem; font-weight: 700; color: var(--muted); }
+      .fare-amount { display: block; font-size: 1.9rem; font-weight: 900; line-height: 1.15; color: var(--accent); font-variant-numeric: tabular-nums; }
+      .fare-note { flex: 1 1 220px; margin: 0; font-size: .98rem; line-height: 1.55; }
       .refresh-btn {
         appearance: none; border: 2px solid var(--line); background: var(--surface-2); color: var(--ink);
         border-radius: 10px; padding: 8px 14px; font-weight: 800; min-height: 44px;
@@ -203,7 +211,7 @@
   <body>
     <main>
       <h1>TimeMasterhk</h1>
-      <p class="sub">幾點要出門？揀去邊、入開始時間，即刻計好幾點開始準備、幾點出門。仲可以喺「交通實況」查九巴、城巴、地鐵、輕鐵、小巴、電車同渡輪嘅到站實況，睇下一班車趕唔趕得切。</p>
+      <p class="sub">幾點要出門？揀去邊、入開始時間，即刻計好幾點開始準備、幾點出門。仲可以喺「交通實況」查九巴、城巴、地鐵、輕鐵、小巴、電車同渡輪嘅到站實況同車費，睇下一班車趕唔趕得切，要俾幾多錢。</p>
 
       <div role="group" aria-label="揀去邊">
         <div class="presets">
@@ -299,7 +307,7 @@
           <h3><span class="live-dot" aria-hidden="true"></span>九巴實時到站</h3>
           <button type="button" class="refresh-btn" id="etaRefresh">更新到站時間</button>
         </div>
-        <p class="kmb-status" style="margin-top:6px">入路線號碼，揀方向同上車站，就會顯示下一班車幾時到，同埋你最遲幾點要出門先趕得切。</p>
+        <p class="kmb-status" style="margin-top:6px">入路線號碼，揀方向同上車站，就會顯示下一班車幾時到、喺呢個站上車車費幾多，同埋你最遲幾點要出門先趕得切。</p>
         <div class="route-row">
           <label class="field" for="routeInput">路線號碼
             <span class="hint">例如 26、1A、968</span>
@@ -322,6 +330,7 @@
             </div>
           </div>
         </div>
+        <div class="fare-box" id="kmbFare" aria-live="polite"><div class="fare-main"><span class="fare-label">車費（成人）</span><span class="fare-amount">…</span></div><p class="fare-note">查緊車費…</p></div>
         <ul class="eta-list" id="etaList"></ul>
         <p class="kmb-status" id="kmbStatus" aria-live="polite">載入緊 26 號路線…</p>
         </div>
@@ -331,7 +340,7 @@
           <h3><span class="live-dot" aria-hidden="true"></span>地鐵實時到站</h3>
           <button type="button" class="refresh-btn" id="mtrRefresh">更新到站時間</button>
         </div>
-        <p class="kmb-status" style="margin-top:6px">揀路線同上車站，就會顯示兩個方向下一班車幾時到，同埋你最遲幾點要出門先趕得切。</p>
+        <p class="kmb-status" style="margin-top:6px">揀路線、上車站同落車站，就會顯示兩個方向下一班車幾時到、車費幾多，同埋你最遲幾點要出門先趕得切。</p>
         <div class="kmb-grid">
           <label class="field" for="mtrLine">路線
             <span class="hint">例如屯馬綫、觀塘綫</span>
@@ -342,14 +351,21 @@
             <select id="mtrStation"></select>
           </label>
         </div>
-        <div class="field" style="margin-top:12px">行去車站要幾耐？
-          <span class="hint">由屋企門口行到站</span>
-          <div class="stepper">
-            <button type="button" id="mtrWalkMinus" aria-label="減少步行去地鐵站時間">−</button>
-            <div class="value" id="mtrWalkValue">5 分鐘</div>
-            <button type="button" id="mtrWalkPlus" aria-label="增加步行去地鐵站時間">＋</button>
+        <div class="kmb-grid">
+          <label class="field" for="mtrDest">落車站（計車費）
+            <span class="hint">車費按上車站去落車站計</span>
+            <select id="mtrDest"></select>
+          </label>
+          <div class="field">行去車站要幾耐？
+            <span class="hint">由屋企門口行到站</span>
+            <div class="stepper">
+              <button type="button" id="mtrWalkMinus" aria-label="減少步行去地鐵站時間">−</button>
+              <div class="value" id="mtrWalkValue">5 分鐘</div>
+              <button type="button" id="mtrWalkPlus" aria-label="增加步行去地鐵站時間">＋</button>
+            </div>
           </div>
         </div>
+        <div class="fare-box" id="mtrFare" aria-live="polite"></div>
         <div id="mtrList"></div>
         <p class="kmb-status" id="mtrStatus" aria-live="polite">載入緊地鐵班次…</p>
         </div>
@@ -359,7 +375,7 @@
           <h3><span class="live-dot" aria-hidden="true"></span>城巴實時到站</h3>
           <button type="button" class="refresh-btn" id="ctbRefresh">更新到站時間</button>
         </div>
-        <p class="kmb-status" style="margin-top:6px">入城巴路線號碼，揀方向同上車站，就會顯示下一班車幾時到，同埋你最遲幾點要出門先趕得切。</p>
+        <p class="kmb-status" style="margin-top:6px">入城巴路線號碼，揀方向同上車站，就會顯示下一班車幾時到、喺呢個站上車車費幾多，同埋你最遲幾點要出門先趕得切。</p>
         <div class="route-row">
           <label class="field" for="ctbRouteInput">路線號碼
             <span class="hint">例如 1、720、962</span>
@@ -382,6 +398,7 @@
             </div>
           </div>
         </div>
+        <div class="fare-box" id="ctbFare" aria-live="polite"><div class="fare-main"><span class="fare-label">車費（成人）</span><span class="fare-amount">—</span></div><p class="fare-note">揀好路線同上車站，就會顯示喺呢個站上車嘅車費。</p></div>
         <ul class="eta-list" id="ctbEtaList"></ul>
         <p class="kmb-status" id="ctbStatus" aria-live="polite">撳入嚟就會載入 1 號城巴路線。</p>
         </div>
@@ -391,21 +408,26 @@
           <h3><span class="live-dot" aria-hidden="true"></span>輕鐵實時到站</h3>
           <button type="button" class="refresh-btn" id="lrtRefresh">更新到站時間</button>
         </div>
-        <p class="kmb-status" style="margin-top:6px">揀輕鐵站，就會顯示各個月台下一班車幾時到，同埋你最遲幾點要出門先趕得切。</p>
+        <p class="kmb-status" style="margin-top:6px">揀上車站同落車站，就會顯示各個月台下一班車幾時到、車費幾多，同埋你最遲幾點要出門先趕得切。</p>
         <div class="kmb-grid">
           <label class="field" for="lrtStation">上車站
             <span class="hint">屯門、元朗、天水圍一帶</span>
             <select id="lrtStation"></select>
           </label>
-          <div class="field">行去車站要幾耐？
-            <span class="hint">由屋企門口行到站</span>
-            <div class="stepper">
-              <button type="button" data-walk="lrt:-1" aria-label="減少步行去輕鐵站時間">−</button>
-              <div class="value" id="walkValueLrt">5 分鐘</div>
-              <button type="button" data-walk="lrt:1" aria-label="增加步行去輕鐵站時間">＋</button>
-            </div>
+          <label class="field" for="lrtDest">落車站（計車費）
+            <span class="hint">車費按上車站去落車站計</span>
+            <select id="lrtDest"></select>
+          </label>
+        </div>
+        <div class="field" style="margin-top:12px">行去車站要幾耐？
+          <span class="hint">由屋企門口行到站</span>
+          <div class="stepper">
+            <button type="button" data-walk="lrt:-1" aria-label="減少步行去輕鐵站時間">−</button>
+            <div class="value" id="walkValueLrt">5 分鐘</div>
+            <button type="button" data-walk="lrt:1" aria-label="增加步行去輕鐵站時間">＋</button>
           </div>
         </div>
+        <div class="fare-box" id="lrtFare" aria-live="polite"></div>
         <div id="lrtList"></div>
         <p class="kmb-status" id="lrtStatus" aria-live="polite">撳入嚟就會載入輕鐵班次。</p>
         </div>
@@ -415,7 +437,7 @@
           <h3><span class="live-dot" aria-hidden="true"></span>專線小巴實時到站</h3>
           <button type="button" class="refresh-btn" id="gmbRefresh">更新到站時間</button>
         </div>
-        <p class="kmb-status" style="margin-top:6px">揀地區，入小巴路線號碼，再揀方向同上車站，就會顯示下一班車幾時到。部分小巴路線未提供實時到站，會喺下面講明。</p>
+        <p class="kmb-status" style="margin-top:6px">揀地區，入小巴路線號碼，再揀方向同上車站，就會顯示下一班車幾時到同喺呢個站上車嘅車費。部分小巴路線未提供實時到站，會喺下面講明。</p>
         <div class="kmb-grid">
           <label class="field" for="gmbRegion">地區
             <span class="hint">小巴分港島、九龍、新界</span>
@@ -448,6 +470,7 @@
             </div>
           </div>
         </div>
+        <div class="fare-box" id="gmbFare" aria-live="polite"><div class="fare-main"><span class="fare-label">車費（成人）</span><span class="fare-amount">—</span></div><p class="fare-note">揀好路線同上車站，就會顯示喺呢個站上車嘅車費。</p></div>
         <ul class="eta-list" id="gmbEtaList"></ul>
         <p class="kmb-status" id="gmbStatus" aria-live="polite">撳入嚟就會載入九龍 2 號小巴路線。</p>
         </div>
@@ -457,7 +480,7 @@
           <h3><span class="live-dot" aria-hidden="true"></span>電車到站實況</h3>
           <button type="button" class="refresh-btn" id="tramRefresh">更新到站時間</button>
         </div>
-        <p class="kmb-status" style="margin-top:6px">揀方向同電車站，查下一班電車幾時到。</p>
+        <p class="kmb-status" style="margin-top:6px">揀方向同電車站，查下一班電車幾時到。電車劃一收費，唔分乘車遠近。</p>
         <div class="dir-options" role="group" aria-label="揀電車方向">
           <button type="button" class="dir-btn" id="tramWest" aria-pressed="true">西行<small>往堅尼地城方向</small></button>
           <button type="button" class="dir-btn" id="tramEast" aria-pressed="false">東行<small>往筲箕灣方向</small></button>
@@ -476,6 +499,10 @@
             </div>
           </div>
         </div>
+        <div class="fare-box" id="tramFare">
+          <div class="fare-main"><span class="fare-label">車費（成人）</span><span class="fare-amount">$3.3</span></div>
+          <p class="fare-note">劃一收費，坐幾遠都係呢個價。小童（3–11 歲）$1.6 · 長者（65 歲或以上）$1.5 · 月票 $260。</p>
+        </div>
         <ul class="eta-list" id="tramEtaList"></ul>
         <p class="kmb-status" id="tramStatus" aria-live="polite">撳入嚟就會查下一班電車。</p>
         <div class="panel-actions">
@@ -488,7 +515,7 @@
           <h3><span class="live-dot" aria-hidden="true"></span>渡輪到站實況</h3>
           <button type="button" class="refresh-btn" id="ferryRefresh">更新到站時間</button>
         </div>
-        <p class="kmb-status" style="margin-top:6px">揀航線同方向，就會顯示行緊嗰班船幾時開出、預計幾時到達目的地碼頭。</p>
+        <p class="kmb-status" style="margin-top:6px">揀航線同方向，就會顯示票價，同埋行緊嗰班船幾時開出、預計幾時到達目的地碼頭。</p>
         <label class="field" for="ferryRoute" style="margin-top:10px">航線（港九小輪）
           <span class="hint">中環來往南丫島、坪洲</span>
           <select id="ferryRoute">
@@ -507,6 +534,7 @@
             <button type="button" data-walk="ferry:1" aria-label="增加步行去碼頭時間">＋</button>
           </div>
         </div>
+        <div class="fare-box" id="ferryFare" aria-live="polite"></div>
         <ul class="eta-list" id="ferryEtaList"></ul>
         <p class="kmb-status" id="ferryStatus" aria-live="polite">撳入嚟就會載入渡輪實況。</p>
         <p class="kmb-status">上面嘅實況涵蓋港九小輪四條航線。新渡輪（長洲、梅窩、北角來往紅磡／九龍城、橫水渡）同天星小輪（中環／灣仔來往尖沙咀）暫時未開放即時到站數據俾其他網站直接讀取，嗰啲航線請睇船期表，計下一班船幾點開：</p>
@@ -529,7 +557,7 @@
       </section>
 
       <p class="note"><strong>提提你：</strong>呢頁只係幫你計時間，唔會自動幫你 set 鬧鐘。計好之後，撳上面加入行事曆，或者自己喺手機時鐘 set 返「開始準備」同「出門」兩個鬧鐘。</p>
-      <p class="source">到站時間來自各營運商開放數據：九巴（data.etabus.gov.hk）、城巴／地鐵／輕鐵（data.gov.hk）、專線小巴（data.etagmb.gov.hk）、港九小輪（hkkfeta.com）；電車實況由香港電車提供。數據約每 30 秒自動更新，實際到站以現場情況為準。</p>
+      <p class="source">到站時間來自各營運商開放數據：九巴（data.etabus.gov.hk）、城巴／地鐵／輕鐵（data.gov.hk）、專線小巴（data.etagmb.gov.hk）、港九小輪（hkkfeta.com）；電車實況由香港電車提供。數據約每 30 秒自動更新，實際到站以現場情況為準。車費方面：巴士／小巴分段車費來自運輸署公共交通路線及收費資料（經 hkbus.app 每日整理）；地鐵同輕鐵車費來自港鐵開放數據車費表（2026 年凍結票價）；電車票價按香港電車公布，渡輪票價按運輸署 2026 年 4 月 1 日起嘅票價表。實際車費以營運商公布為準，小童、學生、長者同樂悠咭等優惠另計。</p>
     </main>
 
     <script>
@@ -919,6 +947,7 @@
         });
         kmb.stopId = d.stops[0].stopId;
         stopSelect.value = kmb.stopId;
+        renderKmbFare();
         fetchEta();
       }
 
@@ -937,7 +966,10 @@
           kmb.loading = false;
           var found = dirs.filter(function (d) { return d && !d.networkError; });
           if (found.length === 0) {
+            kmb.route = "";
+            kmb.stopId = "";
             kmb.directions = [];
+            renderKmbFare();
             renderDirections();
             var networkDown = dirs.every(function (d) { return d && d.networkError; });
             stopSelect.innerHTML = '<option value="">' + (networkDown ? "暫時拎唔到車站" : "搵唔到呢條路線") + "</option>";
@@ -1011,7 +1043,7 @@
 
       document.getElementById("routeSearch").addEventListener("click", searchRoute);
       routeInput.addEventListener("keydown", function (ev) { if (ev.key === "Enter") searchRoute(); });
-      stopSelect.addEventListener("change", function () { kmb.stopId = stopSelect.value; fetchEta(); });
+      stopSelect.addEventListener("change", function () { kmb.stopId = stopSelect.value; renderKmbFare(); fetchEta(); });
       document.getElementById("etaRefresh").addEventListener("click", fetchEta);
       document.getElementById("walkMinus").addEventListener("click", function () {
         kmb.walk = Math.max(0, kmb.walk - 1);
@@ -1090,6 +1122,284 @@
         });
       }
 
+      /* ---------- 車費 ----------
+         巴士／小巴：運輸署路線及收費資料（經 hkbus.app 每日整理，瀏覽器直接讀取），
+         車費係喺所揀車站上車嘅分段收費。
+         地鐵／輕鐵：港鐵開放數據車費表（地鐵 2026-04、輕鐵 2024-06 生效，2026 年凍價），
+         車費表冇開放跨網站讀取，所以將成個站對站車費表（成人／學生／小童八達通、成人單程票，
+         以 $0.1 為單位、base36 兩字元一格、只存上三角）寫入頁面。
+         電車／渡輪：營運商公布票價（渡輪 2026-04-01 起）。 */
+      function fmtFare(n) {
+        n = Math.round(n * 10) / 10;
+        return "$" + (n % 1 === 0 ? String(n) : n.toFixed(1));
+      }
+      function setFare(id, label, amount, note) {
+        document.getElementById(id).innerHTML =
+          '<div class="fare-main"><span class="fare-label">' + esc(label) + '</span>' +
+          '<span class="fare-amount">' + esc(amount) + '</span></div>' +
+          '<p class="fare-note">' + esc(note) + "</p>";
+      }
+      var fareDb = null, fareDbPromise = null;
+      function loadFareDb() {
+        if (fareDb) return Promise.resolve(fareDb);
+        if (!fareDbPromise) {
+          fareDbPromise = jsonFetch("https://data.hkbus.app/routeFareList.min.json")
+            .then(function (json) {
+              fareDb = json;
+              renderKmbFare(); renderCtbFare(); renderGmbFare(); renderFerryFare();
+              return json;
+            })
+            .catch(function (err) { fareDbPromise = null; throw err; });
+        }
+        return fareDbPromise;
+      }
+      function isFareHoliday() {
+        var now = new Date();
+        if (now.getDay() === 0) return true;
+        if (fareDb && fareDb.holidays) {
+          function p(n) { return (n < 10 ? "0" : "") + n; }
+          var key = "" + now.getFullYear() + p(now.getMonth() + 1) + p(now.getDate());
+          return fareDb.holidays.indexOf(key) >= 0;
+        }
+        return false;
+      }
+      function findBusFare(co, route, bound, stopId, seqIds) {
+        if (!fareDb || !route || !stopId) return null;
+        var best = null, bestScore = -1;
+        var list = fareDb.routeList || {};
+        Object.keys(list).forEach(function (key) {
+          var v = list[key];
+          if (!v || v.route !== route || !v.fares || !v.co || v.co.indexOf(co) < 0) return;
+          var stops = (v.stops && v.stops[co]) || [];
+          var idx = stops.indexOf(stopId);
+          if (idx < 0) return;
+          var score = 0;
+          if (seqIds && stops.length === seqIds.length &&
+              stops.every(function (s, i) { return s === seqIds[i]; })) score += 100;
+          else if (seqIds) {
+            var overlap = stops.filter(function (s) { return seqIds.indexOf(s) >= 0; }).length;
+            score += overlap;
+          }
+          if (bound && v.bound && v.bound[co] === bound) score += 50;
+          if (idx < v.fares.length) score += 20;
+          if (v.serviceType === 1) score += 5;
+          if (score > bestScore) { bestScore = score; best = { entry: v, idx: idx }; }
+        });
+        if (!best) return null;
+        if (best.idx >= best.entry.fares.length) return { terminus: true };
+        var holiday = isFareHoliday() && best.entry.faresHoliday;
+        var fares = holiday ? best.entry.faresHoliday : best.entry.fares;
+        return {
+          fare: parseFloat(fares[best.idx]),
+          fullFare: parseFloat(fares[0]),
+          holiday: !!holiday
+        };
+      }
+      function busFareBox(id, co, route, bound, stopId, seqIds, stopName, destName) {
+        if (!route || !stopId) {
+          setFare(id, "車費（成人）", "—", "揀好路線同上車站，就會顯示喺呢個站上車嘅車費。");
+          return;
+        }
+        if (!fareDb) {
+          setFare(id, "車費（成人）", "…", "查緊車費…");
+          loadFareDb().catch(function () {
+            setFare(id, "車費（成人）", "—", "車費暫時查唔到，檢查吓網絡，遲啲再試；到站時間不受影響。");
+          });
+          return;
+        }
+        var f = findBusFare(co, route, bound, stopId, seqIds);
+        if (!f) {
+          setFare(id, "車費（成人）", "—", "呢條路線暫時查唔到車費，上車前請睇返站牌公布。");
+          return;
+        }
+        if (f.terminus) {
+          setFare(id, "車費（成人）", "—", "呢度係呢個方向嘅總站（落車站），要搭車請揀返其他站或者另一方向。");
+          return;
+        }
+        var note = "喺「" + stopName + "」上車往" + destName + "，成人車費 " + fmtFare(f.fare) +
+          (f.holiday ? "（假日車費）" : "") + "，去到總站都係呢個價。";
+        if (f.fullFare > f.fare) note += "全程車費 " + fmtFare(f.fullFare) + "，喺呢個站上車平啲。";
+        note += "小童、長者同樂悠咭優惠另計。";
+        setFare(id, "車費（成人）", fmtFare(f.fare), note);
+      }
+      function renderKmbFare() {
+        var d = currentDirection();
+        busFareBox("kmbFare", "kmb", kmb.route, kmb.bound, kmb.stopId,
+          d ? d.stops.map(function (s) { return s.stopId; }) : null,
+          stopNameCache[kmb.stopId] || "", d ? d.destTc : "");
+      }
+      function renderCtbFare() {
+        var d = ctbDirection();
+        busFareBox("ctbFare", "ctb", ctb.route, ctb.dir, ctb.stopId,
+          d ? d.stops.map(function (s) { return s.stopId; }) : null,
+          ctbStopCache[ctb.stopId] || "", d ? d.destTc : "");
+      }
+      function gmbStopId() {
+        var o = gmb.current;
+        if (!o) return "";
+        for (var i = 0; i < o.stops.length; i++) {
+          if (o.stops[i].stop_seq === gmb.stopSeq) return String(o.stops[i].stop_id);
+        }
+        return "";
+      }
+      function renderGmbFare() {
+        var o = gmb.current;
+        busFareBox("gmbFare", "gmb", gmb.route, null, gmbStopId(),
+          o ? o.stops.map(function (s) { return String(s.stop_id); }) : null,
+          gmbStopName(), o ? o.destTc : "");
+      }
+      function triangleFare(str, n, i, j) {
+        if (i === j) return 0;
+        if (i > j) { var t = i; i = j; j = t; }
+        var idx = i * (n - 1) - i * (i - 1) / 2 + (j - i - 1);
+        return parseInt(str.substr(idx * 2, 2), 36) / 10;
+      }
+      var MTR_FARE_ORDER = ["TUM", "SIH", "TIS", "LOP", "YUL", "KSR", "TWW", "MEF", "NAC", "AUS", "ETS", "HUH", "HOM", "TKW", "SUW", "KAT", "DIH", "HIK", "TAW", "CKT", "STW", "CIO", "SHM", "TSH", "HEO", "MOS", "WKS", "WHA", "YMT", "MOK", "PRE", "SKM", "KOT", "LOF", "WTS", "CHO", "KOB", "NTK", "KWT", "LAT", "YAT", "TIK", "CEN", "ADM", "TST", "JOR", "SSP", "CSW", "LCK", "LAK", "KWF", "KWH", "TWH", "TSW", "KET", "HKU", "SYP", "SHW", "WAC", "CAB", "TIH", "FOH", "NOP", "QUB", "TAK", "SWH", "SKW", "HFC", "CHW", "EXC", "MKK", "SHT", "FOT", "RAC", "UNI", "TAP", "TWO", "FAN", "SHS", "LOW", "LMC", "TKO", "LHP", "HAH", "POA", "HOK", "KOW", "OLY", "TSY", "SUN", "TUC", "OCP", "WCH", "LET", "SOH", "DIS"];
+      var MTR_FARES = {
+        adt: "1h1m1s1z2b454o4y65656565676767676464696969696v6v6v6v65655s5r5r5s6161676x6x6x6x7373858565655r595959595r5r628e8585858585858e8e8e8e8e8e8e8e855t64647z696l6l6y6ygggg7373737385655s5r7s8m8e8e8e8e9e1i1m1m20454o4y65656565676767676464696969696v6v6v6v65655s5r5r5s6161676x6x6x6x7373858565655r595959595r5r628e8585858585858e8e8e8e8e8e8e8e855t64647z696l6l6y6ygggg7373737385655s5r7s8m8e8e8e8e9e1h1i1t454o4y65656565676767676464696969696v6v6v6v65655s5r5r5s6161676x6x6x6x7373858565655r595959595r5r628e8585858585858e8e8e8e8e8e8e8e855t64647z696l6l6y6ygggg7373737385655s5r7s8m8e8e8e8e9e1h1s454o4y65656565676767676464696969696v6v6v6v65655s5r5r5s6161676x6x6x6x7373858565655r595959595r5r628e8585858585858e8e8e8e8e8e8e8e855t64647z696l6l6y6ygggg7373737385655s5r7s8m8e8e8e8e9e1h454o4y65656565676767676464696969696v6v6v6v65655s5r5r5s6161676x6x6x6x7373858565655r595959595r5r628e8585858585858e8e8e8e8e8e8e8e855t64647z696l6l6y6ygggg7373737385655s5r7s8m8e8e8e8e9e3s4e4o5u5u5u5u5w5w5w5w5s5s5y5y5y5y6l6l6l6l5u5u595757595r5r5w6i6i6i6i6n" +
+          "6n7s7s5u5u574v4v4v4v57575s857s7s7s7s7s7s85858585858585857s5a5s5s7p5y6a6a6o6og0g06n6n6n6n7s5u59577i8d8585858594202h2w3131313131313137373b3b3b3b3z3z3z3z312w2k2f2f2k2s2u313k3k3k3k3m3m4y4y31312f23231n1n1n1d1d574y4y4y4y4y4y57575757575757574y2l373b5g3h3r3r4848djdj3m3m3m3m4y2w2k1n4k5o575757576k1n2i2i2i2i2i2i2i2k3232333333333u3u3u3u2i22221n1n22222k2k3232323232324e4e2i2i1n1d1d1d1d1n1n224e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e2i32395f3g3q3q4646cycy323232324e2k221n3o4f4e4e4e4e571n1q1q1q1q1q2225322h2i2i2i2i343434341q1n1d1d1d1d1n1n252k2k2k2k32323o3o1q1n1d1d1d1n22222k2k4e3o3o3o3o3o3o4e4e4e4e4e4e4e4e3o1p2h2m4t2s3a3a3j3jcccc323232323o1n1d223o4f4e4e4e4e571d1q1q1q1q222k3232333333333u3u3u3u1q1d1d1n1n22222k2k2k2k2k2k2k322y2y1d1d1n22222k323232323o3o3o2y2y3o3o3o3o3o4e4e4e4e4e2y26323b5g3h3r3r4848czcz323232322y1d1d324f573o3o3o4e661b1n1n1n222k2t2t333333333y3y3y3y1n1d1n1n22222k2k2k2k2k2k2k2k322y2y001d22222i32323232323o3o3o2y2y3o3o3o3o3o4e4e4e4e4e2y1n2t324v323q3q4545cbcb323232322y1d1n324f573o3o3o4e661d1d1n1n222t1v2e2e2e" +
+          "2e373737371d1n1n1n1n141n1n222d2d2d2s2s2s3i3i1b1d1n1z1z2d2s2s2s2s44443o3i3i3o444444444q4q4q4q4q2y141v2a4c2a2s2s3434bkbk3d3d3d3d3i1x1z2s52654444444q751d1d1n2k2t2t333333333p3p3p3p1d1d1d1n1n22222k2k2k2k2k2k2k323o3o1n1d1n22222k323232323o3o3o3o3o3o3o3o3o4e4e4e4e4e4e3o1n2t324v323q3q4545cycy323232323o1q1q324f573o3o4e4e661d1d1n2t2t333333333p3p3p3p1d1d1n1n1n1n221n1n2222222k2k2k3o3o1n1n22222i2k323232323o3o3o3o3o3o3o3o3o4e4e4e4e4e4e3o1n2t3253323q3q4545cycy323232323o1q1q324f573o3o4e4e661d1d2t2t333333333p3p3p3p1n1n1n1n1n1n1n1n1n1n2222222k2k3o3o1n1n22222i2k323232324e3o3o3o3o3o3o3o3o3o4e4e4e4e4e3o1n2t3253323q3q4545cycy2k3232323o1q1q324f573o4e4e4e661d2o2o2q2q2q2q3c3c3c3c1n1n221n1n1n1n1d1d1n1n22222k2k3o3o222222222i2k323232324e4e3o3o3o3o3o3o3o3o3o4e4e4e4e3o1n2o2t53303k3k3s3scmcm2k322k323o1q1q324f574e4e4e4e662e2o2q2q2q2q3c3c3c3c2k2k22221n1n1d1d1d1d1n1n22222k4e4e2k2k22222k2k323232324e4e4e4e4e4e4e3o3o3o3o3o4e4e4e4e1z2o2t53303k3k3s3scmcm2k2k2k2k4e2k25324f574e4e4e4e66141n1n1n1n252525252t2o2o2e2e2e2e2e2o323232" +
+          "3f3f3f4r4r2t2t2e2o2o323f3f3f3f5f5f4r4r4r4r5f5f5f5f5f5f5f5f5f4r2e1n1n2r1n2525252596963u3u3u3u4r32323f5s6r5f5f5f5f7s141n1n1n252525252t2o2o2e2e1v2e2e2o3232323f3f3f4r4r2t2t2e2o2o323f3f3f3f5f5f4r4r4r4r5f5f5f5f5f5f5f5f5f4r1v1414281a1t1t252596963u3u3u3u4r322o3f5s6r5f5f5f5f7s141a1a1n1n1n1n332q2q2f2f292f2f2q3333333f3f3f4s4s33332f2q2q333f3f3f3f5o5o4s4s4s4s5o5o5o5o5o5o5o5o5o4s2e1n1n2r1n2525252596963v3v3v3v4s332q3f5y6y5o5o5o5o85141a1n1n1n1n332q2q2f2f292f2f2q3333333f3f3f4s4s33332f2q2q333f3f3f3f5o5o4s4s4s4s5o5o5o5o5o5o5o5o5o4s2e1n1n2r1n2525252596963v3v3v3v4s332q3f5y6y5o5o5o5o85141n1n1n1n332q2q2f2f292f2f2q3333333f3f3f4s4s33332f2q2q333f3f3f3f5o5o4s4s4s4s5o5o5o5o5o5o5o5o5o4s2e1n1n2r1n2525252596963v3v3v3v4s332q3f5y6y5o5o5o5o85141n1n1n332q2q2f2f292f2f2q3333333f3f3f4s4s33332f2q2q333f3f3f3f5o5o4s4s4s4s5o5o5o5o5o5o5o5o5o4s2e1n1n2r1n2525252596963v3v3v3v4s332q3f5y6y5o5o5o5o85141a1a3y3c3c2z2z2z2z2z3c3p3p3p4f4f4f5s5s3y3p2z3c3c3u4f4f4f4f6d6d5s5s5s5s6d6d6d6d6d6d6d6d6d5s37252533252525252596964v4v4v4v5s3u3c4f6n7q6d" +
+          "6d6d6d8p141a3y3c3c2z2z2z2z2z3c3p3p3p4f4f4f5s5s3y3p2z3c3c3u4f4f4f4f6d6d5s5s5s5s6d6d6d6d6d6d6d6d6d5s37252533252525252596964v4v4v4v5s3u3c4f6n7q6d6d6d6d8p143y3c3c2z2z2z2z2z3c3p3p3p4f4f4f5s5s3y3p2z3c3c3u4f4f4f4f6d6d5s5s5s5s6d6d6d6d6d6d6d6d6d5s37252533252525252596964v4v4v4v5s3u3c4f6n7q6d6d6d6d8p3y3c3c2z2z2z2z2z3c3p3p3p4f4f4f5s5s3y3p2z3c3c3u4f4f4f4f6d6d5s5s5s5s6d6d6d6d6d6d6d6d6d5s37252533252525252596964v4v4v4v5s3u3c4f6n7q6d6d6d6d8p1d1n1n22222k2k2k2k2k2k2k2k323o3o1n1n22222i32323232323o3o3o3o3o3o3o3o4e4e4e4e4e4e4e3o1n2t324v323q3q4545cycy323232323o1q1q324f573o4e4e4e661d1d1n1n22222k2k2k2k2k2k323o3o1d1d1n1n222k2k3232323o3o3o3o3o3o3o3o3o3o4e4e4e4e4e3o1n2o2t4v303k3k3s3scmcm323232323o1d1d324f573o3o3o4e661d1d1n1n222k2k2k2k2k2k323o3o1n1d1d1n1n222k2k2k2k3o3o3o3o3o3o3o3o3o4e4e4e4e4e4e3o1d2o2t4v303k3k3s3scmcm323232323o1d1d2k4f573o3o4e4e661d1d1n1n222k2k2k2k2k323o3o1n1n1d1d1n22222k2k2k3o3o3o3o3o3o3o3o4e4e4e4e4e4e4e3o1d2e2k4r2q39393i3icccc323232323o1n1d2k4f573o4e4e4e661d1d1n22222k2k2k2k323o3o221n1d1d1n22222k" +
+          "2k2k4e3o3o3o3o3o3o4e4e4e4e4e4e4e4e3o1n2e2k4r2q39393i3icccc323232323o1n1d2k4f574e4e4e4e661d1d1n2222222k2k2k3o3o22221d1n1n222k2k2k2k4e4e3o3o3o3o4e4e4e4e4e4e4e4e4e3o141v2247282r2r3333bjbj323232323o221n2k4f574e4e4e4e661d1n1n2222222k2k4e4e2k221n1n222k2k2k32324e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e1n2e2k4r2q39393i3icccc2k3232324e221n2k4f574e4e4e4e661d1n1n22222k2k4e4e2k2k1n22222k2k3232324e4e4e4e4e4e4e4e3o3o3o4e4e4e4e4e1n2e2k4r2q39393i3icccc2k322k324e2k22324f574e4e4e4e661d1d1d1n22224e4e2k2k222k2k32323232324e4e4e4e4e4e3o3o3o3o3o3o3o4e4e4e1z2o2t53303k3k3s3scmcm2k2k2k2k4e2k2k3257664e4e4e4e6r1d1d1d1n224e4e2k2k2k2k2k32323232324e4e4e4e4e3o3o3o3o3o3o3o3o3o4e4e2d32395f3g3q3q4646cycy222k2k2k4e2k2k3257664e4e4e4e6r1d1d1n1n4e4e2k2k2k2k2k32323232324e4e4e4e3o3o3o2y2y2y2y2y3o3o3o3o2d32395f3g3q3q4646cycy222k222k4e2k2k3257664e4e4e4e6r1d1d1n4e4e2k2k2k2k2k32323232324e4e4e4e3o3o3o2y2y2y2y2y3o3o3o3o2d32395f3g3q3q4646cycy1n2222224e2k2k3257664e4e4e4e6r1d1d4e4e2k2k2k2k2k32323232324e4e4e4e3o3o3o2y2y2y2y2y3o3o3o3o2s3f3i623p46" +
+          "464u4udede1n221n224e2k2k3257664e4e4e4e6r1d4e4e2k2k323232323232323o4e4e4e4e3o3o3o2y2y2y2y2y3o3o3o3o2s3f3i623p46464u4udede1d1n1n1n4e2k2k32666r4e4e4e4e7r4e4e32323232323232323o3o4e4e4e4e4e3o3o3o3o3o3o3o3o3o4e4e2s3f3i623p46464u4udede1d1n1d1n4e323232666r4e4e4e4e7r1d2y2y3o3o4e4e4e4e4e4e1n1n1d1d1d1n1n1n2222222k2k2k2k1d3l4r4w75545j5j6666eiei4e4e4e4e002y3o4e666r1n2222227r2y2y3o3o4e4e4e4e4e4e1n1n1n1d1d1d1n1n2222222k2k2k2k1d3l4r4w75545j5j6666eiei4e4e4e4e1d2y3o4e666r1n2222227r1d22222i32323232323o3o3o2y2y3o3o3o3o3o4e4e4e4e4e2y1n2t324v323q3q4545cbcb323232322y1d1n324f573o3o3o4e661n22222k323232323o3o3o2y2y3o3o3o3o3o4e4e4e4e4e2y1n2t324v323q3q4545cycy323232322y1d1d324f573o3o3o4e661d1d1n22222k2k4e3o3o3o3o3o3o4e4e4e4e4e4e4e4e3o1n2e2k4r2q39393i3icccc323232323o1n1d223o4f4e4e4e4e571d1n1n22222k4e4e3o3o3o3o4e4e4e4e4e4e4e4e4e3o1z2o2t53303k3k3s3scmcm323232323o221n223o4f4e4e4e4e571d1n1n22224e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e1z2o2t53303k3k3s3scmcm323232324e221n1n3o4f4e4e4e4e571d1d1n1n4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e2d" +
+          "32395f3g3q3q4646cycy323o323o4e2k221d3o4f4e4e4e4e571d1d1n4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e2s3f3i623p46464u4udede323o3o3o4e322k1d3o4f4e4e4e4e571d1d4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e2s3f3i623p46464u4udede3o3o3o3o4e322k1d3o4f4e4e4e4e571d4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e2s3f3i623p46464u4udede3o3o3o3o4e322k1d3o4f4e4e4e4e574e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e2s3f3i623p46464u4udede3o3o3o3o4e322k1d3o4f4e4e4e4e571d1d1n2222222k2k2k2k2k323232224e5f5j7r5t6e6e6t6tf4f44e4e4e4e1n3o3o4e6r7r2k2k2k2k7r1d1d1n2222222k2k2k2k2k32321n4e5f5j7r5t6e6e6t6tf4f44e4e4e4e1n3o3o4e666r222k2k2k7r1d1n1n2222222k2k2k2k2k321n3o4r4w75545j5j6666eiei4e4e4e4e1d3o3o4e666r22222k2k7r1n1n1n2222222k2k2k2k2k1n3l4r4w75545j5j6666eiei4e4e4e4e1d2y3o4e666r2222222k7r1d1d1n1n22222k2k2k2k1d3l4r4w75545j5j6666eiei4e4e4e4e1d2y3o4e666r1n2222227r1d1d1n1n22222k2k2k1d3o4r4w75545j5j6666eiei4e4e4e4e1n3o3o4e666r1n2222227r1d1d1n1n22222k2k1d4e5f5j7r5t6e6e6t6tf4f43o4e4e4e1n3o3o4e666r2222222k7r1d1d1n1n2222221n4e5f5j7r5t6e6e6t6tf4f43o4e3o4e1n3o3o4e6r7r22222k2k7r1d" +
+          "1d1n1n22221n4h5f5j7r5t6e6e6t6tf4f43o3o3o3o223o3o4e6r7r222k2k2k7r1d1d1n1n22224h5f5j7r5t6e6e6t6tf4f43o3o3o3o223o4e4e6r7r2k2k2k2k7r1d1d1n1n224q5f5j7r5t6e6e6t6tf4f43o3o3o3o224e4e4e6r7r2k2k2k2k7r1d1d1d2k4q5f5j7r5t6e6e6t6tf4f43o4e3o4e2k4e4e4e6r7r2k2k2k327r1d1d2k4q5f5j7r5t6e6e6t6tf4f43o4e4e4e2k4e4e4e6r7r2k2k32327r1d2k4q5f5j7r5t6e6e6t6tf4f44e4e4e4e2k4e4e4e6r7r2k3232327r2k4q5f5j7r5t6e6e6t6tf4f44e4e4e4e2k4e4e4e6r7r323232327r3l4r4w75545j5j6666eiei4e4e4e4e1d2y3o4e666r1n2222227r1v22472a2s2s3434bkbk3d3d3d3d3l251z2s52654e4h4h4q7514281a1t1t252596963u3u3u3u4r322o3f5s6r5f5f5f5f7s25141t1t25258f8f3z3z3z3z4w392t3i626w5j5j5j5j7w252b2b3f3f7u7u6k6k6k6k755f5362818q7r7r7r7r9m1a1a1t1t8e8e48484848543g303p69725t5t5t5t82141a1a80804w4w4w4w5j3q3k466o7k6e6e6e6e8e1a1a80804w4w4w4w5j3q3k466o7k6e6e6e6e8e147d7d5d5d5d5d66463s4u727v6t6t6t6t8s7d7d5d5d5d5d66463s4u727v6t6t6t6t8s7ddxdxdxdxeicycmdef5fzf4f4f4f4gwdxdxdxdxeicycmdef5fzf4f4f4f4gw1d1d1d4e32323o666r4e4e4e4e7r1d1d4e32323o666r4e4e4e4e7r1d4e32323o666r4e4e4e4e7r4e32323o666r" +
+          "4e4e4e4e7r2y3o4e666r1n2222227r1d324f573o3o3o4e662k4f573o3o4e4e663o4f4e4e4e4e4f326r6r6r6r227r7r7r7r4f1d1d1n7r1d1d7r1d7r7r",
+        std: "0q0s0x0z14232d2h37373737393939393a3a3d3d3d3d3q3q3q3q3737322w2w323232393i3i3i3i3i3i484837372w2s2s2s2s2w2w334e4848484848484e4e4e4e4e4e4e4e48323a3a4f3d3l3l3s3sg0g03i3i3i3i4837322w3z4l4e4e4e4e4y0s0s0s10232d2h37373737393939393a3a3d3d3d3d3q3q3q3q3737322w2w323232393i3i3i3i3i3i484837372w2s2s2s2s2w2w334e4848484848484e4e4e4e4e4e4e4e48323a3a4f3d3l3l3s3sg0g03i3i3i3i4837322w3z4l4e4e4e4e4y0q0s0z232d2h37373737393939393a3a3d3d3d3d3q3q3q3q3737322w2w323232393i3i3i3i3i3i484837372w2s2s2s2s2w2w334e4848484848484e4e4e4e4e4e4e4e48323a3a4f3d3l3l3s3sg0g03i3i3i3i4837322w3z4l4e4e4e4e4y0q0x232d2h37373737393939393a3a3d3d3d3d3q3q3q3q3737322w2w323232393i3i3i3i3i3i484837372w2s2s2s2s2w2w334e4848484848484e4e4e4e4e4e4e4e48323a3a4f3d3l3l3s3sg0g03i3i3i3i4837322w3z4l4e4e4e4e4y0q232d2h37373737393939393a3a3d3d3d3d3q3q3q3q3737322w2w323232393i3i3i3i3i3i484837372w2s2s2s2s2w2w334e4848484848484e4e4e4e4e4e4e4e48323a3a4f3d3l3l3s3sg0g03i3i3i3i4837322w3z4l4e4e4e4e4y1t242d32323232343434343636383838383l3l3l3l32322s2m2m2s2w2w353939393939" +
+          "393z3z32322m2m2m2m2m2m2m2w443z3z3z3z3z3z44444444444444443z2s363646383g3g3n3nfhfh393939393z312s2m3t4h444444444s0z161h1l1l1l1l1l1l1l1p1p1s1s1s1s252525251l1h1f17171f1f1h1l1n1n1n1n1n1n2j2j1l1l17171711110w0q0m2j2j2j2j2j2j2j2j2j2j2j2j2j2j2j2j1f1p1s2w1t20202929czcz1n1n1n1n2j1h1f0w282u2j2j2j2j3d0s13131313131313181i1i1k1k1k1k1v1v1v1v1311110w0w111118181d1d1d1d1d1d222213130w0w0w0w0w0w0w1122222222222222222222222222222222131i1n2r1p1x1x2424c5c51d1d1d1d2218110w1t25222222222m0w0y1010101011121i1c1f1f1f1f1q1q1q1q100w0w0w0w0w0w0w12181818181d1d1t1t0y0w0w0w0w0w11111818221t1t1t1t1t1t22222222222222221t0y1c1i2l1k1t1t2020bzbz1d1d1d1d1t0w0w111t25222222222m0w1010101011181i1i1j1j1j1j1v1v1v1v100w0w0w0w1111181818181818181d1i1i0w0w0w1111181d1d1d1d1t1t1t1i1i1t1t1t1t1t22222222221i141i1n2s1q1z1z2525c6c61d1d1d1d1i0w0w1d252m1t1t1t22330m0w0w0w11181f1f1j1j1j1j202020200w0w0w0w111118181818181818181d1i1i000w1111131d1d1d1d1d1t1t1t1i1i1t1t1t1t1t22222222221i0s1f1i2e1i1t1t2121c6c61d1d1d1d1i0w0w1d252m1t1t1t22330w0w0w0w0z1f0y151515" +
+          "151k1k1k1k0w0s0s0y0y0e0y0y0z1313131a1a1a1n1n0m0s0y0y0y131a1a1a1a20201s1n1n1s2020202026262626261i0e0y1426141g1g1j1jbkbk1h1h1h1h1n110y1a2j32202020263o0w0w0w181f1f1j1j1j1j1t1t1t1t0w0w0w0w0w1111181818181818181d1t1t0w0w0w1111181d1d1d1d1t1t1t1t1t1t1t1t1t2222222222221t0w1f1k2j1k1x1x2121c5c51d1d1d1d1t10101d252m1t1t2222330w0w0w1f1f1j1j1j1j1t1t1t1t0w0w0w0w0w0w110w0w1111111818181t1t0w0w111113181d1d1d1d1t1t1t1t1t1t1t1t1t2222222222221t0w1f1k2k1k1x1x2121c5c51d1d1d1d1t10101d252m1t1t2222330w0w1f1f1j1j1j1j1t1t1t1t0w0w0w0w0w0w0w0w0w0w11111118181t1t0w0w111113181d1d1d1d221t1t1t1t1t1t1t1t1t22222222221t0w1f1k2k1k1x1x2121c5c5181d1d1d1t10101d252m1t222222330w1a1a1d1d1d1d1o1o1o1o0w0w110w0w0w0w0w0w0w0w111118181t1t1111111113181d1d1d1d22221t1t1t1t1t1t1t1t1t222222221t0w1a1h2k1i1s1s1z1zbzbz181d181d1t10101d252m22222222331a1a1d1d1d1d1o1o1o1o181811110w0w0w0w0w0w0w0w11111822221818111118181d1d1d1d222222222222221t1t1t1t1t222222220y1a1h2k1i1s1s1z1zbzbz181818182218121d252m22222222330j0s0s0s0s121212121f1a1a1a1a1a1a1a1a1i1i1i" +
+          "1n1n1n2e2e1f1f1a1a1a1i1n1n1n1n2m2m2e2e2e2e2m2m2m2m2m2m2m2m2m2e1a0s0s1f0s1212121296961q1q1q1q2e1i1i1n2u3h2m2m2m2m3y0j0s0s0s121212121f1a1a1a1a0x1a1a1a1i1i1i1n1n1n2e2e1f1f1a1a1a1i1n1n1n1n2m2m2e2e2e2e2m2m2m2m2m2m2m2m2m2e0y0e0e130m0x0x121296961q1q1q1q2e1i1a1n2u3h2m2m2m2m3y0j0m0m0s0s0s0s1j1d1d1d1d141d1d1d1k1k1k1o1o1o2f2f1j1j1d1d1d1k1o1o1o1o2r2r2f2f2f2f2r2r2r2r2r2r2r2r2r2f150s0s1f0s1212121296961s1s1s1s2f1k1d1o303l2r2r2r2r460j0m0s0s0s0s1j1d1d1d1d141d1d1d1k1k1k1o1o1o2f2f1j1j1d1d1d1k1o1o1o1o2r2r2f2f2f2f2r2r2r2r2r2r2r2r2r2f150s0s1f0s1212121296961s1s1s1s2f1k1d1o303l2r2r2r2r460j0s0s0s0s1j1d1d1d1d141d1d1d1k1k1k1o1o1o2f2f1j1j1d1d1d1k1o1o1o1o2r2r2f2f2f2f2r2r2r2r2r2r2r2r2r2f150s0s1f0s1212121296961s1s1s1s2f1k1d1o303l2r2r2r2r460j0s0s0s1j1d1d1d1d141d1d1d1k1k1k1o1o1o2f2f1j1j1d1d1d1k1o1o1o1o2r2r2f2f2f2f2r2r2r2r2r2r2r2r2r2f150s0s1f0s1212121296961s1s1s1s2f1k1d1o303l2r2r2r2r460j0m0m201o1o1o1o1i1o1o1o1t1t1t2424242w2w201t1o1o1o1v2424242436362w2w2w2w3636363636363636362w1k12121i12121212129696282828282w1v1o243g3w36" +
+          "3636364l0j0m201o1o1o1o1i1o1o1o1t1t1t2424242w2w201t1o1o1o1v2424242436362w2w2w2w3636363636363636362w1k12121i12121212129696282828282w1v1o243g3w363636364l0j201o1o1o1o1i1o1o1o1t1t1t2424242w2w201t1o1o1o1v2424242436362w2w2w2w3636363636363636362w1k12121i12121212129696282828282w1v1o243g3w363636364l201o1o1o1o1i1o1o1o1t1t1t2424242w2w201t1o1o1o1v2424242436362w2w2w2w3636363636363636362w1k12121i12121212129696282828282w1v1o243g3w363636364l0w0w0w111118181818181818181d1t1t0w0w1111131d1d1d1d1d1t1t1t1t1t1t1t1t222222222222221t0w1f1k2j1k1x1x2121c5c51d1d1d1d1t10101d252m1t222222330w0w0w0w11111818181818181d1t1t0w0w0w0w1118181d1d1d1t1t1t1t1t1t1t1t1t1t22222222221t0s1a1h2j1i1s1s1z1zbzbz1d1d1d1d1t0w0w1d252m1t1t1t22330w0w0w0w111818181818181d1t1t0w0w0w0w0w11181818181t1t1t1t1t1t1t1t1t2222222222221t0m1a1h2j1i1s1s1z1zbzbz1d1d1d1d1t0w0w18252m1t1t2222330w0w0w0w1118181818181d1t1t0w0w0w0w0w11111818181t1t1t1t1t1t1t1t222222222222221t0s1a1h2k1i1s1s1z1zbzbz1d1d1d1d1t0w0w18252m1t222222330w0w0w1111181818181d1t1t110w0w0w0w111118" +
+          "1818221t1t1t1t1t1t22222222222222221t0y1a1h2k1i1s1s1z1zbzbz1d1d1d1d1t0w0w18252m22222222330w0w0w1111111818181t1t11110w0w0w111818181822221t1t1t1t2222222222222222221t0e0x1124131e1e1j1jbjbj1d1d1d1d1t110w18252m22222222330w0w0w1111111818222218110w0w111818181d1d222222222222222222222222222222220y1a1h2k1i1s1s1z1zbzbz181d1d1d22110w18252m22222222330w0w0w11111818222218180w111118181d1d1d22222222222222221t1t1t22222222220y1a1h2k1i1s1s1z1zbzbz181d181d2218111d252m22222222330w0w0w0w1111222218181118181d1d1d1d1d2222222222221t1t1t1t1t1t1t2222220y1a1h2k1i1s1s1z1zbzbz181818182218181d2m33222222223h0w0w0w0w11222218181818181d1d1d1d1d22222222221t1t1t1t1t1t1t1t1t2222131i1n2r1p1x1x2424c5c5111818182218181d2m33222222223h0w0w0w0w222218181818181d1d1d1d1d222222221t1t1t1i1i1i1i1i1t1t1t1t131i1n2r1p1x1x2424c5c5111811182218181d2m33222222223h0w0w0w222218181818181d1d1d1d1d222222221t1t1t1i1i1i1i1i1t1t1t1t131i1n2r1p1x1x2424c5c50w1111112218181d2m33222222223h0w0w222218181818181d1d1d1d1d222222221t1t1t1i1i1i1i1i1t1t1t1t1a1n1q321t23" +
+          "232f2fcbcb0w110w112218181d2m33222222223h0w222218181d1d1d1d1d1d1d1t222222221t1t1t1i1i1i1i1i1t1t1t1t1a1n1q321t23232f2fcbcb0w0w0w0w2218181d333h222222223y22221d1d1d1d1d1d1d1d1t1t22222222221t1t1t1t1t1t1t1t1t22221a1n1q321t23232f2fcbcb0w0w0w0w221d1d1d333h222222223y0w1i1i1t1t2222222222220w0w0w0w0w0w0w0w111111181818180w1s2e2j3q2k2t2t3838cscs22222222001i1t22333h0w1111113y1i1i1t1t2222222222220w0w0w0w0w0w0w0w111111181818180w1s2e2j3q2k2t2t3838cscs222222220w1i1t22333h0w1111113y0w1111131d1d1d1d1d1t1t1t1i1i1t1t1t1t1t22222222221i0s1f1i2e1i1t1t2121c6c61d1d1d1d1i0w0w1d252m1t1t1t22330w1111181d1d1d1d1t1t1t1i1i1t1t1t1t1t22222222221i0w1f1k2j1k1x1x2121c5c51d1d1d1d1i0w0w1d252m1t1t1t22330w0w0w11111818221t1t1t1t1t1t22222222222222221t0y1a1h2k1i1s1s1z1zbzbz1d1d1d1d1t0w0w111t25222222222m0w0w0w11111822221t1t1t1t2222222222222222221t0y1a1h2k1i1s1s1z1zbzbz1d1d1d1d1t110w111t25222222222m0w0w0w1111222222222222222222222222222222220y1a1h2k1i1s1s1z1zbzbz1d1d1d1d22110w0w1t25222222222m0w0w0w0w2222222222222222222222222222222213" +
+          "1i1n2r1p1x1x2424c5c51d1t1d1t2218110w1t25222222222m0w0w0w222222222222222222222222222222221a1n1q321t23232f2fcbcb1d1t1t1t221d180w1t25222222222m0w0w222222222222222222222222222222221a1n1q321t23232f2fcbcb1t1t1t1t221d180w1t25222222222m0w222222222222222222222222222222221a1n1q321t23232f2fcbcb1t1t1t1t221d180w1t25222222222m222222222222222222222222222222221a1n1q321t23232f2fcbcb1t1t1t1t221d180w1t25222222222m0w0w0w11111118181818181d1d1d11222m2q3v2s38383g3gczcz222222220w1t1t223h3y181818183y0w0w0w11111118181818181d1d0w222m2q3v2s38383g3gczcz222222220w1t1t22333h111818183y0w0w0w11111118181818181d0w1s2e2j3q2k2t2t3838cscs222222220w1t1t22333h111118183y0w0w0w11111118181818180w1s2e2j3q2k2t2t3838cscs222222220w1i1t22333h111111183y0w0w0w0w1111181818180w1s2e2j3q2k2t2t3838cscs222222220w1i1t22333h0w1111113y0w0w0w0w11111818180w1s2e2j3q2k2t2t3838cscs222222220w1t1t22333h0w1111113y0w0w0w0w111118180w222m2q3v2s38383g3gczcz1t2222220w1t1t22333h111111183y0w0w0w0w1111110w222m2q3v2s38383g3gczcz1t221t220w1t1t223h3y111118183y0w" +
+          "0w0w0w11110w242m2q3v2s38383g3gczcz1t1t1t1t111t1t223h3y111818183y0w0w0w0w1111242m2q3v2s38383g3gczcz1t1t1t1t111t22223h3y181818183y0w0w0w0w11262m2q3v2s38383g3gczcz1t1t1t1t112222223h3y181818183y0w0w0w18262m2q3v2s38383g3gczcz1t221t22182222223h3y1818181d3y0w0w18262m2q3v2s38383g3gczcz1t222222182222223h3y18181d1d3y0w18262m2q3v2s38383g3gczcz22222222182222223h3y181d1d1d3y18262m2q3v2s38383g3gczcz22222222182222223h3y1d1d1d1d3y1s2e2j3q2k2t2t3838cscs222222220w1i1t22333h0w1111113y0y1124141g1g1j1jbkbk1h1h1h1h1s130y1a2j32222424263o0e130m0x0x121296961q1q1q1q2e1i1a1n2u3h2m2m2m2m3y120e0x0x12128f8f1t1t1t1t2j1n1h1q333l2q2q2q2q441214141n1n7u7u383838383q2r2k32464m3v3v3v3v540m0m0w0w8e8e1z1z1z1z2k1p1i1t383o2s2s2s2s450e0m0m8080292929292t1x1s233h3u383838384i0m0m8080292929292t1x1s233h3u383838384i0e7d7d2k2k2k2k38241z2f3p443g3g3g3g4m7d7d2k2k2k2k38241z2f3p443g3g3g3g4m7dcececececsc5bzcbd4djczczczczdzcececececsc5bzcbd4djczczczczdz0w0w0w221d1d1t333h222222223y0w0w221d1d1t333h222222223y0w221d1d1t333h222222223y221d1d1t333h" +
+          "222222223y1i1t22333h0w1111113y0w1d252m1t1t1t223318252m1t1t2222331t2522222222251d3h3h3h3h113y3y3y3y250w0w0w3y0w0w3y0w3y3y",
+        chd: "0q0s0x0z14232d2h37373737393939393a3a3d3d3d3d3q3q3q3q3737322w2w323232393i3i3i3i3i3i484837372w2s2s2s2s2w2w334e4848484848484e4e4e4e4e4e4e4e48323a3a4f3d3l3l3s3s8e8e3i3i3i3i4837322w3z4l4e4e4e4e4y0s0s0s10232d2h37373737393939393a3a3d3d3d3d3q3q3q3q3737322w2w323232393i3i3i3i3i3i484837372w2s2s2s2s2w2w334e4848484848484e4e4e4e4e4e4e4e48323a3a4f3d3l3l3s3s8e8e3i3i3i3i4837322w3z4l4e4e4e4e4y0q0s0z232d2h37373737393939393a3a3d3d3d3d3q3q3q3q3737322w2w323232393i3i3i3i3i3i484837372w2s2s2s2s2w2w334e4848484848484e4e4e4e4e4e4e4e48323a3a4f3d3l3l3s3s8e8e3i3i3i3i4837322w3z4l4e4e4e4e4y0q0x232d2h37373737393939393a3a3d3d3d3d3q3q3q3q3737322w2w323232393i3i3i3i3i3i484837372w2s2s2s2s2w2w334e4848484848484e4e4e4e4e4e4e4e48323a3a4f3d3l3l3s3s8e8e3i3i3i3i4837322w3z4l4e4e4e4e4y0q232d2h37373737393939393a3a3d3d3d3d3q3q3q3q3737322w2w323232393i3i3i3i3i3i484837372w2s2s2s2s2w2w334e4848484848484e4e4e4e4e4e4e4e48323a3a4f3d3l3l3s3s8e8e3i3i3i3i4837322w3z4l4e4e4e4e4y1t242d32323232343434343636383838383l3l3l3l32322s2m2m2s2w2w353939393939" +
+          "393z3z32322m2m2m2m2m2m2m2w443z3z3z3z3z3z44444444444444443z2s363646383g3g3n3n8787393939393z312s2m3t4h444444444s0z161h1l1l1l1l1l1l1l1p1p1s1s1s1s252525251l1h1f17171f1f1h1l1n1n1n1n1n1n2j2j1l1l17171711110w0q0m2j2j2j2j2j2j2j2j2j2j2j2j2j2j2j2j1f1p1s2w1t202029296y6y1n1n1n1n2j1h1f0w282u2j2j2j2j3d0s13131313131313181i1i1k1k1k1k1v1v1v1v1311110w0w111118181d1d1d1d1d1d222213130w0w0w0w0w0w0w1122222222222222222222222222222222131i1n2r1p1x1x24246l6l1d1d1d1d2218110w1t25222222222m0w0y1010101011121i1c1f1f1f1f1q1q1q1q100w0w0w0w0w0w0w12181818181d1d1t1t0y0w0w0w0w0w11111818221t1t1t1t1t1t22222222222222221t0y1c1i2l1k1t1t20206f6f1d1d1d1d1t0w0w111t25222222222m0w1010101011181i1i1j1j1j1j1v1v1v1v100w0w0w0w1111181818181818181d1i1i0w0w0w1111181d1d1d1d1t1t1t1i1i1t1t1t1t1t22222222221i141i1n2s1q1z1z25256m6m1d1d1d1d1i0w0w1d252m1t1t1t22330m0w0w0w11181f1f1j1j1j1j202020200w0w0w0w111118181818181818181d1i1i000w1111131d1d1d1d1d1t1t1t1i1i1t1t1t1t1t22222222221i0s1f1i2e1i1t1t212167671d1d1d1d1i0w0w1d252m1t1t1t22330w0w0w0w0z1f0y151515" +
+          "151k1k1k1k0w0s0s0y0y0e0y0y0z1313131a1a1a1n1n0m0s0y0y0y131a1a1a1a20201s1n1n1s2020202026262626261i0e0y1426141g1g1j1j5y5y1h1h1h1h1n110y1a2j32202020263o0w0w0w181f1f1j1j1j1j1t1t1t1t0w0w0w0w0w1111181818181818181d1t1t0w0w0w1111181d1d1d1d1t1t1t1t1t1t1t1t1t2222222222221t0w1f1k2j1k1x1x21216l6l1d1d1d1d1t10101d252m1t1t2222330w0w0w1f1f1j1j1j1j1t1t1t1t0w0w0w0w0w0w110w0w1111111818181t1t0w0w111113181d1d1d1d1t1t1t1t1t1t1t1t1t2222222222221t0w1f1k2k1k1x1x21216l6l1d1d1d1d1t10101d252m1t1t2222330w0w1f1f1j1j1j1j1t1t1t1t0w0w0w0w0w0w0w0w0w0w11111118181t1t0w0w111113181d1d1d1d221t1t1t1t1t1t1t1t1t22222222221t0w1f1k2k1k1x1x21216l6l181d1d1d1t10101d252m1t222222330w1a1a1d1d1d1d1o1o1o1o0w0w110w0w0w0w0w0w0w0w111118181t1t1111111113181d1d1d1d22221t1t1t1t1t1t1t1t1t222222221t0w1a1h2k1i1s1s1z1z6f6f181d181d1t10101d252m22222222331a1a1d1d1d1d1o1o1o1o181811110w0w0w0w0w0w0w0w11111822221818111118181d1d1d1d222222222222221t1t1t1t1t222222220y1a1h2k1i1s1s1z1z6f6f181818182218121d252m22222222330j0s0s0s0s121212121f1a1a1a1a1a1a1a1a1i1i1i" +
+          "1n1n1n2e2e1f1f1a1a1a1i1n1n1n1n2m2m2e2e2e2e2m2m2m2m2m2m2m2m2m2e1a0s0s1f0s121212124p4p1q1q1q1q2e1i1i1n2u3h2m2m2m2m3y0j0s0s0s121212121f1a1a1a1a0x1a1a1a1i1i1i1n1n1n2e2e1f1f1a1a1a1i1n1n1n1n2m2m2e2e2e2e2m2m2m2m2m2m2m2m2m2e0y0e0e130m0x0x12124p4p1q1q1q1q2e1i1a1n2u3h2m2m2m2m3y0j0m0m0s0s0s0s1j1d1d1d1d141d1d1d1k1k1k1o1o1o2f2f1j1j1d1d1d1k1o1o1o1o2r2r2f2f2f2f2r2r2r2r2r2r2r2r2r2f150s0s1f0s121212124p4p1s1s1s1s2f1k1d1o303l2r2r2r2r460j0m0s0s0s0s1j1d1d1d1d141d1d1d1k1k1k1o1o1o2f2f1j1j1d1d1d1k1o1o1o1o2r2r2f2f2f2f2r2r2r2r2r2r2r2r2r2f150s0s1f0s121212124p4p1s1s1s1s2f1k1d1o303l2r2r2r2r460j0s0s0s0s1j1d1d1d1d141d1d1d1k1k1k1o1o1o2f2f1j1j1d1d1d1k1o1o1o1o2r2r2f2f2f2f2r2r2r2r2r2r2r2r2r2f150s0s1f0s121212124p4p1s1s1s1s2f1k1d1o303l2r2r2r2r460j0s0s0s1j1d1d1d1d141d1d1d1k1k1k1o1o1o2f2f1j1j1d1d1d1k1o1o1o1o2r2r2f2f2f2f2r2r2r2r2r2r2r2r2r2f150s0s1f0s121212124p4p1s1s1s1s2f1k1d1o303l2r2r2r2r460j0m0m201o1o1o1o1i1o1o1o1t1t1t2424242w2w201t1o1o1o1v2424242436362w2w2w2w3636363636363636362w1k12121i12121212124p4p282828282w1v1o243g3w36" +
+          "3636364l0j0m201o1o1o1o1i1o1o1o1t1t1t2424242w2w201t1o1o1o1v2424242436362w2w2w2w3636363636363636362w1k12121i12121212124p4p282828282w1v1o243g3w363636364l0j201o1o1o1o1i1o1o1o1t1t1t2424242w2w201t1o1o1o1v2424242436362w2w2w2w3636363636363636362w1k12121i12121212124p4p282828282w1v1o243g3w363636364l201o1o1o1o1i1o1o1o1t1t1t2424242w2w201t1o1o1o1v2424242436362w2w2w2w3636363636363636362w1k12121i12121212124p4p282828282w1v1o243g3w363636364l0w0w0w111118181818181818181d1t1t0w0w1111131d1d1d1d1d1t1t1t1t1t1t1t1t222222222222221t0w1f1k2j1k1x1x21216l6l1d1d1d1d1t10101d252m1t222222330w0w0w0w11111818181818181d1t1t0w0w0w0w1118181d1d1d1t1t1t1t1t1t1t1t1t1t22222222221t0s1a1h2j1i1s1s1z1z6f6f1d1d1d1d1t0w0w1d252m1t1t1t22330w0w0w0w111818181818181d1t1t0w0w0w0w0w11181818181t1t1t1t1t1t1t1t1t2222222222221t0m1a1h2j1i1s1s1z1z6f6f1d1d1d1d1t0w0w18252m1t1t2222330w0w0w0w1118181818181d1t1t0w0w0w0w0w11111818181t1t1t1t1t1t1t1t222222222222221t0s1a1h2k1i1s1s1z1z6f6f1d1d1d1d1t0w0w18252m1t222222330w0w0w1111181818181d1t1t110w0w0w0w111118" +
+          "1818221t1t1t1t1t1t22222222222222221t0y1a1h2k1i1s1s1z1z6f6f1d1d1d1d1t0w0w18252m22222222330w0w0w1111111818181t1t11110w0w0w111818181822221t1t1t1t2222222222222222221t0e0x1124131e1e1j1j5x5x1d1d1d1d1t110w18252m22222222330w0w0w1111111818222218110w0w111818181d1d222222222222222222222222222222220y1a1h2k1i1s1s1z1z6f6f181d1d1d22110w18252m22222222330w0w0w11111818222218180w111118181d1d1d22222222222222221t1t1t22222222220y1a1h2k1i1s1s1z1z6f6f181d181d2218111d252m22222222330w0w0w0w1111222218181118181d1d1d1d1d2222222222221t1t1t1t1t1t1t2222220y1a1h2k1i1s1s1z1z6f6f181818182218181d2m33222222223h0w0w0w0w11222218181818181d1d1d1d1d22222222221t1t1t1t1t1t1t1t1t2222131i1n2r1p1x1x24246l6l111818182218181d2m33222222223h0w0w0w0w222218181818181d1d1d1d1d222222221t1t1t1i1i1i1i1i1t1t1t1t131i1n2r1p1x1x24246l6l111811182218181d2m33222222223h0w0w0w222218181818181d1d1d1d1d222222221t1t1t1i1i1i1i1i1t1t1t1t131i1n2r1p1x1x24246l6l0w1111112218181d2m33222222223h0w0w222218181818181d1d1d1d1d222222221t1t1t1i1i1i1i1i1t1t1t1t1a1n1q321t23" +
+          "232f2f6s6s0w110w112218181d2m33222222223h0w222218181d1d1d1d1d1d1d1t222222221t1t1t1i1i1i1i1i1t1t1t1t1a1n1q321t23232f2f6s6s0w0w0w0w2218181d333h222222223y22221d1d1d1d1d1d1d1d1t1t22222222221t1t1t1t1t1t1t1t1t22221a1n1q321t23232f2f6s6s0w0w0w0w221d1d1d333h222222223y0w1i1i1t1t2222222222220w0w0w0w0w0w0w0w111111181818180w1s2e2j3q2k2t2t38387a7a22222222001i1t22333h0w1111113y1i1i1t1t2222222222220w0w0w0w0w0w0w0w111111181818180w1s2e2j3q2k2t2t38387a7a222222220w1i1t22333h0w1111113y0w1111131d1d1d1d1d1t1t1t1i1i1t1t1t1t1t22222222221i0s1f1i2e1i1t1t212167671d1d1d1d1i0w0w1d252m1t1t1t22330w1111181d1d1d1d1t1t1t1i1i1t1t1t1t1t22222222221i0w1f1k2j1k1x1x21216l6l1d1d1d1d1i0w0w1d252m1t1t1t22330w0w0w11111818221t1t1t1t1t1t22222222222222221t0y1a1h2k1i1s1s1z1z6f6f1d1d1d1d1t0w0w111t25222222222m0w0w0w11111822221t1t1t1t2222222222222222221t0y1a1h2k1i1s1s1z1z6f6f1d1d1d1d1t110w111t25222222222m0w0w0w1111222222222222222222222222222222220y1a1h2k1i1s1s1z1z6f6f1d1d1d1d22110w0w1t25222222222m0w0w0w0w2222222222222222222222222222222213" +
+          "1i1n2r1p1x1x24246l6l1d1t1d1t2218110w1t25222222222m0w0w0w222222222222222222222222222222221a1n1q321t23232f2f6s6s1d1t1t1t221d180w1t25222222222m0w0w222222222222222222222222222222221a1n1q321t23232f2f6s6s1t1t1t1t221d180w1t25222222222m0w222222222222222222222222222222221a1n1q321t23232f2f6s6s1t1t1t1t221d180w1t25222222222m222222222222222222222222222222221a1n1q321t23232f2f6s6s1t1t1t1t221d180w1t25222222222m0w0w0w11111118181818181d1d1d11222m2q3v2s38383g3g7k7k222222220w1t1t223h3y181818183y0w0w0w11111118181818181d1d0w222m2q3v2s38383g3g7k7k222222220w1t1t22333h111818183y0w0w0w11111118181818181d0w1s2e2j3q2k2t2t38387a7a222222220w1t1t22333h111118183y0w0w0w11111118181818180w1s2e2j3q2k2t2t38387a7a222222220w1i1t22333h111111183y0w0w0w0w1111181818180w1s2e2j3q2k2t2t38387a7a222222220w1i1t22333h0w1111113y0w0w0w0w11111818180w1s2e2j3q2k2t2t38387a7a222222220w1t1t22333h0w1111113y0w0w0w0w111118180w222m2q3v2s38383g3g7k7k1t2222220w1t1t22333h111111183y0w0w0w0w1111110w222m2q3v2s38383g3g7k7k1t221t220w1t1t223h3y111118183y0w" +
+          "0w0w0w11110w242m2q3v2s38383g3g7k7k1t1t1t1t111t1t223h3y111818183y0w0w0w0w1111242m2q3v2s38383g3g7k7k1t1t1t1t111t22223h3y181818183y0w0w0w0w11262m2q3v2s38383g3g7k7k1t1t1t1t112222223h3y181818183y0w0w0w18262m2q3v2s38383g3g7k7k1t221t22182222223h3y1818181d3y0w0w18262m2q3v2s38383g3g7k7k1t222222182222223h3y18181d1d3y0w18262m2q3v2s38383g3g7k7k22222222182222223h3y181d1d1d3y18262m2q3v2s38383g3g7k7k22222222182222223h3y1d1d1d1d3y1s2e2j3q2k2t2t38387a7a222222220w1i1t22333h0w1111113y0y1124141g1g1j1j5y5y1h1h1h1h1s130y1a2j32222424263o0e130m0x0x12124p4p1q1q1q1q2e1i1a1n2u3h2m2m2m2m3y120e0x0x12124a4a1t1t1t1t2j1n1h1q333l2q2q2q2q441214141n1n3w3w383838383q2r2k32464m3v3v3v3v540m0m0w0w48481z1z1z1z2k1p1i1t383o2s2s2s2s450e0m0m3z3z292929292t1x1s233h3u383838384i0m0m3z3z292929292t1x1s233h3u383838384i0e3p3p2k2k2k2k38241z2f3p443g3g3g3g4m3p3p2k2k2k2k38241z2f3p443g3g3g3g4m3p6w6w6w6w7a6l6f6s7n807k7k7k7k8e6w6w6w6w7a6l6f6s7n807k7k7k7k8e0w0w0w221d1d1t333h222222223y0w0w221d1d1t333h222222223y0w221d1d1t333h222222223y221d1d1t333h" +
+          "222222223y1i1t22333h0w1111113y0w1d252m1t1t1t223318252m1t1t2222331t2522222222251d3h3h3h3h113y3y3y3y250w0w0w3y0w0w3y0w3y3y",
+        sgl: "1j1o1t232n4b4q556e6o6o6o6o6o6o6o6j6j6t6t6t6t7i7i7i7i6o6o5z5z5z5z69696o7n7n7n7n7s7s8m8m6o6o5z5f5f5f5f5z5z698w8m8m8m8m8m8m8w8w8w8w8w8w8w8w8m5z6j6j8m6t7d7d7n7nhihi7s7s7s7s8m6e5z5z8c918w8w8w8wa51j1o1o234b4q556e6o6o6o6o6o6o6o6j6j6t6t6t6t7i7i7i7i6o6o5z5z5z5z69696o7n7n7n7n7s7s8m8m6o6o5z5f5f5f5f5z5z698w8m8m8m8m8m8m8w8w8w8w8w8w8w8w8m5z6j6j8m6t7d7d7n7nhihi7s7s7s7s8m6e5z5z8c918w8w8w8wa51j1j1t4b4q556e6o6o6o6o6o6o6o6j6j6t6t6t6t7i7i7i7i6o6o5z5z5z5z69696o7n7n7n7n7s7s8m8m6o6o5z5f5f5f5f5z5z698w8m8m8m8m8m8m8w8w8w8w8w8w8w8w8m5z6j6j8m6t7d7d7n7nhihi7s7s7s7s8m6e5z5z8c918w8w8w8wa51j1t4b4q556e6o6o6o6o6o6o6o6j6j6t6t6t6t7i7i7i7i6o6o5z5z5z5z69696o7n7n7n7n7s7s8m8m6o6o5z5f5f5f5f5z5z698w8m8m8m8m8m8m8w8w8w8w8w8w8w8w8m5z6j6j8m6t7d7d7n7nhihi7s7s7s7s8m6e5z5z8c918w8w8w8wa51j4b4q556e6o6o6o6o6o6o6o6j6j6t6t6t6t7i7i7i7i6o6o5z5z5z5z69696o7n7n7n7n7s7s8m8m6o6o5z5f5f5f5f5z5z698w8m8m8m8m8m8m8w8w8w8w8w8w8w8w8m5z6j6j8m6t7d7d7n7nhihi7s7s7s7s8m6e5z5z8c918w8w8w8wa54b4g4q5z5z5z5z64646464646464646464787878785z5z5f5f5f5f5z5z64787878787d" +
+          "7d8c8c5z5z5f555555555f5f5z8m8c8c8c8c8c8c8m8m8m8m8m8m8m8m8c5f64648c6473737d7dh3h37d7d7d7d8c5z5f5f878w8m8m8m8m9v232s3h3m3m3m3m3m3m3m3r3r3w3w3w3w4g4g4g4g3m3h2x2x2x2x3c3c3m4b4b4b4b4b4b5f5f3m3m2x23231o1o1o1e1e5u5f5f5f5f5f5f5u5u5u5u5u5u5u5u5f2x3r3r5z3w4b4b4l4legeg4b4b4b4b5f3h2x1o55695u5u5u5u7n1o2x2x2x2x2x2x2x2x3m3m3m3m3m3m4b4b4b4b2x23231o1o23232x2x3m3m3m3m3m3m4g4g2x2x1o1e1e1e1e1o1o234g4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g2x3m3r5z3w4b4b4l4ldrdr3m3m3m3m4g2x231o4b4q4g4g4g4g5u1o1t1t1t1t1t23283m2s2s2s2s2s3m3m3m3m1t1o1e1e1e1e1o1o282x2x2x2x3m3m4b4b1t1o1e1e1e1o23232x2x4g4b4b4b4b4b4b4g4g4g4g4g4g4g4g4b1t2s2x5a3c3r3r4646d2d23m3m3m3m4b1o1e234b4q4g4g4g4g5u1e1t1t1t1t232x3m3m3m3m3m3m4b4b4b4b1t1e1e1o1o23232x2x2x2x2x2x2x3m3h3h1e1e1o23232x3m3m3m3m4b4b4b3h3h4b4b4b4b4b4g4g4g4g4g3h283m3r5z3w4b4b4g4gdrdr3m3m3m3m3h1e1e3m4q5u4b4b4b4g731e1o1o1o232x3c3c3m3m3m3m4b4b4b4b1o1e1o1o23232x2x2x2x2x2x2x2x3m3h3h001e23232x3m3m3m3m3m4b4b4b3h3h4b4b4b4b4b4g4g4g4g4g3h1o3c3m553m4b4b4g4gcxcx3m3m3m3m3h1e1o3m4q5u4b4b4b4g731e1e1o1o233c1y2n2n2n" +
+          "2n3r3r3r3r1e1o1o1o1o141o1o232s2s2s3h3h3h46461e1e1o23232s3h3h3h3h4g4g4b46464b4g4g4q4q5a5a5a5a5a3h141y2d4g2d3c3c3m3mcici3w3w3w3w461y233h5k784g4q4q5a7x1e1e1o2x3c3c3m3m3m3m4b4b4b4b1e1e1e1o1o23232x2x2x2x2x2x2x3m4b4b1o1e1o23232x3m3m3m3m4b4b4b4b4b4b4b4b4b4g4g4g4g4g4g4b1o3c3m5z3r4b4b4g4gdrdr3m3m3m3m4b1t1t3m4q5u4b4b4g4g731e1e1o3c3c3m3m3m3m4b4b4b4b1e1e1o1o1o1o231o1o2323232x2x2x4b4b1o1o23232x2x3m3m3m3m4b4b4b4b4b4b4b4b4b4g4g4g4g4g4g4b1o3c3m5k3r4b4b4g4gdrdr3m3m3m3m4b1t1t3m4q5u4b4b4g4g731e1e3c3c3m3m3m3m4b4b4b4b1o1o1o1o1o1o1o1o1o1o2323232x2x4b4b1o1o23232x2x3m3m3m3m4g4b4b4b4b4b4b4b4b4b4g4g4g4g4g4b1o3c3m5k3r4b4b4g4gdrdr2x3m3m3m4b1t1t3m4q5u4b4g4g4g731e3c3c3c3c3c3c3w3w3w3w1o1o231o1o1o1o1e1e1o1o23232x2x4b4b232323232x2x3m3m3m3m4g4g4b4b4b4b4b4b4b4b4b4g4g4g4g4b1o3c3h5k3r41414b4bdcdc2x3m2x3m4b1t1t3m4q5u4g4g4g4g732s3c3c3c3c3c3w3w3w3w2x2x23231o1o1e1e1e1e1o1o23232x4g4g2x2x23232x2x3m3m3m3m4g4g4g4g4g4g4g4b4b4b4b4b4g4g4g4g233c3h5k3r41414b4bdcdc2x2x2x2x4g2x283m4q5u4g4g4g4g73141o1o1o1o282828283c3c3c2s2s2s2s2s3c3m3m3m" +
+          "3w3w3w5a5a3c3c2s3c3c3m3w3w3w3w5z5z5a5a5a5a5z5z5z5z5z5z5z5z5z5a2s1o1o3c1o282828289v9v4g4g4g4g5a3m3m3w697n5z5z5z5z8h141o1o1o282828283c3c3c2s2s1y2s2s3c3m3m3m3w3w3w5a5a3c3c2s3c3c3m3w3w3w3w5z5z5a5a5a5a5z5z5z5z5z5z5z5z5z5a1y1414281e1t1t28289v9v4g4g4g4g5a3m3c3w697n5z5z5z5z8h141e1e1o1o1o1o3m3c3c2s2s2n2s2s3c3m3m3m4646465a5a3m3m2s3c3c3m4646464664645a5a5a5a6464646464646464645a2n1o1o3c1o282828289v9v4g4g4g4g5a3m3c466t7x646464648r141e1o1o1o1o3m3c3c2s2s2n2s2s3c3m3m3m4646465a5a3m3m2s3c3c3m4646464664645a5a5a5a6464646464646464645a2n1o1o3c1o282828289v9v4g4g4g4g5a3m3c466t7x646464648r141o1o1o1o3m3c3c2s2s2n2s2s3c3m3m3m4646465a5a3m3m2s3c3c3m4646464664645a5a5a5a6464646464646464645a2n1o1o3c1o282828289v9v4g4g4g4g5a3m3c466t7x646464648r141o1o1o3m3c3c2s2s2n2s2s3c3m3m3m4646465a5a3m3m2s3c3c3m4646464664645a5a5a5a6464646464646464645a2n1o1o3c1o282828289v9v4g4g4g4g5a3m3c466t7x646464648r141e1e4b3w3w3h3h3h3h3h3w4b4b4b4q4q4q64644b4b3h3w3w4b4q4q4q4q787864646464787878787878787878643r28283m28282828289v9v5a5a5a5a644b3w4q7i8h78" +
+          "78787896141e4b3w3w3h3h3h3h3h3w4b4b4b4q4q4q64644b4b3h3w3w4b4q4q4q4q787864646464787878787878787878643r28283m28282828289v9v5a5a5a5a644b3w4q7i8h7878787896144b3w3w3h3h3h3h3h3w4b4b4b4q4q4q64644b4b3h3w3w4b4q4q4q4q787864646464787878787878787878643r28283m28282828289v9v5a5a5a5a644b3w4q7i8h78787878964b3w3w3h3h3h3h3h3w4b4b4b4q4q4q64644b4b3h3w3w4b4q4q4q4q787864646464787878787878787878643r28283m28282828289v9v5a5a5a5a644b3w4q7i8h78787878961e1o1o23232x2x2x2x2x2x2x2x3m4b4b1o1o23232x3m3m3m3m3m4b4b4b4b4b4b4b4b4g4g4g4g4g4g4g4b1o3c3m5z3r4b4b4g4gdrdr3m3m3m3m4b1t1t3m4q5u4b4g4g4g731e1e1o1o23232x2x2x2x2x2x3m4b4b1e1e1o1o232x2x3m3m3m4b4b4b4b4b4b4b4b4b4b4g4g4g4g4g4b1o3c3h5k3r41414b4bdcdc3m3m3m3m4b1e1e3m4q5u4b4b4b4g731e1e1o1o232x2x2x2x2x2x3m4b4b1o1e1e1o1o232x2x2x2x4b4b4b4b4b4b4b4b4b4g4g4g4g4g4g4b1e3c3h5k3r41414b4bdcdc3m3m3m3m4b1e1e2x4q5u4b4b4g4g731e1e1o1o232x2x2x2x2x3m4b4b1o1o1e1e1o23232x2x2x4b4b4b4b4b4b4b4b4g4g4g4g4g4g4g4b1e2s2x5a3c3r3r4646d2d23m3m3m3m4b1o1e2x4q5u4b4g4g4g731e1e1o23232x2x2x2x3m4b4b231o1e1e1o23232x" +
+          "2x2x4g4b4b4b4b4b4b4g4g4g4g4g4g4g4g4b1o2s2x5a3c3r3r4646d2d23m3m3m3m4b1o1e2x4q5u4g4g4g4g731e1e1o2323232x2x2x4b4b23231e1o1o232x2x2x2x4g4g4b4b4b4b4g4g4g4g4g4g4g4g4g4b141y234g2d3c3c3m3mcici3m3m3m3m4b231o2x4q5u4g4g4g4g731e1o1o2323232x2x4g4g2x231o1o232x2x2x3m3m4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g1o2s2x5a3c3r3r4646d2d22x3m3m3m4g231o2x4q5u4g4g4g4g731e1o1o23232x2x4g4g2x2x1o23232x2x3m3m3m4g4g4g4g4g4g4g4g4b4b4b4g4g4g4g4g1o2s2x5a3c3r3r4646d2d22x3m2x3m4g2x233m4q5u4g4g4g4g731e1e1e1o23234g4g2x2x232x2x3m3m3m3m3m4g4g4g4g4g4g4b4b4b4b4b4b4b4g4g4g233c3h5k3r41414b4bdcdc2x2x2x2x4g2x2x3m5u734g4g4g4g7s1e1e1e1o234g4g2x2x2x2x2x3m3m3m3m3m4g4g4g4g4g4b4b4b4b4b4b4b4b4b4g4g2s3m3r5z3w4b4b4l4ldrdr232x2x2x4g2x2x3m5u734g4g4g4g7s1e1e1o1o4g4g2x2x2x2x2x3m3m3m3m3m4g4g4g4g4b4b4b3h3h3h3h3h4b4b4b4b2s3m3r5z3w4b4b4l4ldrdr232x232x4g2x2x3m5u734g4g4g4g7s1e1e1o4g4g2x2x2x2x2x3m3m3m3m3m4g4g4g4g4b4b4b3h3h3h3h3h4b4b4b4b2s3m3r5z3w4b4b4l4ldrdr1o2323234g2x2x3m5u734g4g4g4g7s1e1e4g4g2x2x2x2x2x3m3m3m3m3m4g4g4g4g4b4b4b3h3h3h3h3h4b4b4b4b3h3w4b734b4q" +
+          "4q5f5fegeg1o231o234g2x2x3m5u734g4g4g4g7s1e4g4g2x2x3m3m3m3m3m3m3m4b4g4g4g4g4b4b4b3h3h3h3h3h4b4b4b4b3h3w4b734b4q4q5f5fegeg1e1o1o1o4g2x2x3m737s4g4g4g4g8m4g4g3m3m3m3m3m3m3m3m4b4b4g4g4g4g4g4b4b4b4b4b4b4b4b4b4g4g3h3w4b734b4q4q5f5fegeg1e1o1e1o4g3m3m3m737s4g4g4g4g8m1e3h3h4b4b4g4g4g4g4g4g1o1o1e1e1e1o1o1o2323232x2x2x2x1e4b5a5f7x5k64647373ffff4g4g4g4g003h4b4g737s1o2323238m3h3h4b4b4g4g4g4g4g4g1o1o1o1e1e1e1o1o2323232x2x2x2x1e4b5a5f7x5k64647373ffff4g4g4g4g1e3h4b4g737s1o2323238m1e23232x3m3m3m3m3m4b4b4b3h3h4b4b4b4b4b4g4g4g4g4g3h1o3c3m553m4b4b4g4gcxcx3m3m3m3m3h1e1o3m4q5u4b4b4b4g731o23232x3m3m3m3m4b4b4b3h3h4b4b4b4b4b4g4g4g4g4g3h1o3c3m5z3r4b4b4g4gdrdr3m3m3m3m3h1e1e3m4q5u4b4b4b4g731e1e1o23232x2x4g4b4b4b4b4b4b4g4g4g4g4g4g4g4g4b1o2s2x5a3c3r3r4646d2d23m3m3m3m4b1o1e234b4q4g4g4g4g5u1e1o1o23232x4g4g4b4b4b4b4g4g4g4g4g4g4g4g4g4b233c3h5k3r41414b4bdcdc3m3m3m3m4b231o234b4q4g4g4g4g5u1e1o1o23234g4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g233c3h5k3r41414b4bdcdc3m3m3m3m4g231o1o4b4q4g4g4g4g5u1e1e1o1o4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g2s" +
+          "3m3r5z3w4b4b4l4ldrdr3m4b3m4b4g2x231e4b4q4g4g4g4g5u1e1e1o4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g3h3w4b734b4q4q5f5fegeg3m4b4b4b4g3m2x1e4b4q4g4g4g4g5u1e1e4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g3h3w4b734b4q4q5f5fegeg4b4b4b4b4g3m2x1e4b4q4g4g4g4g5u1e4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g3h3w4b734b4q4q5f5fegeg4b4b4b4b4g3m2x1e4b4q4g4g4g4g5u4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g3h3w4b734b4q4q5f5fegeg4b4b4b4b4g3m2x1e4b4q4g4g4g4g5u1e1e1o2323232x2x2x2x2x3m3m3m234g5z648h697d7d7n7nfufu4g4g4g4g1o4b4b4g7s8m2x2x2x2x8m1e1e1o2323232x2x2x2x2x3m3m1o4g5z648h697d7d7n7nfufu4g4g4g4g1o4b4b4g737s232x2x2x8m1e1o1o2323232x2x2x2x2x3m1o4b5a5f7x5k64647373ffff4g4g4g4g1e4b4b4g737s23232x2x8m1o1o1o2323232x2x2x2x2x1o4b5a5f7x5k64647373ffff4g4g4g4g1e3h4b4g737s2323232x8m1e1e1o1o23232x2x2x2x1e4b5a5f7x5k64647373ffff4g4g4g4g1e3h4b4g737s1o2323238m1e1e1o1o23232x2x2x1e4b5a5f7x5k64647373ffff4g4g4g4g1o4b4b4g737s1o2323238m1e1e1o1o23232x2x1e4g5z648h697d7d7n7nfufu4b4g4g4g1o4b4b4g737s2323232x8m1e1e1o1o2323231o4g5z648h697d7d7n7nfufu4b4g4b4g1o4b4b4g7s8m23232x2x8m1e" +
+          "1e1o1o23231o4v5z648h697d7d7n7nfufu4b4b4b4b234b4b4g7s8m232x2x2x8m1e1e1o1o23234v5z648h697d7d7n7nfufu4b4b4b4b234b4g4g7s8m2x2x2x2x8m1e1e1o1o235a5z648h697d7d7n7nfufu4b4b4b4b234g4g4g7s8m2x2x2x2x8m1e1e1e2x5a5z648h697d7d7n7nfufu4b4g4b4g2x4g4g4g7s8m2x2x2x3m8m1e1e2x5a5z648h697d7d7n7nfufu4b4g4g4g2x4g4g4g7s8m2x2x3m3m8m1e2x5a5z648h697d7d7n7nfufu4g4g4g4g2x4g4g4g7s8m2x3m3m3m8m2x5a5z648h697d7d7n7nfufu4g4g4g4g2x4g4g4g7s8m3m3m3m3m8m4b5a5f7x5k64647373ffff4g4g4g4g1e3h4b4g737s1o2323238m1y234g2d3c3c3m3mcici3w3w3w3w4b28233h5k784g4v4v5a7x14281e1t1t28289v9v4g4g4g4g5a3m3c3w697n5z5z5z5z8h28141t1t28288w8w4l4l4l4l5f3r3h4b737s646464648m282s2s3w3w8c8c7i7i7i7i7x5z5k738r9q8h8h8h8haf1e1e1t1t8m8m4q4q4q4q5k3w3r4b787x696969698r141e1e8c8c5f5f5f5f644b414q7n8c7d7d7d7d911e1e8c8c5f5f5f5f644b414q7n8c7d7d7d7d91147s7s5z5z5z5z734g4b5f7s8m7n7n7n7n9l7s7s5z5z5z5z734g4b5f7s8m7n7n7n7n9l7seqeqeqeqffdrdcegg9hdfufufufuiceqeqeqeqffdrdcegg9hdfufufufuic1e1e1e4g3m3m4b737s4g4g4g4g8m1e1e4g3m3m4b737s4g4g4g4g8m1e4g3m3m4b737s4g4g4g4g8m4g3m3m4b737s" +
+          "4g4g4g4g8m3h4b4g737s1o2323238m1e3m4q5u4b4b4b4g732x4q5u4b4b4g4g734b4q4g4g4g4g4q3m7s7s7s7s238m8m8m8m4q1e1e1o8m1e1e8m1e8m8m"
+      };
+      var AEL_FARES = {
+        "HOK-AIR": [120, 60, 130], "HOK-AWE": [120, 60, 130],
+        "KOW-AIR": [105, 52.5, 115], "KOW-AWE": [105, 52.5, 115],
+        "TSY-AIR": [73, 36.5, 80], "TSY-AWE": [73, 36.5, 80],
+        "AIR-AWE": [6.5, 3.2, 7]
+      };
+      function renderMtrFare() {
+        var destSelect = document.getElementById("mtrDest");
+        if (!destSelect || !destSelect.value) return;
+        var from = mtr.station, to = destSelect.value;
+        var fromName = (mtrStationName[from] || from) + "站";
+        var toName = (mtrStationName[to] || to) + "站";
+        if (from === to) {
+          setFare("mtrFare", "車費（成人八達通）", "—",
+            "上車站同落車站都係「" + fromName + "」，揀返落車站先計到車費。");
+          return;
+        }
+        var ael = AEL_FARES[from + "-" + to] || AEL_FARES[to + "-" + from];
+        var i = MTR_FARE_ORDER.indexOf(from), j = MTR_FARE_ORDER.indexOf(to);
+        if (ael && (mtr.line === "AEL" || i < 0 || j < 0)) {
+          setFare("mtrFare", "車費（成人八達通）", fmtFare(ael[0]),
+            fromName + " → " + toName + "（機場快綫）· 小童八達通 " + fmtFare(ael[1]) +
+            " · 成人單程票 " + fmtFare(ael[2]) + "。");
+          return;
+        }
+        if (i < 0 || j < 0) {
+          setFare("mtrFare", "車費（成人八達通）", "—", "呢個車程暫時查唔到車費，請睇返站內車費表。");
+          return;
+        }
+        var n = MTR_FARE_ORDER.length;
+        var note = fromName + " → " + toName +
+          " · 學生八達通 " + fmtFare(triangleFare(MTR_FARES.std, n, i, j)) +
+          " · 小童八達通 " + fmtFare(triangleFare(MTR_FARES.chd, n, i, j)) +
+          " · 成人單程票 " + fmtFare(triangleFare(MTR_FARES.sgl, n, i, j)) + "。";
+        if (mtr.line === "EAL") note += "東鐵綫頭等車費另計。";
+        setFare("mtrFare", "車費（成人八達通）",
+          fmtFare(triangleFare(MTR_FARES.adt, n, i, j)), note);
+      }
+      var LRT_FARES = {
+        adt: "1f1f1h1h1h1i1i1i1i1i1i1i1p1p1p1i1i1i1i1i1i1i1i1i1i1f1f1h1h1h1i1i1i1i1i1i1i1i1p1p1t1t1t221t2222222222252225252525252525252522222525251h1f1f1h1h1h1i1i1i1i1i1i1p1p1i1i1i1i1i1i1i1i1i1i1i1f1h1h1h1i1i1i1i1i1i1i1i1p1p1p1t1t1t221t2222222222252225252525252525252522222525251i1f1f1h1h1h1i1i1i1i1i1p1i1i1i1i1i1i1i1i1h1i1i1i1h1h1h1i1i1i1i1i1i1i1i1i1i1p1p1p1t1t1t1t1t221t2222222222252225252525252522222225251i1f1f1h1h1i1i1i1i1i1i1i1i1i1i1i1h1i1h1h1i1i1i1h1h1i1i1i1i1i1h1i1i1i1i1i1i1p1p1p1t1t1t1t1t1t1t2222222222222222252525251t222222251i1f1f1h1h1i1i1i1i1i1i1i1i1i1h1h1h1h1h1h1i1i1h1i1i1i1i1i1h1h1h1i1i1i1i1i1i1p1p1p1t1p1t1t1t1t1t221t2222222222222525221t1t2222221i1f1f1h1h1i1i1i1i1i1i1i1h1h1h1h1h1f1h1h1i1i1i1i1i1h1h1h1h1h1h1i1i1i1i1i1i1p1p1p1p1p1t1p1t1t1t1t1t221t2222222222221t1t1t22221i1f1h1h1h1i1i1i1i1i1h1h1h1f1h1f1f1h1h1h1i1i1i1h1h1h1h1f1h1h1h1i1i1i1i1i1i1p1p1p1p1p1p1p1t1t1t1t1t1t1t1t222222221p1t1t1t221i1f1h1h1h1i1i1i1i1h1h1h1f1f1f1f1h1h1h1i1i1h1h1h1h1f1f1f1h1h1h1i1i1i1i1i1i1p1i1p1p1p1p1p1t1p1t1t1t1t1t1t22" +
+          "221t1p1p1t1t1t1h1f1f1h1h1h1h1i1i1i1h1h1h1h1h1h1h1f1i1i1h1h1h1h1f1f1f1h1h1h1h1h1i1i1i1i1i1i1i1i1i1i1p1p1p1p1p1p1p1p1t1t1t1t1i1p1p1p1t1h1f1f1h1h1h1h1i1h1h1h1h1h1h1h1f1f1i1i1i1h1h1h1h1f1h1h1h1h1h1h1h1i1i1i1i1i1i1i1i1i1i1p1i1p1p1p1p1p1p1t1t1p1i1i1p1p1p1i1f1f1h1h1h1h1h1h1h1h1h1h1h1f1f1i1i1i1i1h1h1h1h1h1h1h1h1h1h1h1h1i1i1i1i1i1i1i1i1i1i1i1i1p1i1p1p1p1p1p1p1i1i1i1p1p1i1f1f1f1h1h1h1h1h1i1i1i1h1h1f1i1i1i1i1i1i1h1h1h1h1h1h1f1f1h1h1h1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1p1p1p1p1i1i1i1i1p1i1f1f1f1h1h1h1i1i1i1i1h1h1h1i1i1i1i1i1i1i1h1h1h1h1f1f1f1f1h1h1h1i1h1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1f1f1h1h1h1i1i1i1i1i1h1h1p1i1i1i1i1i1i1i1i1h1h1h1f1f1h1h1h1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1p1p1p1p1i1i1i1i1p1i1f1f1h1h1h1i1i1i1h1h1h1p1i1i1i1i1i1i1i1i1h1h1h1f1f1h1h1h1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1p1p1p1p1i1i1i1i1p1i1f1f1h1h1h1i1h1h1h1h1p1p1i1i1i1i1i1i1i1i1h1h1h1h1h1h1i1i1i1i1i1i1i1i1i1i1i1i1p1i1p1p1p1p1p1p1i1i1i1p1p1i1f1f1h1h1h1h1h1h1h1p1i1i1i1i1i1i1i1i1i1i1h1h1h1h1i1i1i1i1i1i1i1i1i1i1p1i1p1p1p1p1p1p1t1t1p1i1i1p" +
+          "1p1p1i1f1f1h1h1h1f1h1h1i1i1i1i1i1i1i1h1i1i1i1i1h1h1i1i1i1i1i1i1i1i1i1i1p1p1p1p1p1p1p1p1t1t1t1t1i1p1p1p1t1i1f1f1h1f1f1f1h1i1i1i1i1i1i1h1h1h1i1i1i1i1i1i1i1i1i1i1i1i1p1i1p1p1p1p1p1t1p1t1t1t1t1t1t1p1p1p1t1t1i1f1f1f1f1f1h1i1i1i1i1h1h1h1h1h1h1i1i1i1i1i1i1i1i1p1i1p1p1p1p1p1t1p1t1t1t1t1t1t22221t1p1p1t1t1t1i1f1f1f1h1h1i1i1i1i1h1i1h1h1h1h1i1i1i1i1i1i1i1p1p1p1p1p1p1p1t1t1t1t1t1t1t1t222222221p1t1t1t221i1f1h1h1h1i1i1i1h1h1h1h1f1h1h1h1i1i1i1i1i1i1p1p1p1p1p1p1p1t1t1t1t1t1t1t1t222222221p1t1t1t221i1f1h1h1i1i1i1h1h1h1h1f1h1h1h1i1i1i1i1i1i1p1p1p1p1p1p1p1t1t1t1t1t1t1t1t222222221p1t1t1t221i1f1f1i1i1i1i1i1i1h1h1h1i1i1i1i1i1i1i1i1i1i1i1i1p1i1p1p1p1p1p1t1p1t1t1t1t1t1t1p1p1p1t1t1i1f1i1i1i1i1i1i1h1h1h1i1i1i1h1h1i1i1i1i1i1i1i1i1i1i1p1p1p1p1p1p1p1p1t1t1t1t1i1p1p1p1t1i1i1i1i1i1h1h1h1h1h1h1i1h1h1h1h1i1i1i1i1i1i1i1i1i1i1p1i1p1p1p1p1p1p1t1t1p1i1i1p1p1p1i1f1f1h1h1h1h1i1i1i1i1i1i1p1p1p1t1t1t1t1t221t2222222222252225252525252522222225251h1f1f1h1h1h1h1h1i1i1i1i1i1p1p1p1t1t1t1t1t1t1t2222222222222222252525251t222222251h1f1f" +
+          "1h1h1h1h1h1i1i1i1i1i1p1p1p1t1p1t1t1t1t1t221t2222222222222525221t1t2222221f1f1f1f1h1h1h1h1i1i1i1i1i1p1p1p1p1p1t1p1t1t1t1t1t221t2222222222221t1t1t22221f1f1f1f1f1h1h1h1i1i1i1i1i1p1p1p1p1p1p1p1t1t1t1t1t1t1t1t222222221p1t1t1t221f1f1f1f1h1h1h1i1i1i1i1i1p1p1p1p1p1p1p1t1t1t1t1t1t1t1t222222221p1t1t1t221h1f1f1f1h1h1h1i1i1i1i1i1p1i1p1p1p1p1p1t1p1t1t1t1t1t1t22221t1p1p1t1t1t1h1f1f1h1h1h1i1i1i1i1i1i1i1i1p1i1p1p1p1p1p1t1p1t1t1t1t1t1t1p1p1p1t1t1h1f1f1h1h1i1i1i1i1i1i1i1i1p1i1p1p1p1p1p1t1p1t1t1t1t1t1t1p1p1p1t1t1h1f1f1h1h1i1i1i1i1i1i1i1i1i1i1p1p1p1p1p1p1p1p1t1t1t1t1i1p1p1p1t1h1f1f1h1h1i1i1i1i1i1i1i1i1i1i1p1i1p1p1p1p1p1p1t1t1p1i1i1p1p1p1i1f1h1h1h1i1i1i1i1i1i1i1i1i1i1i1i1p1i1p1p1p1p1p1p1i1i1i1p1p1i1f1h1h1h1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1p1p1p1p1i1i1i1i1p1i1f1f1h1h1h1h1h1i1h1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1f1f1h1h1h1h1h1h1h1i1i1i1i1i1i1i1i1i1i1i1i1h1i1i1i1i1i1f1f1h1f1h1h1h1h1h1i1h1i1i1i1i1i1i1i1i1i1h1h1i1i1i1p1f1f1f1f1h1f1h1h1h1h1h1i1h1i1i1i1i1i1i1h1h1h1i1i1p1f1f1f1h1f1h1h1h1h1h1i1h1i1i1i1i1i1i1f1h1h1h" +
+          "1i1p1f1h1h1h1h1h1i1h1i1i1i1i1i1i1i1i1i1f1f1h1h1h1t1f1f1f1f1h1h1h1h1h1h1h1h1i1i1i1i1h1h1h1i1i1p1f1f1f1f1h1h1h1h1h1h1h1i1i1i1i1h1h1i1i1i1t1f1h1f1f1h1h1i1h1h1h1h1i1i1i1h1i1i1i1i1t1f1h1h1f1h1h1h1h1h1h1i1i1h1h1h1i1i1i1t1h1h1f1f1h1f1h1h1h1h1h1h1h1i1i1i1i1t1f1h1h1h1h1f1h1h1h1i1i1i1i1i1i1i1t1h1h1h1f1f1f1h1h1h1h1i1i1i1i1i221f1f1f1f1f1h1h1h1h1i1i1i1i1i1t1f1f1f1f1h1h1h1f1i1i1i1i1i221f1h1h1h1h1f1f1i1i1i1i1p221f1f1f1h1h1h1i1i1i1i1i221f1f1h1h1h1i1i1i1i1p221f1f1h1h1i1i1i1i1p221f1f1h1i1i1i1p1p221f1f1i1i1p1p1p251f1i1i1p1p1p251i1i1i1p1p221f1f1h1h1t1f1f1h1t1f1f221f2222",
+        chd: "0m0m0m0m0m0q0q0q0q0q0q0q0u0u0u0q0q0q0q0q0q0q0q0q0q0m0m0m0m0m0q0q0q0q0q0q0q0q0u0u0x0x0x0x0x0x0x0x0x0x120x1212121212121212120x0x1212120m0m0m0m0m0m0q0q0q0q0q0q0u0u0q0q0q0q0q0q0q0q0q0q0q0m0m0m0m0q0q0q0q0q0q0q0q0u0u0u0x0x0x0x0x0x0x0x0x0x120x1212121212121212120x0x1212120q0m0m0m0m0m0q0q0q0q0q0u0q0q0q0q0q0q0q0q0m0q0q0q0m0m0m0q0q0q0q0q0q0q0q0q0q0u0u0u0x0x0x0x0x0x0x0x0x0x0x0x120x1212121212120x0x0x12120q0m0m0m0m0q0q0q0q0q0q0q0q0q0q0q0m0q0m0m0q0q0q0m0m0q0q0q0q0q0m0q0q0q0q0q0q0u0u0u0x0x0x0x0x0x0x0x0x0x0x0x0x0x0x121212120x0x0x0x120q0m0m0m0m0q0q0q0q0q0q0q0q0q0m0m0m0m0m0m0q0q0m0q0q0q0q0q0m0m0m0q0q0q0q0q0q0u0u0u0x0u0x0x0x0x0x0x0x0x0x0x0x0x0x12120x0x0x0x0x0x0q0m0m0m0m0q0q0q0q0q0q0q0m0m0m0m0m0m0m0m0q0q0q0q0q0m0m0m0m0m0m0q0q0q0q0q0q0u0u0u0u0u0x0u0x0x0x0x0x0x0x0x0x0x0x0x0x0x0x0x0x0x0q0m0m0m0m0q0q0q0q0q0m0m0m0m0m0m0m0m0m0m0q0q0q0m0m0m0m0m0m0m0m0q0q0q0q0q0q0u0u0u0u0u0u0u0x0x0x0x0x0x0x0x0x0x0x0x0u0x0x0x0x0q0m0m0m0m0q0q0q0q0m0m0m0m0m0m0m0m0m0m0q0q0m0m0m0m0m0m0m0m0m0m0q0q0q0q0q0q0u0q0u0u0u0u0u0x0u0x0x0x0x0x0x0x" +
+          "0x0x0u0u0x0x0x0m0m0m0m0m0m0m0q0q0q0m0m0m0m0m0m0m0m0q0q0m0m0m0m0m0m0m0m0m0m0m0m0q0q0q0q0q0q0q0q0q0q0u0u0u0u0u0u0u0u0x0x0x0x0q0u0u0u0x0m0m0m0m0m0m0m0q0m0m0m0m0m0m0m0m0m0q0q0q0m0m0m0m0m0m0m0m0m0m0m0m0q0q0q0q0q0q0q0q0q0q0u0q0u0u0u0u0u0u0x0x0u0q0q0u0u0u0q0m0m0m0m0m0m0m0m0m0m0m0m0m0m0m0q0q0q0q0m0m0m0m0m0m0m0m0m0m0m0m0q0q0q0q0q0q0q0q0q0q0q0q0u0q0u0u0u0u0u0u0q0q0q0u0u0q0m0m0m0m0m0m0m0m0q0q0q0m0m0m0q0q0q0q0q0q0m0m0m0m0m0m0m0m0m0m0m0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0u0u0u0u0q0q0q0q0u0q0m0m0m0m0m0m0q0q0q0q0m0m0m0q0q0q0q0q0q0q0m0m0m0m0m0m0m0m0m0m0m0q0m0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0m0m0m0m0m0q0q0q0q0q0m0m0u0q0q0q0q0q0q0q0q0m0m0m0m0m0m0m0m0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0u0u0u0u0q0q0q0q0u0q0m0m0m0m0m0q0q0q0m0m0m0u0q0q0q0q0q0q0q0q0m0m0m0m0m0m0m0m0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0u0u0u0u0q0q0q0q0u0q0m0m0m0m0m0q0m0m0m0m0u0u0q0q0q0q0q0q0q0q0m0m0m0m0m0m0q0q0q0q0q0q0q0q0q0q0q0q0u0q0u0u0u0u0u0u0q0q0q0u0u0q0m0m0m0m0m0m0m0m0m0u0q0q0q0q0q0q0q0q0q0q0m0m0m0m0q0q0q0q0q0q0q0q0q0q0u0q0u0u0u0u0u0u0x0x0u0q0q0u" +
+          "0u0u0q0m0m0m0m0m0m0m0m0q0q0q0q0q0q0q0m0q0q0q0q0m0m0q0q0q0q0q0q0q0q0q0q0u0u0u0u0u0u0u0u0x0x0x0x0q0u0u0u0x0q0m0m0m0m0m0m0m0q0q0q0q0q0q0m0m0m0q0q0q0q0q0q0q0q0q0q0q0q0u0q0u0u0u0u0u0x0u0x0x0x0x0x0x0u0u0u0x0x0q0m0m0m0m0m0m0q0q0q0q0m0m0m0m0m0m0q0q0q0q0q0q0q0q0u0q0u0u0u0u0u0x0u0x0x0x0x0x0x0x0x0x0u0u0x0x0x0q0m0m0m0m0m0q0q0q0q0m0q0m0m0m0m0q0q0q0q0q0q0q0u0u0u0u0u0u0u0x0x0x0x0x0x0x0x0x0x0x0x0u0x0x0x0x0q0m0m0m0m0q0q0q0m0m0m0m0m0m0m0m0q0q0q0q0q0q0u0u0u0u0u0u0u0x0x0x0x0x0x0x0x0x0x0x0x0u0x0x0x0x0q0m0m0m0q0q0q0m0m0m0m0m0m0m0m0q0q0q0q0q0q0u0u0u0u0u0u0u0x0x0x0x0x0x0x0x0x0x0x0x0u0x0x0x0x0q0m0m0q0q0q0q0q0q0m0m0m0q0q0q0q0q0q0q0q0q0q0q0q0u0q0u0u0u0u0u0x0u0x0x0x0x0x0x0u0u0u0x0x0q0m0q0q0q0q0q0q0m0m0m0q0q0q0m0m0q0q0q0q0q0q0q0q0q0q0u0u0u0u0u0u0u0u0x0x0x0x0q0u0u0u0x0q0q0q0q0q0m0m0m0m0m0m0q0m0m0m0m0q0q0q0q0q0q0q0q0q0q0u0q0u0u0u0u0u0u0x0x0u0q0q0u0u0u0q0m0m0m0m0m0m0q0q0q0q0q0q0u0u0u0x0x0x0x0x0x0x0x0x0x0x0x120x1212121212120x0x0x12120m0m0m0m0m0m0m0m0q0q0q0q0q0u0u0u0x0x0x0x0x0x0x0x0x0x0x0x0x0x0x121212120x0x0x0x120m0m0m" +
+          "0m0m0m0m0m0q0q0q0q0q0u0u0u0x0u0x0x0x0x0x0x0x0x0x0x0x0x0x12120x0x0x0x0x0x0m0m0m0m0m0m0m0m0q0q0q0q0q0u0u0u0u0u0x0u0x0x0x0x0x0x0x0x0x0x0x0x0x0x0x0x0x0x0m0m0m0m0m0m0m0m0q0q0q0q0q0u0u0u0u0u0u0u0x0x0x0x0x0x0x0x0x0x0x0x0u0x0x0x0x0m0m0m0m0m0m0m0q0q0q0q0q0u0u0u0u0u0u0u0x0x0x0x0x0x0x0x0x0x0x0x0u0x0x0x0x0m0m0m0m0m0m0m0q0q0q0q0q0u0q0u0u0u0u0u0x0u0x0x0x0x0x0x0x0x0x0u0u0x0x0x0m0m0m0m0m0m0q0q0q0q0q0q0q0q0u0q0u0u0u0u0u0x0u0x0x0x0x0x0x0u0u0u0x0x0m0m0m0m0m0q0q0q0q0q0q0q0q0u0q0u0u0u0u0u0x0u0x0x0x0x0x0x0u0u0u0x0x0m0m0m0m0m0q0q0q0q0q0q0q0q0q0q0u0u0u0u0u0u0u0u0x0x0x0x0q0u0u0u0x0m0m0m0m0m0q0q0q0q0q0q0q0q0q0q0u0q0u0u0u0u0u0u0x0x0u0q0q0u0u0u0q0m0m0m0m0q0q0q0q0q0q0q0q0q0q0q0q0u0q0u0u0u0u0u0u0q0q0q0u0u0q0m0m0m0m0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0u0u0u0u0q0q0q0q0u0q0m0m0m0m0m0m0m0q0m0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0m0m0m0m0m0m0m0m0m0q0q0q0q0q0q0q0q0q0q0q0q0m0q0q0q0q0q0m0m0m0m0m0m0m0m0m0q0m0q0q0q0q0q0q0q0q0q0m0m0q0q0q0u0m0m0m0m0m0m0m0m0m0m0m0q0m0q0q0q0q0q0q0m0m0m0q0q0u0m0m0m0m0m0m0m0m0m0m0q0m0q0q0q0q0q0q0m0m0m0m" +
+          "0q0u0m0m0m0m0m0m0q0m0q0q0q0q0q0q0q0q0q0m0m0m0m0m0x0m0m0m0m0m0m0m0m0m0m0m0m0q0q0q0q0m0m0m0q0q0u0m0m0m0m0m0m0m0m0m0m0m0q0q0q0q0m0m0q0q0q0x0m0m0m0m0m0m0q0m0m0m0m0q0q0q0m0q0q0q0q0x0m0m0m0m0m0m0m0m0m0m0q0q0m0m0m0q0q0q0x0m0m0m0m0m0m0m0m0m0m0m0m0m0q0q0q0q0x0m0m0m0m0m0m0m0m0m0q0q0q0q0q0q0q0x0m0m0m0m0m0m0m0m0m0m0q0q0q0q0q0x0m0m0m0m0m0m0m0m0m0q0q0q0q0q0x0m0m0m0m0m0m0m0m0q0q0q0q0q0x0m0m0m0m0m0m0m0q0q0q0q0u0x0m0m0m0m0m0m0q0q0q0q0q0x0m0m0m0m0m0q0q0q0q0u0x0m0m0m0m0q0q0q0q0u0x0m0m0m0q0q0q0u0u0x0m0m0q0q0u0u0u120m0q0q0u0u0u120q0q0q0u0u0x0m0m0m0m0x0m0m0m0x0m0m0x0m0x0x",
+        sgl: "1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t282828282828282828282828282828282828282828282828281j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t282828282828282828282828282828282828282828282828281j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t282828282828282828282828282828282828282828282828281j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t282828282828282828282828282828282828282828282828281j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t282828282828282828282828282828282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828" +
+          "282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1j1j1t1t1t1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1j1j1t1t1t1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1j1j1t1t1t1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1j1j1t1t1t1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1j1j1t1t1t1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1j1j1t1t1t1t1t1t1t1t" +
+          "1t1t1t1j1j1j1j1j1j1j1j1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1j1j1t1t1t1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1j1j1t1t1t1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t282828282828282828282828282828282828282828282828281j1j1j1j1j1j1j1j1j1j1j1t1t1t1t282828282828282828282828282828282828282828282828281j1j1j" +
+          "1j1j1j1j1j1j1j1t1t1t1t282828282828282828282828282828282828282828282828281j1j1j1j1j1j1j1j1j1t1t1t1t282828282828282828282828282828282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1j1j1t1t1t1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1j1j1t1t1t1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1t1t1j1j1t1t1t1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1t1t1j1j1t1t1t1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j" +
+          "1j281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j281j1j1j1j1j1j1j1j1j1j1j1j1j1j281j1j1j1j1j1j1j1j1t1t1t1t1t281j1j1j1j1j1j1j1t1t1t1t1t281j1j1j1j1j1j1j1j1j1j1j281j1j1j1j1j1j1j1j1j1j281j1j1j1j1t1t1t1t1t281j1j1j1t1t1t1t1t281j1j1t1t1t1t1t281j1t1t1t1t1t281t1t1t1t1t281j1j1j1j281j1j1j281j1j281j2828"
+      };
+      function renderLrtFare() {
+        var destSelect = document.getElementById("lrtDest");
+        if (!destSelect || !destSelect.value) return;
+        var fromId = lrt.stationId, toId = parseInt(destSelect.value, 10);
+        var fromName = lrtStationName() + "站";
+        var toName = "";
+        LRT_STATIONS.forEach(function (s) { if (s[0] === toId) toName = s[1] + "站"; });
+        if (fromId === toId) {
+          setFare("lrtFare", "車費（成人八達通）", "—",
+            "上車站同落車站都係「" + fromName + "」，揀返落車站先計到車費。");
+          return;
+        }
+        var order = LRT_STATIONS.map(function (s) { return s[0]; });
+        var i = order.indexOf(fromId), j = order.indexOf(toId), n = order.length;
+        setFare("lrtFare", "車費（成人八達通）",
+          fmtFare(triangleFare(LRT_FARES.adt, n, i, j)),
+          fromName + " → " + toName +
+          " · 小童／學生八達通 " + fmtFare(triangleFare(LRT_FARES.chd, n, i, j)) +
+          " · 成人單程票 " + fmtFare(triangleFare(LRT_FARES.sgl, n, i, j)) +
+          "。八達通按乘搭站數收費，出站記得拍卡。");
+      }
+      var FERRY_FARES = {
+        "1": { weekday: 30.9, holiday: 43.5, childWeekday: 15.4, childHoliday: 21.7 },
+        "2": { weekday: 24.9, holiday: 34.7, childWeekday: 12.4, childHoliday: 17.3 },
+        "3": { weekday: 31.9, holiday: 46.6, childWeekday: 15.9, childHoliday: 23.3 },
+        "4": { weekday: 21, holiday: 21, childWeekday: 10.5, childHoliday: 10.5 }
+      };
+      function renderFerryFare() {
+        var f = FERRY_FARES[ferry.routeId];
+        if (!f) return;
+        var ft = ferryFromTo();
+        var holiday = isFareHoliday();
+        if (f.weekday === f.holiday) {
+          setFare("ferryFare", "票價（成人單程）", fmtFare(f.weekday),
+            ft.from + " → " + ft.to + "，星期一至日同公眾假期劃一票價。小童／長者 " +
+            fmtFare(f.childWeekday) + "。");
+          return;
+        }
+        setFare("ferryFare",
+          "票價（成人單程 · " + (holiday ? "星期日／公眾假期" : "星期一至六") + "）",
+          fmtFare(holiday ? f.holiday : f.weekday),
+          ft.from + " → " + ft.to + "。" +
+          (holiday
+            ? "星期一至六（公眾假期除外）成人 " + fmtFare(f.weekday) + "。"
+            : "星期日及公眾假期成人 " + fmtFare(f.holiday) + "。") +
+          "小童／長者今日 " + fmtFare(holiday ? f.childHoliday : f.childWeekday) + "。");
+      }
+
       /* ---------- 地鐵實時到站（港鐵開放數據，瀏覽器直接讀取） ---------- */
       var MTR_LINES = [
         { code: "TML", name: "屯馬綫", stations: [["TUM","屯門"],["SIH","兆康"],["TIS","天水圍"],["LOP","朗屏"],["YUL","元朗"],["KSR","錦上路"],["TWW","荃灣西"],["MEF","美孚"],["NAC","南昌"],["AUS","柯士甸"],["ETS","尖東"],["HUH","紅磡"],["HOM","何文田"],["TKW","土瓜灣"],["SUW","宋皇臺"],["KAT","啟德"],["DIH","鑽石山"],["HIK","顯徑"],["TAW","大圍"],["CKT","車公廟"],["STW","沙田圍"],["CIO","第一城"],["SHM","石門"],["TSH","大水坑"],["HEO","恒安"],["MOS","馬鞍山"],["WKS","烏溪沙"]] },
@@ -1145,6 +1455,20 @@
         });
         mtrLineSelect.value = mtr.line;
         renderMtrStations(mtr.station);
+        var destSelect = document.getElementById("mtrDest");
+        MTR_LINES.forEach(function (l) {
+          var group = document.createElement("optgroup");
+          group.label = l.name;
+          l.stations.forEach(function (s) {
+            var opt = document.createElement("option");
+            opt.value = s[0];
+            opt.textContent = s[1] + "站";
+            group.appendChild(opt);
+          });
+          destSelect.appendChild(group);
+        });
+        destSelect.value = "DIH";
+        renderMtrFare();
       }
       function fetchMtr() {
         if (mtr.loading) return;
@@ -1215,17 +1539,20 @@
       mtrLineSelect.addEventListener("change", function () {
         mtr.line = mtrLineSelect.value;
         renderMtrStations(mtr.station);
+        renderMtrFare();
         mtrList.innerHTML = "";
         setMtrStatus("載入緊地鐵班次…");
         fetchMtr();
       });
       mtrStationSelect.addEventListener("change", function () {
         mtr.station = mtrStationSelect.value;
+        renderMtrFare();
         mtrList.innerHTML = "";
         setMtrStatus("載入緊地鐵班次…");
         fetchMtr();
       });
       document.getElementById("mtrRefresh").addEventListener("click", fetchMtr);
+      document.getElementById("mtrDest").addEventListener("change", renderMtrFare);
       document.getElementById("mtrWalkMinus").addEventListener("click", function () {
         mtr.walk = Math.max(0, mtr.walk - 1);
         document.getElementById("mtrWalkValue").textContent = mtr.walk + " 分鐘";
@@ -1287,6 +1614,7 @@
         });
         ctb.stopId = d.stops[0].stopId;
         ctbStopSelect.value = ctb.stopId;
+        renderCtbFare();
         fetchCtbEta();
       }
       function searchCtbRoute() {
@@ -1342,7 +1670,10 @@
             });
           });
         }).catch(function (err) {
+          ctb.route = "";
+          ctb.stopId = "";
           ctb.directions = [];
+          renderCtbFare();
           renderCtbDirections();
           ctbStopSelect.innerHTML = '<option value="">搵唔到車站</option>';
           setStatus(ctbStatus, err && err.message === "notfound"
@@ -1390,7 +1721,7 @@
       walkRender.ctb = function () { if (ctb.etas.length) renderCtbEta(); };
       document.getElementById("ctbRouteSearch").addEventListener("click", searchCtbRoute);
       ctbRouteInput.addEventListener("keydown", function (ev) { if (ev.key === "Enter") searchCtbRoute(); });
-      ctbStopSelect.addEventListener("change", function () { ctb.stopId = ctbStopSelect.value; fetchCtbEta(); });
+      ctbStopSelect.addEventListener("change", function () { ctb.stopId = ctbStopSelect.value; renderCtbFare(); fetchCtbEta(); });
       document.getElementById("ctbRefresh").addEventListener("click", fetchCtbEta);
 
       /* ---------- 專線小巴實時到站（運輸署開放數據，瀏覽器直接讀取） ---------- */
@@ -1444,6 +1775,7 @@
           });
           gmb.stopSeq = o.stops[0].stop_seq;
           gmbStopSelect.value = gmb.stopSeq;
+          renderGmbFare();
           fetchGmbEta();
         }).catch(function () {
           setStatus(gmbStatus, "小巴車站資料暫時拎唔到，遲啲再試。", true);
@@ -1482,6 +1814,7 @@
         }).catch(function (err) {
           gmb.options = [];
           gmb.current = null;
+          renderGmbFare();
           renderGmbDirections();
           gmbStopSelect.innerHTML = '<option value="">搵唔到車站</option>';
           setStatus(gmbStatus, err && err.message === "notfound"
@@ -1544,7 +1877,7 @@
       document.getElementById("gmbRouteSearch").addEventListener("click", searchGmbRoute);
       gmbRouteInput.addEventListener("keydown", function (ev) { if (ev.key === "Enter") searchGmbRoute(); });
       gmbRegionSelect.addEventListener("change", searchGmbRoute);
-      gmbStopSelect.addEventListener("change", function () { gmb.stopSeq = parseInt(gmbStopSelect.value, 10); fetchGmbEta(); });
+      gmbStopSelect.addEventListener("change", function () { gmb.stopSeq = parseInt(gmbStopSelect.value, 10); renderGmbFare(); fetchGmbEta(); });
       document.getElementById("gmbRefresh").addEventListener("click", fetchGmbEta);
 
       /* ---------- 輕鐵實時到站（港鐵開放數據，瀏覽器直接讀取） ---------- */
@@ -1560,6 +1893,14 @@
         lrtStationSelect.appendChild(opt);
       });
       lrtStationSelect.value = String(lrt.stationId);
+      var lrtDestSelect = document.getElementById("lrtDest");
+      LRT_STATIONS.forEach(function (s) {
+        var opt = document.createElement("option");
+        opt.value = s[0];
+        opt.textContent = s[1] + "站";
+        lrtDestSelect.appendChild(opt);
+      });
+      lrtDestSelect.value = "430";
       function lrtStationName() {
         for (var i = 0; i < LRT_STATIONS.length; i++) {
           if (LRT_STATIONS[i][0] === lrt.stationId) return LRT_STATIONS[i][1];
@@ -1619,13 +1960,16 @@
         setStatus(lrtStatus, "輕鐵「" + stationName + "站」 · 數據更新於 " + updated + "，每 30 秒自動更新。");
       }
       walkRender.lrt = function () { if (lrt.platforms.length) renderLrt(); };
+      lrtDestSelect.addEventListener("change", renderLrtFare);
       lrtStationSelect.addEventListener("change", function () {
         lrt.stationId = parseInt(lrtStationSelect.value, 10);
+        renderLrtFare();
         lrtList.innerHTML = "";
         setStatus(lrtStatus, "載入緊輕鐵班次…");
         fetchLrt();
       });
       document.getElementById("lrtRefresh").addEventListener("click", fetchLrt);
+      renderLrtFare();
 
       /* ---------- 電車到站實況（香港電車提供；未開放跨網站讀取時會講明） ---------- */
       var TRAM_STATIONS = {
@@ -1805,10 +2149,12 @@
       ferryRouteSelect.addEventListener("change", function () {
         ferry.routeId = ferryRouteSelect.value;
         renderFerryDirections();
+        renderFerryFare();
         fetchFerry();
       });
       document.getElementById("ferryRefresh").addEventListener("click", fetchFerry);
       renderFerryDirections();
+      renderFerryFare();
 
       applyMode();
       searchRoute(); // 預設查 26 號，一開頁就見到實時到站
