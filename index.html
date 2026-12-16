@@ -43,6 +43,7 @@
         }
       }
       * { box-sizing: border-box; }
+      html, body { max-width: 100%; overflow-x: hidden; overflow-x: clip; }
       body {
         margin: 0;
         background: var(--bg);
@@ -50,7 +51,7 @@
         font-family: "PingFang HK", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
         padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
       }
-      main { max-width: 780px; margin: 0 auto; padding: 18px 16px 30px; }
+      main { width: 100%; max-width: 780px; margin: 0 auto; padding: 18px 16px 30px; }
       h1 { font-size: 1.5rem; margin: 2px 0 4px; }
       .sub { color: var(--muted); margin: 0 0 16px; font-size: 1rem; line-height: 1.5; }
       h2 { font-size: 1.15rem; margin: 0 0 10px; }
@@ -75,26 +76,35 @@
       .custom-special .special-label small { display: block; font-weight: 500; color: var(--muted); font-size: .88rem; margin-top: 2px; }
       .special-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-      .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
-      .inputs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
-      .inputs > * { min-width: 0; }
-      label.field, .field { display: block; font-weight: 700; font-size: 1rem; min-width: 0; }
+      .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; max-width: 100%; }
+      .inputs { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; width: 100%; max-width: 100%; }
+      .inputs > * { min-width: 0; max-width: 100%; }
+      label.field, .field { display: block; font-weight: 700; font-size: 1rem; min-width: 0; max-width: 100%; }
       .hint { display: block; font-weight: 500; color: var(--muted); font-size: .85rem; margin-top: 2px; }
       input[type="time"], input[type="date"], input[type="text"], select {
         width: 100%; max-width: 100%; min-width: 0; margin-top: 8px; font-size: 1.25rem; font-weight: 700;
         padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line);
         background: var(--surface-2); color: var(--ink); min-height: 54px;
       }
-      /* 日期／開始時間唔使咁長咁大格：收窄、矮啲，
-         同時令 iPhone／iPad Safari 跟返指定闊度，唔好過界 */
+      /* 日期／開始時間唔使咁長咁大格：收窄、矮啲。
+         iOS（包括 Threads 等 app 內置瀏覽器）嘅 date/time 框有內置最小闊度，
+         唔肯跟 width 收窄，所以要同時清走 min-width／內置闊度，
+         再封頂闊度，確保點都唔會超出卡片同螢幕。 */
       input[type="date"], input[type="time"] {
         display: block; -webkit-appearance: none; appearance: none;
-        font-size: 1.08rem; padding: 8px 10px; min-height: 46px; height: 46px;
+        width: 100%; max-width: 100%; min-width: 0;
+        -webkit-min-logical-width: 0;
+        font-size: clamp(.92rem, 4.2vw, 1.05rem);
+        padding: 7px 8px; min-height: 44px; height: 44px;
       }
-      input[type="date"] { width: min(100%, 205px); }
-      input[type="time"] { width: min(100%, 175px); }
+      input[type="date"] { max-width: min(100%, 200px); }
+      input[type="time"] { max-width: min(100%, 155px); }
       input[type="date"]::-webkit-date-and-time-value,
-      input[type="time"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+      input[type="time"]::-webkit-date-and-time-value {
+        text-align: left; margin: 0; min-width: 0; max-width: 100%;
+      }
+      input[type="date"]::-webkit-datetime-edit,
+      input[type="time"]::-webkit-datetime-edit { padding: 0; min-width: 0; }
       select { font-size: 1.05rem; font-weight: 600; }
       .stepper { display: flex; align-items: stretch; gap: 8px; margin-top: 8px; }
       .stepper button {
@@ -210,10 +220,12 @@
 
       @media (max-width: 560px) {
         /* 手機：日期同開始時間並排做兩格細框，下面嘅步進器先逐行全闊 */
-        .inputs { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; }
+        .inputs { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 10px; }
         .inputs > :nth-child(n+3) { grid-column: 1 / -1; }
+        /* 手機並排兩格細框：跟返格仔闊度，唔再拉到全卡咁長 */
         input[type="date"], input[type="time"] {
-          width: 100%; font-size: 1rem; padding: 8px; min-height: 44px; height: 44px;
+          width: 100%; max-width: 100%; min-width: 0;
+          padding: 7px 6px; min-height: 44px; height: 44px;
         }
         .kmb-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
         .checks { grid-template-columns: 1fr; }
