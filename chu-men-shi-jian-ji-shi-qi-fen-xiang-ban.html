@@ -1,0 +1,2384 @@
+<!doctype html>
+<html lang="zh-HK">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>TimeMasterhk</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #e9f0f3;
+        --surface: #ffffff;
+        --surface-2: #e1ebf0;
+        --ink: #12242f;
+        --muted: #4f6673;
+        --line: #c4d5dd;
+        --accent: #0b7285;
+        --accent-ink: #ffffff;
+        --accent-soft: #d7eef2;
+        --warn: #b5500a;
+        --warn-soft: #fbe9da;
+        --good: #177245;
+        --good-soft: #dcf2e4;
+        --shadow: 0 10px 28px rgba(18, 50, 66, 0.10);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c161c;
+          --surface: #15242e;
+          --surface-2: #1c303c;
+          --ink: #ecf5f8;
+          --muted: #a5bcc7;
+          --line: #2c4351;
+          --accent: #35b6c4;
+          --accent-ink: #05262b;
+          --accent-soft: #12363d;
+          --warn: #ffab6b;
+          --warn-soft: #3a2614;
+          --good: #6fd598;
+          --good-soft: #14301f;
+          --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { max-width: 100%; overflow-x: hidden; overflow-x: clip; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "PingFang HK", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      main { width: 100%; max-width: 780px; margin: 0 auto; padding: 18px 16px 30px; }
+      h1 { font-size: 1.5rem; margin: 2px 0 4px; }
+      .sub { color: var(--muted); margin: 0 0 16px; font-size: 1rem; line-height: 1.5; }
+      h2 { font-size: 1.15rem; margin: 0 0 10px; }
+      button, select, input { font: inherit; }
+      button { cursor: pointer; }
+      [hidden] { display: none !important; }
+
+      .presets { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+      .preset {
+        appearance: none; border: 2px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 14px; padding: 12px 6px; font-size: 1.08rem; font-weight: 700;
+        min-height: 58px; line-height: 1.25;
+      }
+      .preset small { display: block; font-size: .8rem; font-weight: 500; color: var(--muted); margin-top: 2px; }
+      .preset[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+      .preset[aria-pressed="true"] small { color: var(--ink); }
+      .custom-special {
+        background: var(--surface); border: 1.5px dashed var(--accent); border-radius: 16px;
+        padding: 12px; margin: -4px 0 14px;
+      }
+      .custom-special .special-label { font-weight: 800; margin: 0 0 8px; }
+      .custom-special .special-label small { display: block; font-weight: 500; color: var(--muted); font-size: .88rem; margin-top: 2px; }
+      .special-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+      .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; max-width: 100%; }
+      .inputs { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; width: 100%; max-width: 100%; }
+      .inputs > * { min-width: 0; max-width: 100%; }
+      label.field, .field { display: block; font-weight: 700; font-size: 1rem; min-width: 0; max-width: 100%; }
+      .hint { display: block; font-weight: 500; color: var(--muted); font-size: .85rem; margin-top: 2px; }
+      input[type="time"], input[type="date"], input[type="text"], select {
+        width: 100%; max-width: 100%; min-width: 0; margin-top: 8px; font-size: 1.25rem; font-weight: 700;
+        padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line);
+        background: var(--surface-2); color: var(--ink); min-height: 54px;
+      }
+      /* 日期／開始時間唔使咁長咁大格：收窄、矮啲。
+         iOS（包括 Threads 等 app 內置瀏覽器）嘅 date/time 框有內置最小闊度，
+         唔肯跟 width 收窄，所以要同時清走 min-width／內置闊度，
+         再封頂闊度，確保點都唔會超出卡片同螢幕。 */
+      input[type="date"], input[type="time"] {
+        display: block; -webkit-appearance: none; appearance: none;
+        width: 100%; max-width: 100%; min-width: 0;
+        -webkit-min-logical-width: 0;
+        font-size: clamp(.92rem, 4.2vw, 1.05rem);
+        padding: 7px 8px; min-height: 44px; height: 44px;
+      }
+      input[type="date"] { max-width: min(100%, 200px); }
+      input[type="time"] { max-width: min(100%, 155px); }
+      input[type="date"]::-webkit-date-and-time-value,
+      input[type="time"]::-webkit-date-and-time-value {
+        text-align: left; margin: 0; min-width: 0; max-width: 100%;
+      }
+      input[type="date"]::-webkit-datetime-edit,
+      input[type="time"]::-webkit-datetime-edit { padding: 0; min-width: 0; }
+      select { font-size: 1.05rem; font-weight: 600; }
+      .stepper { display: flex; align-items: stretch; gap: 8px; margin-top: 8px; }
+      .stepper button {
+        flex: 0 0 48px; font-size: 1.4rem; font-weight: 700;
+        border-radius: 12px; border: 2px solid var(--line); background: var(--surface-2); color: var(--ink); min-height: 54px;
+      }
+      .stepper .value {
+        flex: 1; display: flex; align-items: center; justify-content: center;
+        font-size: 1.2rem; font-weight: 800; border: 2px solid var(--line); border-radius: 12px; background: var(--surface-2);
+        white-space: nowrap; padding: 0 4px; font-variant-numeric: tabular-nums;
+      }
+
+      .result { text-align: center; padding: 20px 16px 16px; }
+      .result .label { font-size: 1.05rem; font-weight: 700; color: var(--muted); }
+      .result .big { font-size: clamp(3.4rem, 16vw, 5rem); font-weight: 900; line-height: 1.05; color: var(--accent); font-variant-numeric: tabular-nums; }
+      .result .detail { font-size: 1.08rem; margin: 4px 0 0; line-height: 1.55; }
+      .countdown { display: inline-block; margin-top: 10px; padding: 6px 14px; border-radius: 999px; background: var(--accent-soft); font-weight: 800; font-size: 1rem; }
+      .countdown.late { background: var(--warn-soft); color: var(--warn); }
+      .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+      .action-btn {
+        appearance: none; border: 2px solid var(--accent); background: var(--accent); color: var(--accent-ink);
+        border-radius: 12px; padding: 10px 16px; font-weight: 800; font-size: 1rem; min-height: 48px;
+        text-decoration: none; display: inline-flex; align-items: center;
+      }
+      .action-btn.secondary { background: var(--surface); color: var(--accent); }
+      .action-feedback { min-height: 1.4em; margin: 8px 0 0; color: var(--good); font-weight: 700; font-size: .95rem; }
+
+      .timeline { list-style: none; margin: 0; padding: 0; }
+      .timeline li { display: flex; gap: 14px; align-items: baseline; padding: 11px 2px; border-top: 1px solid var(--line); }
+      .timeline li:first-child { border-top: none; padding-top: 2px; }
+      .timeline .t { flex: 0 0 5.4em; font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .timeline .what { font-size: 1.08rem; }
+      .timeline .what small { display: block; color: var(--muted); font-size: .92rem; margin-top: 1px; }
+      .timeline li.key .t, .timeline li.key .what { color: var(--accent); }
+      .timeline li.warn .t { color: var(--warn); }
+      .daytag { font-size: .72em; font-weight: 700; color: var(--warn); }
+      .breakdown { margin: 0; padding-left: 1.2em; font-size: 1.02rem; line-height: 1.65; }
+      .breakdown .sum { font-weight: 800; }
+
+      .traffic-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(102px, 1fr)); gap: 8px; margin-bottom: 14px; }
+      .traffic-tab {
+        appearance: none; border: 2px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 12px; padding: 10px 6px; font-weight: 800; font-size: 1.02rem; min-height: 54px; line-height: 1.3;
+      }
+      .panel-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      .traffic-tab small { display: block; font-weight: 500; color: var(--muted); font-size: .82rem; }
+      .traffic-tab[aria-selected="true"] { border-color: var(--accent); background: var(--accent-soft); }
+      .traffic-tab[aria-selected="true"] small { color: var(--ink); }
+      h3 { font-size: 1.08rem; margin: 0; }
+      .mtr-dir { font-size: 1rem; font-weight: 800; margin: 16px 0 0; }
+      .mtr-dir:first-child { margin-top: 4px; }
+      .kmb-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      .live-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--good); margin-right: 6px; }
+      .route-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+      .route-row input { text-transform: uppercase; font-size: 1.4rem; text-align: center; letter-spacing: .05em; }
+      .dir-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+      .dir-btn {
+        appearance: none; border: 2px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 12px; padding: 10px 8px; font-weight: 700; font-size: 1rem; min-height: 52px; line-height: 1.3;
+      }
+      .dir-btn small { display: block; font-weight: 500; color: var(--muted); font-size: .82rem; }
+      .dir-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+      .kmb-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 14px; margin-top: 12px; }
+      .eta-list { list-style: none; margin: 14px 0 0; padding: 0; }
+      .eta-list li {
+        display: flex; align-items: center; gap: 12px; padding: 12px 12px;
+        border: 1.5px solid var(--line); border-radius: 14px; margin-bottom: 8px; background: var(--surface);
+      }
+      .eta-list li.next { border-color: var(--accent); background: var(--accent-soft); }
+      .eta-mins { flex: 0 0 auto; text-align: center; min-width: 5em; }
+      .eta-mins .n { font-size: 1.55rem; letter-spacing: -0.02em; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+      .eta-mins .u { font-size: .8rem; color: var(--muted); font-weight: 700; }
+      .eta-info { flex: 1; font-size: 1rem; line-height: 1.45; }
+      .eta-info .leave { font-weight: 800; }
+      .eta-info .leave.missed { color: var(--warn); }
+      .eta-info small { display: block; color: var(--muted); }
+      .kmb-status { color: var(--muted); font-size: .95rem; margin: 10px 0 0; line-height: 1.55; }
+      .kmb-status.error { color: var(--warn); font-weight: 700; }
+      .fare-box {
+        margin-top: 14px; background: var(--accent-soft); border-radius: 14px;
+        padding: 12px 14px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      }
+      .fare-main { flex: 0 0 auto; }
+      .fare-label { display: block; font-size: .85rem; font-weight: 700; color: var(--muted); }
+      .fare-amount { display: block; font-size: 1.9rem; font-weight: 900; line-height: 1.15; color: var(--accent); font-variant-numeric: tabular-nums; }
+      .fare-note { flex: 1 1 220px; margin: 0; font-size: .98rem; line-height: 1.55; }
+      .refresh-btn {
+        appearance: none; border: 2px solid var(--line); background: var(--surface-2); color: var(--ink);
+        border-radius: 10px; padding: 8px 14px; font-weight: 800; min-height: 44px;
+      }
+      .refresh-btn:disabled { opacity: .55; cursor: default; }
+
+      .checks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .checks button {
+        width: 100%; display: flex; align-items: center; gap: 10px; text-align: left;
+        border: 1.5px solid var(--line); border-radius: 12px; padding: 12px;
+        font-size: 1.05rem; min-height: 52px; background: var(--surface); color: var(--ink);
+      }
+      .checks .box {
+        flex: 0 0 auto; width: 26px; height: 26px; border-radius: 7px;
+        border: 2px solid var(--line); display: inline-flex; align-items: center; justify-content: center;
+        font-weight: 900; color: var(--accent-ink); font-size: 1rem;
+      }
+      .checks button.done { background: var(--accent-soft); border-color: var(--accent); }
+      .checks button.done .box { background: var(--accent); border-color: var(--accent); }
+      .checks button.done .txt { text-decoration: line-through; color: var(--muted); }
+      .progress { color: var(--muted); font-size: .95rem; margin: 10px 0 0; }
+      .progress.all { color: var(--good); font-weight: 700; }
+
+      .note { background: var(--warn-soft); border-radius: 14px; padding: 13px 15px; font-size: 1rem; line-height: 1.55; margin: 0; }
+      .note strong { color: var(--warn); }
+      .source { color: var(--muted); font-size: .88rem; text-align: center; margin: 4px 0 0; line-height: 1.5; }
+
+      @media (max-width: 560px) {
+        /* 手機：日期同開始時間並排做兩格細框，下面嘅步進器先逐行全闊 */
+        .inputs { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 10px; }
+        .inputs > :nth-child(n+3) { grid-column: 1 / -1; }
+        /* 手機並排兩格細框：跟返格仔闊度，唔再拉到全卡咁長 */
+        input[type="date"], input[type="time"] {
+          width: 100%; max-width: 100%; min-width: 0;
+          padding: 7px 6px; min-height: 44px; height: 44px;
+        }
+        .kmb-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+        .checks { grid-template-columns: 1fr; }
+        .preset { font-size: 1rem; padding: 12px 4px; }
+        .preset small { font-size: .75rem; }
+        .special-options, .dir-options { grid-template-columns: 1fr; }
+        .timeline .t { flex-basis: 4.7em; font-size: 1.18rem; }
+        .actions .action-btn { flex: 1 1 100%; justify-content: center; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>TimeMasterhk</h1>
+      <p class="sub">幾點要出門？揀去邊、入開始時間，即刻計好幾點開始準備、幾點出門。仲可以喺「交通實況」查九巴、城巴、地鐵、輕鐵、小巴、電車同渡輪嘅到站實況同車費，睇下一班車趕唔趕得切，要俾幾多錢。</p>
+
+      <div role="group" aria-label="揀去邊">
+        <div class="presets">
+          <button type="button" class="preset" data-preset="school" aria-pressed="true">返學校<small>上堂唔遲到</small></button>
+          <button type="button" class="preset" data-preset="work" aria-pressed="false">返工<small>開工唔遲到</small></button>
+          <button type="button" class="preset" data-preset="custom" aria-pressed="false">自訂<small>自己入車程</small></button>
+        </div>
+        <div class="custom-special" id="customSpecial" hidden>
+          <p class="special-label">自訂入面嘅特別選項<small>去醫院覆診就揀呢個特別選項，會預鬆啲時間。</small></p>
+          <div class="special-options" role="group" aria-label="自訂特別選項">
+            <button type="button" class="preset subpreset" data-custom-mode="general" aria-pressed="true">一般自訂<small>自己入車程</small></button>
+            <button type="button" class="preset subpreset" data-custom-mode="hospital" aria-pressed="false">醫院覆診<small>特別選項 · 預早啲到</small></button>
+          </div>
+        </div>
+      </div>
+
+      <section class="card" aria-label="輸入時間">
+        <div class="inputs">
+          <label class="field" for="dateInput">日期
+            <span class="hint">邊一日要去</span>
+            <input type="date" id="dateInput" />
+          </label>
+          <label class="field" for="startTime"><span id="startLabel">開始時間</span>
+            <span class="hint" id="startHint">上堂時間</span>
+            <input type="time" id="startTime" value="08:00" />
+          </label>
+          <div class="field">車程
+            <span class="hint">由出門到到達，大約要幾耐</span>
+            <div class="stepper">
+              <button type="button" data-step="travel:-5" aria-label="減少車程">−</button>
+              <div class="value" id="travelValue">40 分鐘</div>
+              <button type="button" data-step="travel:5" aria-label="增加車程">＋</button>
+            </div>
+          </div>
+          <div class="field">等車／塞車緩衝
+            <span class="hint">預鬆啲，唔使趕</span>
+            <div class="stepper">
+              <button type="button" data-step="buffer:-5" aria-label="減少緩衝">−</button>
+              <div class="value" id="bufferValue">15 分鐘</div>
+              <button type="button" data-step="buffer:5" aria-label="增加緩衝">＋</button>
+            </div>
+          </div>
+          <div class="field">想提早幾耐到？
+            <span class="hint">早到好過遲到</span>
+            <div class="stepper">
+              <button type="button" data-step="early:-5" aria-label="減少提早時間">−</button>
+              <div class="value" id="earlyValue">10 分鐘</div>
+              <button type="button" data-step="early:5" aria-label="增加提早時間">＋</button>
+            </div>
+          </div>
+          <div class="field">準備要幾耐？
+            <span class="hint">執嘢、換衫、食嘢</span>
+            <div class="stepper">
+              <button type="button" data-step="prep:-5" aria-label="減少準備時間">−</button>
+              <div class="value" id="prepValue">30 分鐘</div>
+              <button type="button" data-step="prep:5" aria-label="增加準備時間">＋</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card result" aria-live="polite">
+        <div class="label">建議出門時間</div>
+        <div class="big" id="departBig">--:--</div>
+        <p class="detail" id="departDetail"></p>
+        <div><span class="countdown" id="countdown" hidden></span></div>
+        <div class="actions">
+          <a class="action-btn" id="gcalLink" href="#" target="_blank" rel="noopener">加入 Google 行事曆</a>
+          <button type="button" class="action-btn secondary" id="icsBtn">下載行事曆檔案</button>
+          <button type="button" class="action-btn secondary" id="copyBtn">複製時間表</button>
+        </div>
+        <p class="action-feedback" id="actionFeedback" aria-live="polite"></p>
+      </section>
+
+      <section class="card" aria-label="時間表">
+        <h2>跟住呢個時間表</h2>
+        <ul class="timeline" id="timeline"></ul>
+      </section>
+
+      <section class="card" aria-label="交通實況">
+        <h2>交通實況</h2>
+        <div class="traffic-tabs" role="tablist" aria-label="揀交通工具">
+          <button type="button" class="traffic-tab" id="tabKmb" data-traffic="kmb" role="tab" aria-selected="true" aria-controls="panelKmb">九巴<small>下一班幾時到</small></button>
+          <button type="button" class="traffic-tab" id="tabCtb" data-traffic="ctb" role="tab" aria-selected="false" aria-controls="panelCtb">城巴<small>下一班幾時到</small></button>
+          <button type="button" class="traffic-tab" id="tabMtr" data-traffic="mtr" role="tab" aria-selected="false" aria-controls="panelMtr">地鐵<small>下一班幾時到</small></button>
+          <button type="button" class="traffic-tab" id="tabLrt" data-traffic="lrt" role="tab" aria-selected="false" aria-controls="panelLrt">輕鐵<small>下一班幾時到</small></button>
+          <button type="button" class="traffic-tab" id="tabGmb" data-traffic="gmb" role="tab" aria-selected="false" aria-controls="panelGmb">小巴<small>專線小巴實況</small></button>
+          <button type="button" class="traffic-tab" id="tabTram" data-traffic="tram" role="tab" aria-selected="false" aria-controls="panelTram">電車<small>下一班幾時到</small></button>
+          <button type="button" class="traffic-tab" id="tabFerry" data-traffic="ferry" role="tab" aria-selected="false" aria-controls="panelFerry">渡輪<small>下一班船實況</small></button>
+        </div>
+        <div id="panelKmb" role="tabpanel" aria-labelledby="tabKmb">
+        <div class="kmb-head">
+          <h3><span class="live-dot" aria-hidden="true"></span>九巴實時到站</h3>
+          <button type="button" class="refresh-btn" id="etaRefresh">更新到站時間</button>
+        </div>
+        <p class="kmb-status" style="margin-top:6px">入路線號碼，揀方向同上車站，就會顯示下一班車幾時到、喺呢個站上車車費幾多，同埋你最遲幾點要出門先趕得切。</p>
+        <div class="route-row">
+          <label class="field" for="routeInput">路線號碼
+            <span class="hint">例如 26、1A、968</span>
+            <input type="text" id="routeInput" value="26" maxlength="6" autocomplete="off" autocapitalize="characters" inputmode="text" />
+          </label>
+          <button type="button" class="action-btn" id="routeSearch" style="min-height:54px">查路線</button>
+        </div>
+        <div class="dir-options" id="dirOptions" role="group" aria-label="揀方向"></div>
+        <div class="kmb-grid">
+          <label class="field" for="stopSelect">上車站
+            <span class="hint">你平時喺邊個站上車</span>
+            <select id="stopSelect"><option value="">載入緊車站…</option></select>
+          </label>
+          <div class="field">行去車站要幾耐？
+            <span class="hint">由屋企門口行到站</span>
+            <div class="stepper">
+              <button type="button" id="walkMinus" aria-label="減少步行時間">−</button>
+              <div class="value" id="walkValue">5 分鐘</div>
+              <button type="button" id="walkPlus" aria-label="增加步行時間">＋</button>
+            </div>
+          </div>
+        </div>
+        <div class="fare-box" id="kmbFare" aria-live="polite"><div class="fare-main"><span class="fare-label">車費（成人）</span><span class="fare-amount">…</span></div><p class="fare-note">查緊車費…</p></div>
+        <ul class="eta-list" id="etaList"></ul>
+        <p class="kmb-status" id="kmbStatus" aria-live="polite">載入緊 26 號路線…</p>
+        </div>
+
+        <div id="panelMtr" role="tabpanel" aria-labelledby="tabMtr" hidden>
+        <div class="kmb-head">
+          <h3><span class="live-dot" aria-hidden="true"></span>地鐵實時到站</h3>
+          <button type="button" class="refresh-btn" id="mtrRefresh">更新到站時間</button>
+        </div>
+        <p class="kmb-status" style="margin-top:6px">揀路線、上車站同落車站，就會顯示兩個方向下一班車幾時到、車費幾多，同埋你最遲幾點要出門先趕得切。</p>
+        <div class="kmb-grid">
+          <label class="field" for="mtrLine">路線
+            <span class="hint">例如屯馬綫、觀塘綫</span>
+            <select id="mtrLine"></select>
+          </label>
+          <label class="field" for="mtrStation">上車站
+            <span class="hint">你平時喺邊個站上車</span>
+            <select id="mtrStation"></select>
+          </label>
+        </div>
+        <div class="kmb-grid">
+          <label class="field" for="mtrDest">落車站（計車費）
+            <span class="hint">車費按上車站去落車站計</span>
+            <select id="mtrDest"></select>
+          </label>
+          <div class="field">行去車站要幾耐？
+            <span class="hint">由屋企門口行到站</span>
+            <div class="stepper">
+              <button type="button" id="mtrWalkMinus" aria-label="減少步行去地鐵站時間">−</button>
+              <div class="value" id="mtrWalkValue">5 分鐘</div>
+              <button type="button" id="mtrWalkPlus" aria-label="增加步行去地鐵站時間">＋</button>
+            </div>
+          </div>
+        </div>
+        <div class="fare-box" id="mtrFare" aria-live="polite"></div>
+        <div id="mtrList"></div>
+        <p class="kmb-status" id="mtrStatus" aria-live="polite">載入緊地鐵班次…</p>
+        </div>
+
+        <div id="panelCtb" role="tabpanel" aria-labelledby="tabCtb" hidden>
+        <div class="kmb-head">
+          <h3><span class="live-dot" aria-hidden="true"></span>城巴實時到站</h3>
+          <button type="button" class="refresh-btn" id="ctbRefresh">更新到站時間</button>
+        </div>
+        <p class="kmb-status" style="margin-top:6px">入城巴路線號碼，揀方向同上車站，就會顯示下一班車幾時到、喺呢個站上車車費幾多，同埋你最遲幾點要出門先趕得切。</p>
+        <div class="route-row">
+          <label class="field" for="ctbRouteInput">路線號碼
+            <span class="hint">例如 1、720、962</span>
+            <input type="text" id="ctbRouteInput" value="1" maxlength="6" autocomplete="off" autocapitalize="characters" />
+          </label>
+          <button type="button" class="action-btn" id="ctbRouteSearch" style="min-height:54px">查路線</button>
+        </div>
+        <div class="dir-options" id="ctbDirOptions" role="group" aria-label="揀城巴方向"></div>
+        <div class="kmb-grid">
+          <label class="field" for="ctbStopSelect">上車站
+            <span class="hint">你平時喺邊個站上車</span>
+            <select id="ctbStopSelect"><option value="">撳「查路線」載入車站</option></select>
+          </label>
+          <div class="field">行去車站要幾耐？
+            <span class="hint">由屋企門口行到站</span>
+            <div class="stepper">
+              <button type="button" data-walk="ctb:-1" aria-label="減少步行去城巴站時間">−</button>
+              <div class="value" id="walkValueCtb">5 分鐘</div>
+              <button type="button" data-walk="ctb:1" aria-label="增加步行去城巴站時間">＋</button>
+            </div>
+          </div>
+        </div>
+        <div class="fare-box" id="ctbFare" aria-live="polite"><div class="fare-main"><span class="fare-label">車費（成人）</span><span class="fare-amount">—</span></div><p class="fare-note">揀好路線同上車站，就會顯示喺呢個站上車嘅車費。</p></div>
+        <ul class="eta-list" id="ctbEtaList"></ul>
+        <p class="kmb-status" id="ctbStatus" aria-live="polite">撳入嚟就會載入 1 號城巴路線。</p>
+        </div>
+
+        <div id="panelLrt" role="tabpanel" aria-labelledby="tabLrt" hidden>
+        <div class="kmb-head">
+          <h3><span class="live-dot" aria-hidden="true"></span>輕鐵實時到站</h3>
+          <button type="button" class="refresh-btn" id="lrtRefresh">更新到站時間</button>
+        </div>
+        <p class="kmb-status" style="margin-top:6px">揀上車站同落車站，就會顯示各個月台下一班車幾時到、車費幾多，同埋你最遲幾點要出門先趕得切。</p>
+        <div class="kmb-grid">
+          <label class="field" for="lrtStation">上車站
+            <span class="hint">屯門、元朗、天水圍一帶</span>
+            <select id="lrtStation"></select>
+          </label>
+          <label class="field" for="lrtDest">落車站（計車費）
+            <span class="hint">車費按上車站去落車站計</span>
+            <select id="lrtDest"></select>
+          </label>
+        </div>
+        <div class="field" style="margin-top:12px">行去車站要幾耐？
+          <span class="hint">由屋企門口行到站</span>
+          <div class="stepper">
+            <button type="button" data-walk="lrt:-1" aria-label="減少步行去輕鐵站時間">−</button>
+            <div class="value" id="walkValueLrt">5 分鐘</div>
+            <button type="button" data-walk="lrt:1" aria-label="增加步行去輕鐵站時間">＋</button>
+          </div>
+        </div>
+        <div class="fare-box" id="lrtFare" aria-live="polite"></div>
+        <div id="lrtList"></div>
+        <p class="kmb-status" id="lrtStatus" aria-live="polite">撳入嚟就會載入輕鐵班次。</p>
+        </div>
+
+        <div id="panelGmb" role="tabpanel" aria-labelledby="tabGmb" hidden>
+        <div class="kmb-head">
+          <h3><span class="live-dot" aria-hidden="true"></span>專線小巴實時到站</h3>
+          <button type="button" class="refresh-btn" id="gmbRefresh">更新到站時間</button>
+        </div>
+        <p class="kmb-status" style="margin-top:6px">揀地區，入小巴路線號碼，再揀方向同上車站，就會顯示下一班車幾時到同喺呢個站上車嘅車費。部分小巴路線未提供實時到站，會喺下面講明。</p>
+        <div class="kmb-grid">
+          <label class="field" for="gmbRegion">地區
+            <span class="hint">小巴分港島、九龍、新界</span>
+            <select id="gmbRegion">
+              <option value="HKI">港島</option>
+              <option value="KLN" selected>九龍</option>
+              <option value="NT">新界</option>
+            </select>
+          </label>
+          <div class="route-row">
+            <label class="field" for="gmbRouteInput">路線號碼
+              <span class="hint">例如 2、44、101M</span>
+              <input type="text" id="gmbRouteInput" value="2" maxlength="6" autocomplete="off" autocapitalize="characters" />
+            </label>
+            <button type="button" class="action-btn" id="gmbRouteSearch" style="min-height:54px">查路線</button>
+          </div>
+        </div>
+        <div class="dir-options" id="gmbDirOptions" role="group" aria-label="揀小巴方向"></div>
+        <div class="kmb-grid">
+          <label class="field" for="gmbStopSelect">上車站
+            <span class="hint">你平時喺邊個站上車</span>
+            <select id="gmbStopSelect"><option value="">撳「查路線」載入車站</option></select>
+          </label>
+          <div class="field">行去車站要幾耐？
+            <span class="hint">由屋企門口行到站</span>
+            <div class="stepper">
+              <button type="button" data-walk="gmb:-1" aria-label="減少步行去小巴站時間">−</button>
+              <div class="value" id="walkValueGmb">5 分鐘</div>
+              <button type="button" data-walk="gmb:1" aria-label="增加步行去小巴站時間">＋</button>
+            </div>
+          </div>
+        </div>
+        <div class="fare-box" id="gmbFare" aria-live="polite"><div class="fare-main"><span class="fare-label">車費（成人）</span><span class="fare-amount">—</span></div><p class="fare-note">揀好路線同上車站，就會顯示喺呢個站上車嘅車費。</p></div>
+        <ul class="eta-list" id="gmbEtaList"></ul>
+        <p class="kmb-status" id="gmbStatus" aria-live="polite">撳入嚟就會載入九龍 2 號小巴路線。</p>
+        </div>
+
+        <div id="panelTram" role="tabpanel" aria-labelledby="tabTram" hidden>
+        <div class="kmb-head">
+          <h3><span class="live-dot" aria-hidden="true"></span>電車到站實況</h3>
+          <button type="button" class="refresh-btn" id="tramRefresh">更新到站時間</button>
+        </div>
+        <p class="kmb-status" style="margin-top:6px">揀方向同電車站，查下一班電車幾時到。電車劃一收費，唔分乘車遠近。</p>
+        <div class="dir-options" role="group" aria-label="揀電車方向">
+          <button type="button" class="dir-btn" id="tramWest" aria-pressed="true">西行<small>往堅尼地城方向</small></button>
+          <button type="button" class="dir-btn" id="tramEast" aria-pressed="false">東行<small>往筲箕灣方向</small></button>
+        </div>
+        <div class="kmb-grid">
+          <label class="field" for="tramStation">上車站
+            <span class="hint">港島電車站</span>
+            <select id="tramStation"></select>
+          </label>
+          <div class="field">行去車站要幾耐？
+            <span class="hint">由屋企門口行到站</span>
+            <div class="stepper">
+              <button type="button" data-walk="tram:-1" aria-label="減少步行去電車站時間">−</button>
+              <div class="value" id="walkValueTram">5 分鐘</div>
+              <button type="button" data-walk="tram:1" aria-label="增加步行去電車站時間">＋</button>
+            </div>
+          </div>
+        </div>
+        <div class="fare-box" id="tramFare">
+          <div class="fare-main"><span class="fare-label">車費（成人）</span><span class="fare-amount">$3.3</span></div>
+          <p class="fare-note">劃一收費，坐幾遠都係呢個價。小童（3–11 歲）$1.6 · 長者（65 歲或以上）$1.5 · 月票 $260。</p>
+        </div>
+        <ul class="eta-list" id="tramEtaList"></ul>
+        <p class="kmb-status" id="tramStatus" aria-live="polite">撳入嚟就會查下一班電車。</p>
+        <div class="panel-actions">
+          <a class="action-btn secondary" href="https://www.hktramways.com/en/schedules-fares" target="_blank" rel="noopener">電車官方班次同車費</a>
+        </div>
+        </div>
+
+        <div id="panelFerry" role="tabpanel" aria-labelledby="tabFerry" hidden>
+        <div class="kmb-head">
+          <h3><span class="live-dot" aria-hidden="true"></span>渡輪到站實況</h3>
+          <button type="button" class="refresh-btn" id="ferryRefresh">更新到站時間</button>
+        </div>
+        <p class="kmb-status" style="margin-top:6px">揀航線同方向，就會顯示票價，同埋行緊嗰班船幾時開出、預計幾時到達目的地碼頭。</p>
+        <label class="field" for="ferryRoute" style="margin-top:10px">航線（港九小輪）
+          <span class="hint">中環來往南丫島、坪洲</span>
+          <select id="ferryRoute">
+            <option value="1">中環 ↔ 索罟灣</option>
+            <option value="2" selected>中環 ↔ 榕樹灣</option>
+            <option value="3">中環 ↔ 坪洲</option>
+            <option value="4">坪洲 ↔ 喜靈洲</option>
+          </select>
+        </label>
+        <div class="dir-options" id="ferryDirOptions" role="group" aria-label="揀渡輪方向"></div>
+        <div class="field" style="margin-top:12px">行去碼頭要幾耐？
+          <span class="hint">由屋企門口行到碼頭</span>
+          <div class="stepper">
+            <button type="button" data-walk="ferry:-1" aria-label="減少步行去碼頭時間">−</button>
+            <div class="value" id="walkValueFerry">10 分鐘</div>
+            <button type="button" data-walk="ferry:1" aria-label="增加步行去碼頭時間">＋</button>
+          </div>
+        </div>
+        <div class="fare-box" id="ferryFare" aria-live="polite"></div>
+        <ul class="eta-list" id="ferryEtaList"></ul>
+        <p class="kmb-status" id="ferryStatus" aria-live="polite">撳入嚟就會載入渡輪實況。</p>
+        <p class="kmb-status">上面嘅實況涵蓋港九小輪四條航線。新渡輪（長洲、梅窩、北角來往紅磡／九龍城、橫水渡）同天星小輪（中環／灣仔來往尖沙咀）暫時未開放即時到站數據俾其他網站直接讀取，嗰啲航線請睇船期表，計下一班船幾點開：</p>
+        <div class="panel-actions">
+          <a class="action-btn secondary" href="https://www.starferry.com.hk/tc/service" target="_blank" rel="noopener">天星小輪官方船期</a>
+          <a class="action-btn secondary" href="https://www.publictransport.hk/ferries" target="_blank" rel="noopener">其他渡輪航線船期表</a>
+        </div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="點計出嚟">
+        <h2>點計出嚟</h2>
+        <ul class="breakdown" id="breakdown"></ul>
+      </section>
+
+      <section class="card" aria-label="出門前檢查">
+        <h2 id="checkTitle">出門前檢查 — 返學校</h2>
+        <ul class="checks" id="checks"></ul>
+        <p class="progress" id="progress"></p>
+      </section>
+
+      <p class="note"><strong>提提你：</strong>呢頁只係幫你計時間，唔會自動幫你 set 鬧鐘。計好之後，撳上面加入行事曆，或者自己喺手機時鐘 set 返「開始準備」同「出門」兩個鬧鐘。</p>
+      <p class="source">到站時間來自各營運商開放數據：九巴（data.etabus.gov.hk）、城巴／地鐵／輕鐵（data.gov.hk）、專線小巴（data.etagmb.gov.hk）、港九小輪（hkkfeta.com）；電車實況由香港電車提供。數據每 15 秒自動更新，倒數每秒跳，並會按營運商伺服器時間校準手機時鐘嘅偏差；所有時間以香港時間顯示，實際到站以現場情況為準。車費方面：巴士／小巴分段車費來自運輸署公共交通路線及收費資料（經 hkbus.app 每日整理）；地鐵同輕鐵車費來自港鐵開放數據車費表（2026 年凍結票價）；電車票價按香港電車公布，渡輪票價按運輸署 2026 年 4 月 1 日起嘅票價表。實際車費以營運商公布為準，小童、學生、長者同樂悠咭等優惠另計。</p>
+    </main>
+
+    <script>
+      "use strict";
+
+      /* ---------- 出門計算 ---------- */
+      var MODES = {
+        school:   { label: "返學校", startLabel: "開始時間", startHint: "上堂時間", arriveWhat: "預計到達學校", startWhat: "開始上堂",
+                    checks: ["書包／功課", "水樽", "八達通／車錢", "電話充好電", "薄外套", "鎖匙"] },
+        work:     { label: "返工", startLabel: "開始時間", startHint: "開工時間", arriveWhat: "預計到達公司", startWhat: "開工",
+                    checks: ["八達通／車錢", "電話充好電", "鎖匙", "銀包", "水樽", "薄外套"] },
+        custom:   { label: "自訂行程", startLabel: "開始時間", startHint: "活動開始時間", arriveWhat: "預計到達", startWhat: "活動開始",
+                    checks: ["銀包", "電話充好電", "鎖匙", "八達通／車錢", "水樽", "薄外套"] },
+        hospital: { label: "醫院覆診", startLabel: "覆診時間", startHint: "預約紙上面嘅時間", arriveWhat: "預計到達醫院", startWhat: "覆診",
+                    checks: ["覆診文件／預約紙", "身份證", "藥物清單", "付款方法", "電話充好電", "水樽"] }
+      };
+      // 每個模式記住自己嘅數字，轉嚟轉去唔會唔見
+      var state = {
+        school:   { time: "08:00", travel: 40, buffer: 15, early: 10, prep: 30 },
+        work:     { time: "09:00", travel: 30, buffer: 15, early: 10, prep: 30 },
+        custom:   { time: "19:00", travel: 45, buffer: 10, early: 10, prep: 30 },
+        hospital: { time: "10:00", travel: 45, buffer: 15, early: 20, prep: 45 }
+      };
+      var preset = "school";
+      var customMode = "general";
+      function mode() { return preset === "custom" && customMode === "hospital" ? "hospital" : preset; }
+
+      var dateInput = document.getElementById("dateInput");
+      var startInput = document.getElementById("startTime");
+
+      /* ---------- 時間校準 ----------
+         所有到站時間一律以香港時間（UTC+8，冇夏令時間）解讀同顯示，
+         唔跟手機時區走；同時用營運商伺服器回覆嘅生成時間校準手機時鐘偏差，
+         手機時鐘快咗／慢咗都唔會令倒數唔準。 */
+      var clockOffsetMs = 0, clockCalibrated = false;
+      function nowMs() { return Date.now() + clockOffsetMs; }
+      function nowDate() { return new Date(nowMs()); }
+      function noteServerTime(serverMs, t0, t1) {
+        if (!serverMs || isNaN(serverMs)) return;
+        var sample = serverMs - (t0 + t1) / 2;
+        if (Math.abs(sample) > 5 * 60000) return; // 太離譜多數係舊回覆，唔好跟
+        clockOffsetMs = clockCalibrated ? clockOffsetMs * 0.5 + sample * 0.5 : sample;
+        clockCalibrated = true;
+      }
+      function hkShifted(d) { return new Date(d.getTime() + 8 * 3600000); }
+      function parseHk(s) {
+        if (!s) return null;
+        var str = String(s).trim();
+        if (!str) return null;
+        if (/(Z|[+-]\d{2}:?\d{2})$/.test(str) && str.indexOf("T") >= 0) {
+          var abs = new Date(str);
+          return isNaN(abs) ? null : abs;
+        }
+        var iso = str.replace(" ", "T");
+        if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) iso += "T00:00:00";
+        else if (/T\d{2}:\d{2}$/.test(iso)) iso += ":00";
+        var d = new Date(iso + "+08:00");
+        return isNaN(d) ? null : d;
+      }
+      function todayStr(d) {
+        var h = hkShifted(d || nowDate());
+        function p(n) { return (n < 10 ? "0" : "") + n; }
+        return h.getUTCFullYear() + "-" + p(h.getUTCMonth() + 1) + "-" + p(h.getUTCDate());
+      }
+      dateInput.value = todayStr();
+
+      function parseTime(v) {
+        var parts = (v || "").split(":");
+        if (parts.length !== 2) return null;
+        var h = parseInt(parts[0], 10), m = parseInt(parts[1], 10);
+        if (isNaN(h) || isNaN(m)) return null;
+        return h * 60 + m;
+      }
+      function fmt(mins) {
+        var day = "", t = mins;
+        while (t < 0) { day = "前一日 "; t += 1440; }
+        while (t >= 1440) { day = "翌日 "; t -= 1440; }
+        var h = Math.floor(t / 60), m = t % 60;
+        var s = (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
+        return day ? '<span class="daytag">' + day + "</span>" + s : s;
+      }
+      function fmtPlain(mins) {
+        var t = ((mins % 1440) + 1440) % 1440;
+        var h = Math.floor(t / 60), m = t % 60;
+        return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
+      }
+      function fmtClock(d, withSec) {
+        function p(n) { return (n < 10 ? "0" : "") + n; }
+        var h = hkShifted(d);
+        return p(h.getUTCHours()) + ":" + p(h.getUTCMinutes()) +
+          (withSec ? ":" + p(h.getUTCSeconds()) : "");
+      }
+      /* 倒數顯示：分:秒，每秒跳，唔再四捨五入到分鐘。
+         未到之前最少顯示 0:01，到咗／啱啱過先顯示「即將」。 */
+      function countdownParts(eta, unit, dueN, dueU) {
+        var sec = Math.ceil((eta.getTime() - nowMs()) / 1000);
+        if (sec <= 0) return { n: dueN || "即將", u: dueU || "到站" };
+        function p(n) { return (n < 10 ? "0" : "") + n; }
+        var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), ss = sec % 60;
+        return { n: (h > 0 ? h + ":" + p(m) : m) + ":" + p(ss), u: unit || "後到站" };
+      }
+      function freshNote(dataAt) {
+        if (!dataAt) return "";
+        var ageMin = Math.floor((nowMs() - dataAt.getTime()) / 60000);
+        return ageMin >= 2 ? "（留意：營運商數據已係 " + ageMin + " 分鐘前，未有新更新）" : "";
+      }
+      var REFRESH_NOTE = "每 15 秒自動更新，倒數每秒跳。";
+
+      var plan = null; // { prepDate, departDate, arriveDate, startDate, rows, title }
+
+      function compute() {
+        var m = mode(), s = state[m], info = MODES[m];
+        var start = parseTime(s.time);
+        document.getElementById("travelValue").textContent = s.travel + " 分鐘";
+        document.getElementById("bufferValue").textContent = s.buffer + " 分鐘";
+        document.getElementById("earlyValue").textContent = s.early + " 分鐘";
+        document.getElementById("prepValue").textContent = s.prep + " 分鐘";
+        var big = document.getElementById("departBig");
+        var detail = document.getElementById("departDetail");
+        if (start === null || !dateInput.value) {
+          big.textContent = "--:--";
+          detail.textContent = "入返日期同開始時間先計到。";
+          document.getElementById("timeline").innerHTML = "";
+          document.getElementById("breakdown").innerHTML = "";
+          document.getElementById("countdown").hidden = true;
+          plan = null;
+          return;
+        }
+        var depart = start - (s.travel + s.buffer + s.early);
+        var prep = depart - s.prep;
+        var arrive = start - s.early;
+        var rows = [
+          { t: prep, what: "開始準備", sub: "執嘢、換衫、食少少嘢", cls: "warn" }
+        ];
+        if (m === "hospital") {
+          rows.push({ t: depart - 10, what: "出門提示", sub: "最後檢查文件，準備落樓", cls: "warn" });
+        }
+        rows.push(
+          { t: depart, what: "出門", sub: "唔好遲過呢個時間", cls: "key" },
+          { t: arrive, what: info.arriveWhat, sub: s.early > 0 ? "提早 " + s.early + " 分鐘到" : "啱啱好開始嗰陣到", cls: "" },
+          { t: start, what: info.startWhat, sub: "", cls: "" }
+        );
+        big.innerHTML = fmt(depart);
+        detail.innerHTML = dateInput.value + " " + info.label + "，預計約 <strong>" + fmtPlain(arrive) + "</strong> 到達，唔使趕。";
+        document.getElementById("timeline").innerHTML = rows.map(function (r) {
+          return '<li class="' + r.cls + '"><span class="t">' + fmt(r.t) + '</span><span class="what">' +
+            r.what + (r.sub ? "<small>" + r.sub + "</small>" : "") + "</span></li>";
+        }).join("");
+        var total = s.travel + s.buffer + s.early;
+        document.getElementById("breakdown").innerHTML = [
+          "車程：" + s.travel + " 分鐘",
+          "等車／塞車緩衝：" + s.buffer + " 分鐘",
+          "提早到達：" + s.early + " 分鐘",
+          '<span class="sum">合共提早 ' + total + " 分鐘出門</span>，再預 " + s.prep + " 分鐘準備"
+        ].map(function (l) { return "<li>" + l + "</li>"; }).join("");
+
+        var base = parseHk(dateInput.value);
+        function at(mins) { return new Date(base.getTime() + mins * 60000); }
+        plan = {
+          title: "出門：" + info.label,
+          prepDate: at(prep), departDate: at(depart), arriveDate: at(arrive), startDate: at(start),
+          prepMins: s.prep,
+          rows: rows.map(function (r) { return fmtPlain(r.t) + " " + r.what; })
+        };
+        updateCountdown();
+        updateCalendarLink();
+      }
+
+      function updateCountdown() {
+        var el = document.getElementById("countdown");
+        if (!plan) { el.hidden = true; return; }
+        var now = nowDate();
+        var diffMs = plan.departDate - now;
+        el.hidden = false;
+        if (diffMs > 0) {
+          var totalSec = Math.ceil(diffMs / 1000);
+          if (totalSec < 60) {
+            el.textContent = "距離出門仲有 " + totalSec + " 秒";
+          } else {
+            var diffMin = Math.ceil(totalSec / 60);
+            var h = Math.floor(diffMin / 60), m = diffMin % 60;
+            el.textContent = "距離出門仲有 " + (h > 0 ? h + " 小時 " : "") + m + " 分鐘";
+          }
+          el.className = "countdown";
+        } else if (diffMs > -180 * 60000 && now < plan.startDate) {
+          el.textContent = "已經過咗建議出門時間，要快啲出門喇";
+          el.className = "countdown late";
+        } else {
+          el.hidden = true;
+        }
+      }
+
+      function utcStamp(d) {
+        return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+      }
+      function updateCalendarLink() {
+        var a = document.getElementById("gcalLink");
+        if (!plan) { a.href = "#"; return; }
+        var details = "時間表：\n" + plan.rows.join("\n") + "\n\n由「TimeMasterhk」計出嚟。";
+        a.href = "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+          "&text=" + encodeURIComponent(plan.title) +
+          "&dates=" + utcStamp(plan.departDate) + "/" + utcStamp(plan.startDate) +
+          "&details=" + encodeURIComponent(details);
+      }
+
+      function feedback(msg) {
+        document.getElementById("actionFeedback").textContent = msg;
+      }
+
+      document.getElementById("icsBtn").addEventListener("click", function () {
+        if (!plan) { feedback("入返日期同時間先。"); return; }
+        function localStamp(d) {
+          function p(n) { return (n < 10 ? "0" : "") + n; }
+          var h = hkShifted(d);
+          return h.getUTCFullYear() + p(h.getUTCMonth() + 1) + p(h.getUTCDate()) + "T" +
+                 p(h.getUTCHours()) + p(h.getUTCMinutes()) + "00";
+        }
+        var ics = [
+          "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//timemasterhk//zh-HK//",
+          "BEGIN:VEVENT",
+          "UID:depart-" + plan.departDate.getTime() + "@timemasterhk",
+          "DTSTAMP:" + utcStamp(nowDate()),
+          "DTSTART:" + localStamp(plan.departDate),
+          "DTEND:" + localStamp(plan.startDate),
+          "SUMMARY:" + plan.title,
+          "DESCRIPTION:時間表：\\n" + plan.rows.join("\\n"),
+          "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:開始準備", "TRIGGER:-PT" + plan.prepMins + "M", "END:VALARM",
+          "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:係時候出門", "TRIGGER:PT0M", "END:VALARM",
+          "END:VEVENT", "END:VCALENDAR"
+        ].join("\r\n");
+        var blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "出門提醒.ics";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        feedback("行事曆檔案下載咗，開嚟加入手機行事曆就得，入面有準備同出門兩個提醒。");
+      });
+
+      document.getElementById("copyBtn").addEventListener("click", function () {
+        if (!plan) { feedback("入返日期同時間先。"); return; }
+        var text = plan.title + "（" + dateInput.value + "）\n" + plan.rows.join("\n");
+        function done() { feedback("時間表複製咗，可以貼去訊息度。"); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+        } else { fallbackCopy(text); done(); }
+      });
+      function fallbackCopy(text) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) { /* ignore */ }
+        ta.remove();
+      }
+
+      /* ---------- 檢查清單 ---------- */
+      function renderChecks() {
+        var m = mode();
+        document.getElementById("checkTitle").textContent = "出門前檢查 — " + MODES[m].label;
+        var list = document.getElementById("checks");
+        list.innerHTML = "";
+        MODES[m].checks.forEach(function (item) {
+          var li = document.createElement("li");
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.setAttribute("aria-pressed", "false");
+          var box = document.createElement("span");
+          box.className = "box"; box.setAttribute("aria-hidden", "true");
+          var txt = document.createElement("span");
+          txt.className = "txt"; txt.textContent = item;
+          btn.appendChild(box); btn.appendChild(txt);
+          btn.addEventListener("click", function () {
+            var done = btn.classList.toggle("done");
+            box.textContent = done ? "✓" : "";
+            btn.setAttribute("aria-pressed", done ? "true" : "false");
+            renderProgress();
+          });
+          li.appendChild(btn);
+          list.appendChild(li);
+        });
+        renderProgress();
+      }
+      function renderProgress() {
+        var btns = document.querySelectorAll("#checks button");
+        var done = 0;
+        btns.forEach(function (b) { if (b.classList.contains("done")) done++; });
+        var el = document.getElementById("progress");
+        if (done === btns.length && btns.length > 0) {
+          el.textContent = "全部搞掂，可以出門喇。";
+          el.className = "progress all";
+        } else {
+          el.textContent = "撳一撳表示準備好 · 已準備 " + done + " / " + btns.length + " 樣";
+          el.className = "progress";
+        }
+      }
+
+      /* ---------- 模式切換 ---------- */
+      function applyMode() {
+        var m = mode();
+        document.querySelectorAll(".presets .preset").forEach(function (b) {
+          b.setAttribute("aria-pressed", b.getAttribute("data-preset") === preset ? "true" : "false");
+        });
+        document.querySelectorAll(".subpreset").forEach(function (b) {
+          b.setAttribute("aria-pressed", b.getAttribute("data-custom-mode") === customMode ? "true" : "false");
+        });
+        document.getElementById("customSpecial").hidden = preset !== "custom";
+        document.getElementById("startLabel").textContent = MODES[m].startLabel;
+        document.getElementById("startHint").textContent = MODES[m].startHint;
+        startInput.value = state[m].time;
+        renderChecks();
+        compute();
+      }
+      document.querySelectorAll(".presets .preset").forEach(function (b) {
+        b.addEventListener("click", function () { preset = b.getAttribute("data-preset"); applyMode(); });
+      });
+      document.querySelectorAll(".subpreset").forEach(function (b) {
+        b.addEventListener("click", function () { customMode = b.getAttribute("data-custom-mode"); applyMode(); });
+      });
+      startInput.addEventListener("input", function () { state[mode()].time = startInput.value; compute(); });
+      dateInput.addEventListener("input", compute);
+      document.querySelectorAll("[data-step]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var parts = b.getAttribute("data-step").split(":");
+          var key = parts[0], delta = parseInt(parts[1], 10);
+          var s = state[mode()];
+          var limits = { travel: [5, 600], buffer: [0, 120], early: [0, 120], prep: [0, 240] };
+          s[key] = Math.max(limits[key][0], Math.min(limits[key][1], s[key] + delta));
+          compute();
+        });
+      });
+
+      /* ---------- 九巴實時到站（官方開放數據，瀏覽器直接讀取） ---------- */
+      var KMB = "https://data.etabus.gov.hk/v1/transport/kmb";
+      var kmb = {
+        route: "", directions: [], bound: "O", stopId: "", walk: 5,
+        etas: [], generatedAt: null, dataAt: null, loading: false, req: 0
+      };
+      var stopNameCache = {};
+
+      var routeInput = document.getElementById("routeInput");
+      var stopSelect = document.getElementById("stopSelect");
+      var kmbStatus = document.getElementById("kmbStatus");
+      var etaList = document.getElementById("etaList");
+
+      function esc(v) {
+        return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function setKmbStatus(msg, isError) {
+        if (kmbStatus.textContent === msg && !isError) return;
+        kmbStatus.textContent = msg;
+        kmbStatus.className = "kmb-status" + (isError ? " error" : "");
+      }
+      function fetchJson(url, timeoutMs) {
+        var opts = { headers: { accept: "application/json" }, cache: "no-store" };
+        var timer = null;
+        if (typeof AbortController !== "undefined") {
+          var ctrl = new AbortController();
+          opts.signal = ctrl.signal;
+          timer = setTimeout(function () { ctrl.abort(); }, timeoutMs || 12000);
+        }
+        return fetch(url, opts).then(function (res) {
+          if (timer) clearTimeout(timer);
+          if (!res.ok) throw new Error("http " + res.status);
+          return res.json();
+        }).catch(function (err) {
+          if (timer) clearTimeout(timer);
+          throw err;
+        });
+      }
+      function kmbFetch(path) { return fetchJson(KMB + path); }
+
+      function fetchDirection(route, bound) {
+        var boundPath = bound === "O" ? "outbound" : "inbound";
+        return Promise.all([
+          kmbFetch("/route/" + route + "/" + boundPath + "/1"),
+          kmbFetch("/route-stop/" + route + "/" + boundPath + "/1")
+        ]).then(function (res) {
+          var r = (res[0] && res[0].data) || {};
+          if (!r.route) return null;
+          var stops = ((res[1] && res[1].data) || []).map(function (row) {
+            return { seq: parseInt(row.seq, 10) || 0, stopId: row.stop };
+          }).filter(function (s) { return s.stopId; })
+            .sort(function (a, b) { return a.seq - b.seq; });
+          return { bound: bound, origTc: r.orig_tc || "", destTc: r.dest_tc || "", stops: stops };
+        }).catch(function () { return { bound: bound, networkError: true }; });
+      }
+
+      function loadStopNames(ids) {
+        var missing = ids.filter(function (id) { return !stopNameCache[id]; });
+        var chain = Promise.resolve();
+        for (var i = 0; i < missing.length; i += 12) {
+          (function (chunk) {
+            chain = chain.then(function () {
+              return Promise.all(chunk.map(function (id) {
+                return kmbFetch("/stop/" + id).then(function (json) {
+                  var d = (json && json.data) || {};
+                  stopNameCache[id] = d.name_tc || id;
+                }).catch(function () { stopNameCache[id] = id; });
+              }));
+            });
+          })(missing.slice(i, i + 12));
+        }
+        return chain;
+      }
+
+      function renderDirections() {
+        var wrap = document.getElementById("dirOptions");
+        wrap.innerHTML = "";
+        kmb.directions.forEach(function (d) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "dir-btn";
+          btn.setAttribute("aria-pressed", d.bound === kmb.bound ? "true" : "false");
+          btn.innerHTML = "往 " + esc(d.destTc) + "<small>由 " + esc(d.origTc) + " 開出</small>";
+          btn.addEventListener("click", function () {
+            if (kmb.bound === d.bound) return;
+            kmb.bound = d.bound;
+            renderDirections();
+            renderStops();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function currentDirection() {
+        for (var i = 0; i < kmb.directions.length; i++) {
+          if (kmb.directions[i].bound === kmb.bound) return kmb.directions[i];
+        }
+        return kmb.directions[0] || null;
+      }
+
+      function renderStops() {
+        var d = currentDirection();
+        stopSelect.innerHTML = "";
+        if (!d || d.stops.length === 0) {
+          stopSelect.innerHTML = '<option value="">冇車站資料</option>';
+          kmb.stopId = "";
+          etaList.innerHTML = "";
+          return;
+        }
+        d.stops.forEach(function (s) {
+          var opt = document.createElement("option");
+          opt.value = s.stopId;
+          opt.textContent = s.seq + ". " + (stopNameCache[s.stopId] || s.stopId);
+          stopSelect.appendChild(opt);
+        });
+        kmb.stopId = d.stops[0].stopId;
+        stopSelect.value = kmb.stopId;
+        renderKmbFare();
+        fetchEta();
+      }
+
+      function searchRoute() {
+        var route = (routeInput.value || "").trim().toUpperCase();
+        routeInput.value = route;
+        if (!/^[0-9A-Z]{1,6}$/.test(route)) {
+          setKmbStatus("入返正確嘅路線號碼，例如 26、1A、968。", true);
+          return;
+        }
+        if (kmb.loading) return;
+        kmb.loading = true;
+        setKmbStatus("查緊 " + route + " 號路線…");
+        etaList.innerHTML = "";
+        Promise.all([fetchDirection(route, "O"), fetchDirection(route, "I")]).then(function (dirs) {
+          kmb.loading = false;
+          var found = dirs.filter(function (d) { return d && !d.networkError; });
+          if (found.length === 0) {
+            kmb.route = "";
+            kmb.stopId = "";
+            kmb.directions = [];
+            renderKmbFare();
+            renderDirections();
+            var networkDown = dirs.every(function (d) { return d && d.networkError; });
+            stopSelect.innerHTML = '<option value="">' + (networkDown ? "暫時拎唔到車站" : "搵唔到呢條路線") + "</option>";
+            setKmbStatus(networkDown
+              ? "九巴數據暫時拎唔到，檢查吓網絡，遲啲再撳「查路線」。"
+              : "搵唔到 " + route + " 號九巴路線，檢查吓號碼啱唔啱。", true);
+            return;
+          }
+          kmb.route = route;
+          kmb.directions = found;
+          kmb.bound = found[0].bound;
+          var ids = [];
+          found.forEach(function (d) { d.stops.forEach(function (s) { if (ids.indexOf(s.stopId) < 0) ids.push(s.stopId); }); });
+          setKmbStatus("載入緊車站名…");
+          return loadStopNames(ids).then(function () {
+            renderDirections();
+            renderStops();
+          });
+        }).catch(function () {
+          kmb.loading = false;
+          setKmbStatus("九巴數據暫時拎唔到，檢查吓網絡，遲啲再試。", true);
+        });
+      }
+
+      function fetchEta() {
+        if (!kmb.route || !kmb.stopId) return;
+        var btn = document.getElementById("etaRefresh");
+        var req = ++kmb.req, route = kmb.route, stopId = kmb.stopId, bound = kmb.bound;
+        var t0 = Date.now();
+        btn.disabled = true;
+        btn.textContent = "更新緊…";
+        kmbFetch("/eta/" + stopId + "/" + route + "/1").then(function (json) {
+          if (req !== kmb.req) return; // 舊回覆唔好蓋過新揀嘅站
+          noteServerTime(parseHk(json.generated_timestamp) && parseHk(json.generated_timestamp).getTime(), t0, Date.now());
+          kmb.generatedAt = parseHk(json.generated_timestamp);
+          var rows = ((json && json.data) || []).filter(function (r) { return r.dir === bound && r.eta; });
+          kmb.dataAt = rows.length ? parseHk(rows[0].data_timestamp) : kmb.generatedAt;
+          kmb.etas = rows
+            .map(function (r) { return { eta: parseHk(r.eta), remark: r.rmk_tc || "", dest: r.dest_tc || "" }; })
+            .filter(function (e) { return e.eta; })
+            .sort(function (a, b) { return a.eta - b.eta; })
+            .slice(0, 4);
+          renderEta();
+        }).catch(function () {
+          if (req === kmb.req) setKmbStatus("實時到站時間暫時拎唔到，遲啲再撳「更新到站時間」。", true);
+        }).then(function () {
+          if (req !== kmb.req) return;
+          btn.disabled = false;
+          btn.textContent = "更新到站時間";
+        });
+      }
+
+      function renderEta() {
+        if (!kmb.route) return;
+        var d = currentDirection();
+        var stopName = stopNameCache[kmb.stopId] || "";
+        var upcoming = kmb.etas.filter(function (e) { return notYetPassed(e.eta); }).slice(0, 3);
+        if (upcoming.length === 0) {
+          etaList.innerHTML = "";
+          setKmbStatus(kmb.route + " 號往" + (d ? d.destTc : "") + "，喺「" + stopName + "」暫時冇到站時間，可能未開車或者已經收車。" + freshNote(kmb.dataAt));
+          return;
+        }
+        etaList.innerHTML = upcoming.map(function (e, idx) {
+          return etaItemHtml({
+            eta: e.eta, next: idx === 0,
+            small: fmtClock(e.eta, true) + " 到「" + esc(stopName) + "」 · 往" + esc(e.dest || (d ? d.destTc : "")) +
+              (e.remark ? " · " + esc(e.remark) : "")
+          }, kmb.walk);
+        }).join("");
+        var updated = kmb.dataAt ? fmtClock(kmb.dataAt, true) : fmtClock(nowDate(), true);
+        setKmbStatus(kmb.route + " 號往" + (d ? d.destTc : "") + " · 「" + stopName + "」 · 數據時間 " + updated + "，" + REFRESH_NOTE + freshNote(kmb.dataAt));
+      }
+
+      document.getElementById("routeSearch").addEventListener("click", searchRoute);
+      routeInput.addEventListener("keydown", function (ev) { if (ev.key === "Enter") searchRoute(); });
+      stopSelect.addEventListener("change", function () { kmb.stopId = stopSelect.value; renderKmbFare(); fetchEta(); });
+      document.getElementById("etaRefresh").addEventListener("click", fetchEta);
+      document.getElementById("walkMinus").addEventListener("click", function () {
+        kmb.walk = Math.max(0, kmb.walk - 1);
+        document.getElementById("walkValue").textContent = kmb.walk + " 分鐘";
+        renderEta();
+      });
+      document.getElementById("walkPlus").addEventListener("click", function () {
+        kmb.walk = Math.min(60, kmb.walk + 1);
+        document.getElementById("walkValue").textContent = kmb.walk + " 分鐘";
+        renderEta();
+      });
+
+      /* ---------- 交通實況分頁 ---------- */
+      var trafficNow = "kmb";
+      var trafficLoaded = { kmb: true, mtr: true };
+      function showTraffic(which) {
+        trafficNow = which;
+        document.querySelectorAll(".traffic-tab").forEach(function (b) {
+          b.setAttribute("aria-selected", b.getAttribute("data-traffic") === which ? "true" : "false");
+        });
+        ["Kmb", "Ctb", "Mtr", "Lrt", "Gmb", "Tram", "Ferry"].forEach(function (name) {
+          document.getElementById("panel" + name).hidden = name.toLowerCase() !== which;
+        });
+        if (!trafficLoaded[which]) {
+          trafficLoaded[which] = true;
+          if (which === "ctb") searchCtbRoute();
+          else if (which === "gmb") searchGmbRoute();
+          else refreshTraffic(which);
+        } else {
+          refreshTraffic(which); // 切返嚟即刻拎最新，唔好睇幾分鐘前嘅舊數
+        }
+        tickTraffic();
+      }
+      document.querySelectorAll(".traffic-tab").forEach(function (b) {
+        b.addEventListener("click", function () { showTraffic(b.getAttribute("data-traffic")); });
+      });
+
+      /* ---------- 共用：步行時間 + 到站列表 ---------- */
+      var walkMins = { ctb: 5, lrt: 5, gmb: 5, tram: 5, ferry: 10 };
+      var walkRender = {};
+      document.querySelectorAll("[data-walk]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var parts = b.getAttribute("data-walk").split(":");
+          var key = parts[0];
+          walkMins[key] = Math.max(0, Math.min(90, walkMins[key] + parseInt(parts[1], 10)));
+          document.getElementById("walkValue" + key.charAt(0).toUpperCase() + key.slice(1)).textContent = walkMins[key] + " 分鐘";
+          if (walkRender[key]) walkRender[key]();
+        });
+      });
+      function etaItemHtml(item, walk) {
+        var now = nowDate();
+        var parts;
+        if (item.eta) parts = countdownParts(item.eta, item.unit, item.dueN, item.dueU);
+        else if (item.mins != null) parts = item.mins === 0 ? { n: "即將", u: "到站" } : { n: item.mins, u: "分鐘後到" };
+        else parts = { n: "—", u: "未有時間" };
+        var leaveHtml;
+        if (item.eta) {
+          var leaveBy = new Date(item.eta.getTime() - walk * 60000);
+          leaveHtml = leaveBy <= now
+            ? '<span class="leave missed">趕唔切呢班，要搭下一班</span>'
+            : '<span class="leave">最遲 ' + fmtClock(leaveBy, true) + " 出門</span>（行 " + walk + " 分鐘去站）";
+        } else if (item.mins != null) {
+          leaveHtml = '<span class="leave">預計 ' + item.mins + " 分鐘後到</span>";
+        } else {
+          leaveHtml = '<span class="leave">暫時未有到站時間</span>';
+        }
+        if (item.headline) leaveHtml = item.headline;
+        return '<li class="' + (item.next ? "next" : "") + '">' +
+          '<div class="eta-mins"><div class="n">' + parts.n + '</div><div class="u">' + parts.u + "</div></div>" +
+          '<div class="eta-info">' + leaveHtml + "<small>" + item.small + "</small></div></li>";
+      }
+      /* 已過咗超過 45 秒嘅班次當已經到咗／開咗，唔好再顯示「即將到站」誤導人 */
+      function notYetPassed(eta) { return eta && eta.getTime() >= nowMs() - 45000; }
+      function setStatus(el, msg, isError) {
+        if (el.textContent === msg && !isError) return;
+        el.textContent = msg;
+        el.className = "kmb-status" + (isError ? " error" : "");
+      }
+      function jsonFetch(url, timeoutMs) { return fetchJson(url, timeoutMs); }
+
+      /* ---------- 車費 ----------
+         巴士／小巴：運輸署路線及收費資料（經 hkbus.app 每日整理，瀏覽器直接讀取），
+         車費係喺所揀車站上車嘅分段收費。
+         地鐵／輕鐵：港鐵開放數據車費表（地鐵 2026-04、輕鐵 2024-06 生效，2026 年凍價），
+         車費表冇開放跨網站讀取，所以將成個站對站車費表（成人／學生／小童八達通、成人單程票，
+         以 $0.1 為單位、base36 兩字元一格、只存上三角）寫入頁面。
+         電車／渡輪：營運商公布票價（渡輪 2026-04-01 起）。 */
+      function fmtFare(n) {
+        n = Math.round(n * 10) / 10;
+        return "$" + (n % 1 === 0 ? String(n) : n.toFixed(1));
+      }
+      function setFare(id, label, amount, note) {
+        document.getElementById(id).innerHTML =
+          '<div class="fare-main"><span class="fare-label">' + esc(label) + '</span>' +
+          '<span class="fare-amount">' + esc(amount) + '</span></div>' +
+          '<p class="fare-note">' + esc(note) + "</p>";
+      }
+      var fareDb = null, fareDbPromise = null;
+      function loadFareDb() {
+        if (fareDb) return Promise.resolve(fareDb);
+        if (!fareDbPromise) {
+          fareDbPromise = jsonFetch("https://data.hkbus.app/routeFareList.min.json", 30000)
+            .then(function (json) {
+              fareDb = json;
+              renderKmbFare(); renderCtbFare(); renderGmbFare(); renderFerryFare();
+              return json;
+            })
+            .catch(function (err) { fareDbPromise = null; throw err; });
+        }
+        return fareDbPromise;
+      }
+      function isFareHoliday() {
+        var now = hkShifted(nowDate());
+        if (now.getUTCDay() === 0) return true;
+        if (fareDb && fareDb.holidays) {
+          function p(n) { return (n < 10 ? "0" : "") + n; }
+          var key = "" + now.getUTCFullYear() + p(now.getUTCMonth() + 1) + p(now.getUTCDate());
+          return fareDb.holidays.indexOf(key) >= 0;
+        }
+        return false;
+      }
+      function findBusFare(co, route, bound, stopId, seqIds) {
+        if (!fareDb || !route || !stopId) return null;
+        var best = null, bestScore = -1;
+        var list = fareDb.routeList || {};
+        Object.keys(list).forEach(function (key) {
+          var v = list[key];
+          if (!v || v.route !== route || !v.fares || !v.co || v.co.indexOf(co) < 0) return;
+          var stops = (v.stops && v.stops[co]) || [];
+          var idx = stops.indexOf(stopId);
+          if (idx < 0) return;
+          var score = 0;
+          if (seqIds && stops.length === seqIds.length &&
+              stops.every(function (s, i) { return s === seqIds[i]; })) score += 100;
+          else if (seqIds) {
+            var overlap = stops.filter(function (s) { return seqIds.indexOf(s) >= 0; }).length;
+            score += overlap;
+          }
+          if (bound && v.bound && v.bound[co] === bound) score += 50;
+          if (idx < v.fares.length) score += 20;
+          if (v.serviceType === 1) score += 5;
+          if (score > bestScore) { bestScore = score; best = { entry: v, idx: idx }; }
+        });
+        if (!best) return null;
+        if (best.idx >= best.entry.fares.length) return { terminus: true };
+        var holiday = isFareHoliday() && best.entry.faresHoliday;
+        var fares = holiday ? best.entry.faresHoliday : best.entry.fares;
+        return {
+          fare: parseFloat(fares[best.idx]),
+          fullFare: parseFloat(fares[0]),
+          holiday: !!holiday
+        };
+      }
+      function busFareBox(id, co, route, bound, stopId, seqIds, stopName, destName) {
+        if (!route || !stopId) {
+          setFare(id, "車費（成人）", "—", "揀好路線同上車站，就會顯示喺呢個站上車嘅車費。");
+          return;
+        }
+        if (!fareDb) {
+          setFare(id, "車費（成人）", "…", "查緊車費…");
+          loadFareDb().catch(function () {
+            setFare(id, "車費（成人）", "—", "車費暫時查唔到，檢查吓網絡，遲啲再試；到站時間不受影響。");
+          });
+          return;
+        }
+        var f = findBusFare(co, route, bound, stopId, seqIds);
+        if (!f) {
+          setFare(id, "車費（成人）", "—", "呢條路線暫時查唔到車費，上車前請睇返站牌公布。");
+          return;
+        }
+        if (f.terminus) {
+          setFare(id, "車費（成人）", "—", "呢度係呢個方向嘅總站（落車站），要搭車請揀返其他站或者另一方向。");
+          return;
+        }
+        var note = "喺「" + stopName + "」上車往" + destName + "，成人車費 " + fmtFare(f.fare) +
+          (f.holiday ? "（假日車費）" : "") + "，去到總站都係呢個價。";
+        if (f.fullFare > f.fare) note += "全程車費 " + fmtFare(f.fullFare) + "，喺呢個站上車平啲。";
+        note += "小童、長者同樂悠咭優惠另計。";
+        setFare(id, "車費（成人）", fmtFare(f.fare), note);
+      }
+      function renderKmbFare() {
+        var d = currentDirection();
+        busFareBox("kmbFare", "kmb", kmb.route, kmb.bound, kmb.stopId,
+          d ? d.stops.map(function (s) { return s.stopId; }) : null,
+          stopNameCache[kmb.stopId] || "", d ? d.destTc : "");
+      }
+      function renderCtbFare() {
+        var d = ctbDirection();
+        busFareBox("ctbFare", "ctb", ctb.route, ctb.dir, ctb.stopId,
+          d ? d.stops.map(function (s) { return s.stopId; }) : null,
+          ctbStopCache[ctb.stopId] || "", d ? d.destTc : "");
+      }
+      function gmbStopId() {
+        var o = gmb.current;
+        if (!o) return "";
+        for (var i = 0; i < o.stops.length; i++) {
+          if (o.stops[i].stop_seq === gmb.stopSeq) return String(o.stops[i].stop_id);
+        }
+        return "";
+      }
+      function renderGmbFare() {
+        var o = gmb.current;
+        busFareBox("gmbFare", "gmb", gmb.route, null, gmbStopId(),
+          o ? o.stops.map(function (s) { return String(s.stop_id); }) : null,
+          gmbStopName(), o ? o.destTc : "");
+      }
+      function triangleFare(str, n, i, j) {
+        if (i === j) return 0;
+        if (i > j) { var t = i; i = j; j = t; }
+        var idx = i * (n - 1) - i * (i - 1) / 2 + (j - i - 1);
+        return parseInt(str.substr(idx * 2, 2), 36) / 10;
+      }
+      var MTR_FARE_ORDER = ["TUM", "SIH", "TIS", "LOP", "YUL", "KSR", "TWW", "MEF", "NAC", "AUS", "ETS", "HUH", "HOM", "TKW", "SUW", "KAT", "DIH", "HIK", "TAW", "CKT", "STW", "CIO", "SHM", "TSH", "HEO", "MOS", "WKS", "WHA", "YMT", "MOK", "PRE", "SKM", "KOT", "LOF", "WTS", "CHO", "KOB", "NTK", "KWT", "LAT", "YAT", "TIK", "CEN", "ADM", "TST", "JOR", "SSP", "CSW", "LCK", "LAK", "KWF", "KWH", "TWH", "TSW", "KET", "HKU", "SYP", "SHW", "WAC", "CAB", "TIH", "FOH", "NOP", "QUB", "TAK", "SWH", "SKW", "HFC", "CHW", "EXC", "MKK", "SHT", "FOT", "RAC", "UNI", "TAP", "TWO", "FAN", "SHS", "LOW", "LMC", "TKO", "LHP", "HAH", "POA", "HOK", "KOW", "OLY", "TSY", "SUN", "TUC", "OCP", "WCH", "LET", "SOH", "DIS"];
+      var MTR_FARES = {
+        adt: "1h1m1s1z2b454o4y65656565676767676464696969696v6v6v6v65655s5r5r5s6161676x6x6x6x7373858565655r595959595r5r628e8585858585858e8e8e8e8e8e8e8e855t64647z696l6l6y6ygggg7373737385655s5r7s8m8e8e8e8e9e1i1m1m20454o4y65656565676767676464696969696v6v6v6v65655s5r5r5s6161676x6x6x6x7373858565655r595959595r5r628e8585858585858e8e8e8e8e8e8e8e855t64647z696l6l6y6ygggg7373737385655s5r7s8m8e8e8e8e9e1h1i1t454o4y65656565676767676464696969696v6v6v6v65655s5r5r5s6161676x6x6x6x7373858565655r595959595r5r628e8585858585858e8e8e8e8e8e8e8e855t64647z696l6l6y6ygggg7373737385655s5r7s8m8e8e8e8e9e1h1s454o4y65656565676767676464696969696v6v6v6v65655s5r5r5s6161676x6x6x6x7373858565655r595959595r5r628e8585858585858e8e8e8e8e8e8e8e855t64647z696l6l6y6ygggg7373737385655s5r7s8m8e8e8e8e9e1h454o4y65656565676767676464696969696v6v6v6v65655s5r5r5s6161676x6x6x6x7373858565655r595959595r5r628e8585858585858e8e8e8e8e8e8e8e855t64647z696l6l6y6ygggg7373737385655s5r7s8m8e8e8e8e9e3s4e4o5u5u5u5u5w5w5w5w5s5s5y5y5y5y6l6l6l6l5u5u595757595r5r5w6i6i6i6i6n" +
+          "6n7s7s5u5u574v4v4v4v57575s857s7s7s7s7s7s85858585858585857s5a5s5s7p5y6a6a6o6og0g06n6n6n6n7s5u59577i8d8585858594202h2w3131313131313137373b3b3b3b3z3z3z3z312w2k2f2f2k2s2u313k3k3k3k3m3m4y4y31312f23231n1n1n1d1d574y4y4y4y4y4y57575757575757574y2l373b5g3h3r3r4848djdj3m3m3m3m4y2w2k1n4k5o575757576k1n2i2i2i2i2i2i2i2k3232333333333u3u3u3u2i22221n1n22222k2k3232323232324e4e2i2i1n1d1d1d1d1n1n224e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e2i32395f3g3q3q4646cycy323232324e2k221n3o4f4e4e4e4e571n1q1q1q1q1q2225322h2i2i2i2i343434341q1n1d1d1d1d1n1n252k2k2k2k32323o3o1q1n1d1d1d1n22222k2k4e3o3o3o3o3o3o4e4e4e4e4e4e4e4e3o1p2h2m4t2s3a3a3j3jcccc323232323o1n1d223o4f4e4e4e4e571d1q1q1q1q222k3232333333333u3u3u3u1q1d1d1n1n22222k2k2k2k2k2k2k322y2y1d1d1n22222k323232323o3o3o2y2y3o3o3o3o3o4e4e4e4e4e2y26323b5g3h3r3r4848czcz323232322y1d1d324f573o3o3o4e661b1n1n1n222k2t2t333333333y3y3y3y1n1d1n1n22222k2k2k2k2k2k2k2k322y2y001d22222i32323232323o3o3o2y2y3o3o3o3o3o4e4e4e4e4e2y1n2t324v323q3q4545cbcb323232322y1d1n324f573o3o3o4e661d1d1n1n222t1v2e2e2e" +
+          "2e373737371d1n1n1n1n141n1n222d2d2d2s2s2s3i3i1b1d1n1z1z2d2s2s2s2s44443o3i3i3o444444444q4q4q4q4q2y141v2a4c2a2s2s3434bkbk3d3d3d3d3i1x1z2s52654444444q751d1d1n2k2t2t333333333p3p3p3p1d1d1d1n1n22222k2k2k2k2k2k2k323o3o1n1d1n22222k323232323o3o3o3o3o3o3o3o3o4e4e4e4e4e4e3o1n2t324v323q3q4545cycy323232323o1q1q324f573o3o4e4e661d1d1n2t2t333333333p3p3p3p1d1d1n1n1n1n221n1n2222222k2k2k3o3o1n1n22222i2k323232323o3o3o3o3o3o3o3o3o4e4e4e4e4e4e3o1n2t3253323q3q4545cycy323232323o1q1q324f573o3o4e4e661d1d2t2t333333333p3p3p3p1n1n1n1n1n1n1n1n1n1n2222222k2k3o3o1n1n22222i2k323232324e3o3o3o3o3o3o3o3o3o4e4e4e4e4e3o1n2t3253323q3q4545cycy2k3232323o1q1q324f573o4e4e4e661d2o2o2q2q2q2q3c3c3c3c1n1n221n1n1n1n1d1d1n1n22222k2k3o3o222222222i2k323232324e4e3o3o3o3o3o3o3o3o3o4e4e4e4e3o1n2o2t53303k3k3s3scmcm2k322k323o1q1q324f574e4e4e4e662e2o2q2q2q2q3c3c3c3c2k2k22221n1n1d1d1d1d1n1n22222k4e4e2k2k22222k2k323232324e4e4e4e4e4e4e3o3o3o3o3o4e4e4e4e1z2o2t53303k3k3s3scmcm2k2k2k2k4e2k25324f574e4e4e4e66141n1n1n1n252525252t2o2o2e2e2e2e2e2o323232" +
+          "3f3f3f4r4r2t2t2e2o2o323f3f3f3f5f5f4r4r4r4r5f5f5f5f5f5f5f5f5f4r2e1n1n2r1n2525252596963u3u3u3u4r32323f5s6r5f5f5f5f7s141n1n1n252525252t2o2o2e2e1v2e2e2o3232323f3f3f4r4r2t2t2e2o2o323f3f3f3f5f5f4r4r4r4r5f5f5f5f5f5f5f5f5f4r1v1414281a1t1t252596963u3u3u3u4r322o3f5s6r5f5f5f5f7s141a1a1n1n1n1n332q2q2f2f292f2f2q3333333f3f3f4s4s33332f2q2q333f3f3f3f5o5o4s4s4s4s5o5o5o5o5o5o5o5o5o4s2e1n1n2r1n2525252596963v3v3v3v4s332q3f5y6y5o5o5o5o85141a1n1n1n1n332q2q2f2f292f2f2q3333333f3f3f4s4s33332f2q2q333f3f3f3f5o5o4s4s4s4s5o5o5o5o5o5o5o5o5o4s2e1n1n2r1n2525252596963v3v3v3v4s332q3f5y6y5o5o5o5o85141n1n1n1n332q2q2f2f292f2f2q3333333f3f3f4s4s33332f2q2q333f3f3f3f5o5o4s4s4s4s5o5o5o5o5o5o5o5o5o4s2e1n1n2r1n2525252596963v3v3v3v4s332q3f5y6y5o5o5o5o85141n1n1n332q2q2f2f292f2f2q3333333f3f3f4s4s33332f2q2q333f3f3f3f5o5o4s4s4s4s5o5o5o5o5o5o5o5o5o4s2e1n1n2r1n2525252596963v3v3v3v4s332q3f5y6y5o5o5o5o85141a1a3y3c3c2z2z2z2z2z3c3p3p3p4f4f4f5s5s3y3p2z3c3c3u4f4f4f4f6d6d5s5s5s5s6d6d6d6d6d6d6d6d6d5s37252533252525252596964v4v4v4v5s3u3c4f6n7q6d" +
+          "6d6d6d8p141a3y3c3c2z2z2z2z2z3c3p3p3p4f4f4f5s5s3y3p2z3c3c3u4f4f4f4f6d6d5s5s5s5s6d6d6d6d6d6d6d6d6d5s37252533252525252596964v4v4v4v5s3u3c4f6n7q6d6d6d6d8p143y3c3c2z2z2z2z2z3c3p3p3p4f4f4f5s5s3y3p2z3c3c3u4f4f4f4f6d6d5s5s5s5s6d6d6d6d6d6d6d6d6d5s37252533252525252596964v4v4v4v5s3u3c4f6n7q6d6d6d6d8p3y3c3c2z2z2z2z2z3c3p3p3p4f4f4f5s5s3y3p2z3c3c3u4f4f4f4f6d6d5s5s5s5s6d6d6d6d6d6d6d6d6d5s37252533252525252596964v4v4v4v5s3u3c4f6n7q6d6d6d6d8p1d1n1n22222k2k2k2k2k2k2k2k323o3o1n1n22222i32323232323o3o3o3o3o3o3o3o4e4e4e4e4e4e4e3o1n2t324v323q3q4545cycy323232323o1q1q324f573o4e4e4e661d1d1n1n22222k2k2k2k2k2k323o3o1d1d1n1n222k2k3232323o3o3o3o3o3o3o3o3o3o4e4e4e4e4e3o1n2o2t4v303k3k3s3scmcm323232323o1d1d324f573o3o3o4e661d1d1n1n222k2k2k2k2k2k323o3o1n1d1d1n1n222k2k2k2k3o3o3o3o3o3o3o3o3o4e4e4e4e4e4e3o1d2o2t4v303k3k3s3scmcm323232323o1d1d2k4f573o3o4e4e661d1d1n1n222k2k2k2k2k323o3o1n1n1d1d1n22222k2k2k3o3o3o3o3o3o3o3o4e4e4e4e4e4e4e3o1d2e2k4r2q39393i3icccc323232323o1n1d2k4f573o4e4e4e661d1d1n22222k2k2k2k323o3o221n1d1d1n22222k" +
+          "2k2k4e3o3o3o3o3o3o4e4e4e4e4e4e4e4e3o1n2e2k4r2q39393i3icccc323232323o1n1d2k4f574e4e4e4e661d1d1n2222222k2k2k3o3o22221d1n1n222k2k2k2k4e4e3o3o3o3o4e4e4e4e4e4e4e4e4e3o141v2247282r2r3333bjbj323232323o221n2k4f574e4e4e4e661d1n1n2222222k2k4e4e2k221n1n222k2k2k32324e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e1n2e2k4r2q39393i3icccc2k3232324e221n2k4f574e4e4e4e661d1n1n22222k2k4e4e2k2k1n22222k2k3232324e4e4e4e4e4e4e4e3o3o3o4e4e4e4e4e1n2e2k4r2q39393i3icccc2k322k324e2k22324f574e4e4e4e661d1d1d1n22224e4e2k2k222k2k32323232324e4e4e4e4e4e3o3o3o3o3o3o3o4e4e4e1z2o2t53303k3k3s3scmcm2k2k2k2k4e2k2k3257664e4e4e4e6r1d1d1d1n224e4e2k2k2k2k2k32323232324e4e4e4e4e3o3o3o3o3o3o3o3o3o4e4e2d32395f3g3q3q4646cycy222k2k2k4e2k2k3257664e4e4e4e6r1d1d1n1n4e4e2k2k2k2k2k32323232324e4e4e4e3o3o3o2y2y2y2y2y3o3o3o3o2d32395f3g3q3q4646cycy222k222k4e2k2k3257664e4e4e4e6r1d1d1n4e4e2k2k2k2k2k32323232324e4e4e4e3o3o3o2y2y2y2y2y3o3o3o3o2d32395f3g3q3q4646cycy1n2222224e2k2k3257664e4e4e4e6r1d1d4e4e2k2k2k2k2k32323232324e4e4e4e3o3o3o2y2y2y2y2y3o3o3o3o2s3f3i623p46" +
+          "464u4udede1n221n224e2k2k3257664e4e4e4e6r1d4e4e2k2k323232323232323o4e4e4e4e3o3o3o2y2y2y2y2y3o3o3o3o2s3f3i623p46464u4udede1d1n1n1n4e2k2k32666r4e4e4e4e7r4e4e32323232323232323o3o4e4e4e4e4e3o3o3o3o3o3o3o3o3o4e4e2s3f3i623p46464u4udede1d1n1d1n4e323232666r4e4e4e4e7r1d2y2y3o3o4e4e4e4e4e4e1n1n1d1d1d1n1n1n2222222k2k2k2k1d3l4r4w75545j5j6666eiei4e4e4e4e002y3o4e666r1n2222227r2y2y3o3o4e4e4e4e4e4e1n1n1n1d1d1d1n1n2222222k2k2k2k1d3l4r4w75545j5j6666eiei4e4e4e4e1d2y3o4e666r1n2222227r1d22222i32323232323o3o3o2y2y3o3o3o3o3o4e4e4e4e4e2y1n2t324v323q3q4545cbcb323232322y1d1n324f573o3o3o4e661n22222k323232323o3o3o2y2y3o3o3o3o3o4e4e4e4e4e2y1n2t324v323q3q4545cycy323232322y1d1d324f573o3o3o4e661d1d1n22222k2k4e3o3o3o3o3o3o4e4e4e4e4e4e4e4e3o1n2e2k4r2q39393i3icccc323232323o1n1d223o4f4e4e4e4e571d1n1n22222k4e4e3o3o3o3o4e4e4e4e4e4e4e4e4e3o1z2o2t53303k3k3s3scmcm323232323o221n223o4f4e4e4e4e571d1n1n22224e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e1z2o2t53303k3k3s3scmcm323232324e221n1n3o4f4e4e4e4e571d1d1n1n4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e2d" +
+          "32395f3g3q3q4646cycy323o323o4e2k221d3o4f4e4e4e4e571d1d1n4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e2s3f3i623p46464u4udede323o3o3o4e322k1d3o4f4e4e4e4e571d1d4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e2s3f3i623p46464u4udede3o3o3o3o4e322k1d3o4f4e4e4e4e571d4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e2s3f3i623p46464u4udede3o3o3o3o4e322k1d3o4f4e4e4e4e574e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e2s3f3i623p46464u4udede3o3o3o3o4e322k1d3o4f4e4e4e4e571d1d1n2222222k2k2k2k2k323232224e5f5j7r5t6e6e6t6tf4f44e4e4e4e1n3o3o4e6r7r2k2k2k2k7r1d1d1n2222222k2k2k2k2k32321n4e5f5j7r5t6e6e6t6tf4f44e4e4e4e1n3o3o4e666r222k2k2k7r1d1n1n2222222k2k2k2k2k321n3o4r4w75545j5j6666eiei4e4e4e4e1d3o3o4e666r22222k2k7r1n1n1n2222222k2k2k2k2k1n3l4r4w75545j5j6666eiei4e4e4e4e1d2y3o4e666r2222222k7r1d1d1n1n22222k2k2k2k1d3l4r4w75545j5j6666eiei4e4e4e4e1d2y3o4e666r1n2222227r1d1d1n1n22222k2k2k1d3o4r4w75545j5j6666eiei4e4e4e4e1n3o3o4e666r1n2222227r1d1d1n1n22222k2k1d4e5f5j7r5t6e6e6t6tf4f43o4e4e4e1n3o3o4e666r2222222k7r1d1d1n1n2222221n4e5f5j7r5t6e6e6t6tf4f43o4e3o4e1n3o3o4e6r7r22222k2k7r1d" +
+          "1d1n1n22221n4h5f5j7r5t6e6e6t6tf4f43o3o3o3o223o3o4e6r7r222k2k2k7r1d1d1n1n22224h5f5j7r5t6e6e6t6tf4f43o3o3o3o223o4e4e6r7r2k2k2k2k7r1d1d1n1n224q5f5j7r5t6e6e6t6tf4f43o3o3o3o224e4e4e6r7r2k2k2k2k7r1d1d1d2k4q5f5j7r5t6e6e6t6tf4f43o4e3o4e2k4e4e4e6r7r2k2k2k327r1d1d2k4q5f5j7r5t6e6e6t6tf4f43o4e4e4e2k4e4e4e6r7r2k2k32327r1d2k4q5f5j7r5t6e6e6t6tf4f44e4e4e4e2k4e4e4e6r7r2k3232327r2k4q5f5j7r5t6e6e6t6tf4f44e4e4e4e2k4e4e4e6r7r323232327r3l4r4w75545j5j6666eiei4e4e4e4e1d2y3o4e666r1n2222227r1v22472a2s2s3434bkbk3d3d3d3d3l251z2s52654e4h4h4q7514281a1t1t252596963u3u3u3u4r322o3f5s6r5f5f5f5f7s25141t1t25258f8f3z3z3z3z4w392t3i626w5j5j5j5j7w252b2b3f3f7u7u6k6k6k6k755f5362818q7r7r7r7r9m1a1a1t1t8e8e48484848543g303p69725t5t5t5t82141a1a80804w4w4w4w5j3q3k466o7k6e6e6e6e8e1a1a80804w4w4w4w5j3q3k466o7k6e6e6e6e8e147d7d5d5d5d5d66463s4u727v6t6t6t6t8s7d7d5d5d5d5d66463s4u727v6t6t6t6t8s7ddxdxdxdxeicycmdef5fzf4f4f4f4gwdxdxdxdxeicycmdef5fzf4f4f4f4gw1d1d1d4e32323o666r4e4e4e4e7r1d1d4e32323o666r4e4e4e4e7r1d4e32323o666r4e4e4e4e7r4e32323o666r" +
+          "4e4e4e4e7r2y3o4e666r1n2222227r1d324f573o3o3o4e662k4f573o3o4e4e663o4f4e4e4e4e4f326r6r6r6r227r7r7r7r4f1d1d1n7r1d1d7r1d7r7r",
+        std: "0q0s0x0z14232d2h37373737393939393a3a3d3d3d3d3q3q3q3q3737322w2w323232393i3i3i3i3i3i484837372w2s2s2s2s2w2w334e4848484848484e4e4e4e4e4e4e4e48323a3a4f3d3l3l3s3sg0g03i3i3i3i4837322w3z4l4e4e4e4e4y0s0s0s10232d2h37373737393939393a3a3d3d3d3d3q3q3q3q3737322w2w323232393i3i3i3i3i3i484837372w2s2s2s2s2w2w334e4848484848484e4e4e4e4e4e4e4e48323a3a4f3d3l3l3s3sg0g03i3i3i3i4837322w3z4l4e4e4e4e4y0q0s0z232d2h37373737393939393a3a3d3d3d3d3q3q3q3q3737322w2w323232393i3i3i3i3i3i484837372w2s2s2s2s2w2w334e4848484848484e4e4e4e4e4e4e4e48323a3a4f3d3l3l3s3sg0g03i3i3i3i4837322w3z4l4e4e4e4e4y0q0x232d2h37373737393939393a3a3d3d3d3d3q3q3q3q3737322w2w323232393i3i3i3i3i3i484837372w2s2s2s2s2w2w334e4848484848484e4e4e4e4e4e4e4e48323a3a4f3d3l3l3s3sg0g03i3i3i3i4837322w3z4l4e4e4e4e4y0q232d2h37373737393939393a3a3d3d3d3d3q3q3q3q3737322w2w323232393i3i3i3i3i3i484837372w2s2s2s2s2w2w334e4848484848484e4e4e4e4e4e4e4e48323a3a4f3d3l3l3s3sg0g03i3i3i3i4837322w3z4l4e4e4e4e4y1t242d32323232343434343636383838383l3l3l3l32322s2m2m2s2w2w353939393939" +
+          "393z3z32322m2m2m2m2m2m2m2w443z3z3z3z3z3z44444444444444443z2s363646383g3g3n3nfhfh393939393z312s2m3t4h444444444s0z161h1l1l1l1l1l1l1l1p1p1s1s1s1s252525251l1h1f17171f1f1h1l1n1n1n1n1n1n2j2j1l1l17171711110w0q0m2j2j2j2j2j2j2j2j2j2j2j2j2j2j2j2j1f1p1s2w1t20202929czcz1n1n1n1n2j1h1f0w282u2j2j2j2j3d0s13131313131313181i1i1k1k1k1k1v1v1v1v1311110w0w111118181d1d1d1d1d1d222213130w0w0w0w0w0w0w1122222222222222222222222222222222131i1n2r1p1x1x2424c5c51d1d1d1d2218110w1t25222222222m0w0y1010101011121i1c1f1f1f1f1q1q1q1q100w0w0w0w0w0w0w12181818181d1d1t1t0y0w0w0w0w0w11111818221t1t1t1t1t1t22222222222222221t0y1c1i2l1k1t1t2020bzbz1d1d1d1d1t0w0w111t25222222222m0w1010101011181i1i1j1j1j1j1v1v1v1v100w0w0w0w1111181818181818181d1i1i0w0w0w1111181d1d1d1d1t1t1t1i1i1t1t1t1t1t22222222221i141i1n2s1q1z1z2525c6c61d1d1d1d1i0w0w1d252m1t1t1t22330m0w0w0w11181f1f1j1j1j1j202020200w0w0w0w111118181818181818181d1i1i000w1111131d1d1d1d1d1t1t1t1i1i1t1t1t1t1t22222222221i0s1f1i2e1i1t1t2121c6c61d1d1d1d1i0w0w1d252m1t1t1t22330w0w0w0w0z1f0y151515" +
+          "151k1k1k1k0w0s0s0y0y0e0y0y0z1313131a1a1a1n1n0m0s0y0y0y131a1a1a1a20201s1n1n1s2020202026262626261i0e0y1426141g1g1j1jbkbk1h1h1h1h1n110y1a2j32202020263o0w0w0w181f1f1j1j1j1j1t1t1t1t0w0w0w0w0w1111181818181818181d1t1t0w0w0w1111181d1d1d1d1t1t1t1t1t1t1t1t1t2222222222221t0w1f1k2j1k1x1x2121c5c51d1d1d1d1t10101d252m1t1t2222330w0w0w1f1f1j1j1j1j1t1t1t1t0w0w0w0w0w0w110w0w1111111818181t1t0w0w111113181d1d1d1d1t1t1t1t1t1t1t1t1t2222222222221t0w1f1k2k1k1x1x2121c5c51d1d1d1d1t10101d252m1t1t2222330w0w1f1f1j1j1j1j1t1t1t1t0w0w0w0w0w0w0w0w0w0w11111118181t1t0w0w111113181d1d1d1d221t1t1t1t1t1t1t1t1t22222222221t0w1f1k2k1k1x1x2121c5c5181d1d1d1t10101d252m1t222222330w1a1a1d1d1d1d1o1o1o1o0w0w110w0w0w0w0w0w0w0w111118181t1t1111111113181d1d1d1d22221t1t1t1t1t1t1t1t1t222222221t0w1a1h2k1i1s1s1z1zbzbz181d181d1t10101d252m22222222331a1a1d1d1d1d1o1o1o1o181811110w0w0w0w0w0w0w0w11111822221818111118181d1d1d1d222222222222221t1t1t1t1t222222220y1a1h2k1i1s1s1z1zbzbz181818182218121d252m22222222330j0s0s0s0s121212121f1a1a1a1a1a1a1a1a1i1i1i" +
+          "1n1n1n2e2e1f1f1a1a1a1i1n1n1n1n2m2m2e2e2e2e2m2m2m2m2m2m2m2m2m2e1a0s0s1f0s1212121296961q1q1q1q2e1i1i1n2u3h2m2m2m2m3y0j0s0s0s121212121f1a1a1a1a0x1a1a1a1i1i1i1n1n1n2e2e1f1f1a1a1a1i1n1n1n1n2m2m2e2e2e2e2m2m2m2m2m2m2m2m2m2e0y0e0e130m0x0x121296961q1q1q1q2e1i1a1n2u3h2m2m2m2m3y0j0m0m0s0s0s0s1j1d1d1d1d141d1d1d1k1k1k1o1o1o2f2f1j1j1d1d1d1k1o1o1o1o2r2r2f2f2f2f2r2r2r2r2r2r2r2r2r2f150s0s1f0s1212121296961s1s1s1s2f1k1d1o303l2r2r2r2r460j0m0s0s0s0s1j1d1d1d1d141d1d1d1k1k1k1o1o1o2f2f1j1j1d1d1d1k1o1o1o1o2r2r2f2f2f2f2r2r2r2r2r2r2r2r2r2f150s0s1f0s1212121296961s1s1s1s2f1k1d1o303l2r2r2r2r460j0s0s0s0s1j1d1d1d1d141d1d1d1k1k1k1o1o1o2f2f1j1j1d1d1d1k1o1o1o1o2r2r2f2f2f2f2r2r2r2r2r2r2r2r2r2f150s0s1f0s1212121296961s1s1s1s2f1k1d1o303l2r2r2r2r460j0s0s0s1j1d1d1d1d141d1d1d1k1k1k1o1o1o2f2f1j1j1d1d1d1k1o1o1o1o2r2r2f2f2f2f2r2r2r2r2r2r2r2r2r2f150s0s1f0s1212121296961s1s1s1s2f1k1d1o303l2r2r2r2r460j0m0m201o1o1o1o1i1o1o1o1t1t1t2424242w2w201t1o1o1o1v2424242436362w2w2w2w3636363636363636362w1k12121i12121212129696282828282w1v1o243g3w36" +
+          "3636364l0j0m201o1o1o1o1i1o1o1o1t1t1t2424242w2w201t1o1o1o1v2424242436362w2w2w2w3636363636363636362w1k12121i12121212129696282828282w1v1o243g3w363636364l0j201o1o1o1o1i1o1o1o1t1t1t2424242w2w201t1o1o1o1v2424242436362w2w2w2w3636363636363636362w1k12121i12121212129696282828282w1v1o243g3w363636364l201o1o1o1o1i1o1o1o1t1t1t2424242w2w201t1o1o1o1v2424242436362w2w2w2w3636363636363636362w1k12121i12121212129696282828282w1v1o243g3w363636364l0w0w0w111118181818181818181d1t1t0w0w1111131d1d1d1d1d1t1t1t1t1t1t1t1t222222222222221t0w1f1k2j1k1x1x2121c5c51d1d1d1d1t10101d252m1t222222330w0w0w0w11111818181818181d1t1t0w0w0w0w1118181d1d1d1t1t1t1t1t1t1t1t1t1t22222222221t0s1a1h2j1i1s1s1z1zbzbz1d1d1d1d1t0w0w1d252m1t1t1t22330w0w0w0w111818181818181d1t1t0w0w0w0w0w11181818181t1t1t1t1t1t1t1t1t2222222222221t0m1a1h2j1i1s1s1z1zbzbz1d1d1d1d1t0w0w18252m1t1t2222330w0w0w0w1118181818181d1t1t0w0w0w0w0w11111818181t1t1t1t1t1t1t1t222222222222221t0s1a1h2k1i1s1s1z1zbzbz1d1d1d1d1t0w0w18252m1t222222330w0w0w1111181818181d1t1t110w0w0w0w111118" +
+          "1818221t1t1t1t1t1t22222222222222221t0y1a1h2k1i1s1s1z1zbzbz1d1d1d1d1t0w0w18252m22222222330w0w0w1111111818181t1t11110w0w0w111818181822221t1t1t1t2222222222222222221t0e0x1124131e1e1j1jbjbj1d1d1d1d1t110w18252m22222222330w0w0w1111111818222218110w0w111818181d1d222222222222222222222222222222220y1a1h2k1i1s1s1z1zbzbz181d1d1d22110w18252m22222222330w0w0w11111818222218180w111118181d1d1d22222222222222221t1t1t22222222220y1a1h2k1i1s1s1z1zbzbz181d181d2218111d252m22222222330w0w0w0w1111222218181118181d1d1d1d1d2222222222221t1t1t1t1t1t1t2222220y1a1h2k1i1s1s1z1zbzbz181818182218181d2m33222222223h0w0w0w0w11222218181818181d1d1d1d1d22222222221t1t1t1t1t1t1t1t1t2222131i1n2r1p1x1x2424c5c5111818182218181d2m33222222223h0w0w0w0w222218181818181d1d1d1d1d222222221t1t1t1i1i1i1i1i1t1t1t1t131i1n2r1p1x1x2424c5c5111811182218181d2m33222222223h0w0w0w222218181818181d1d1d1d1d222222221t1t1t1i1i1i1i1i1t1t1t1t131i1n2r1p1x1x2424c5c50w1111112218181d2m33222222223h0w0w222218181818181d1d1d1d1d222222221t1t1t1i1i1i1i1i1t1t1t1t1a1n1q321t23" +
+          "232f2fcbcb0w110w112218181d2m33222222223h0w222218181d1d1d1d1d1d1d1t222222221t1t1t1i1i1i1i1i1t1t1t1t1a1n1q321t23232f2fcbcb0w0w0w0w2218181d333h222222223y22221d1d1d1d1d1d1d1d1t1t22222222221t1t1t1t1t1t1t1t1t22221a1n1q321t23232f2fcbcb0w0w0w0w221d1d1d333h222222223y0w1i1i1t1t2222222222220w0w0w0w0w0w0w0w111111181818180w1s2e2j3q2k2t2t3838cscs22222222001i1t22333h0w1111113y1i1i1t1t2222222222220w0w0w0w0w0w0w0w111111181818180w1s2e2j3q2k2t2t3838cscs222222220w1i1t22333h0w1111113y0w1111131d1d1d1d1d1t1t1t1i1i1t1t1t1t1t22222222221i0s1f1i2e1i1t1t2121c6c61d1d1d1d1i0w0w1d252m1t1t1t22330w1111181d1d1d1d1t1t1t1i1i1t1t1t1t1t22222222221i0w1f1k2j1k1x1x2121c5c51d1d1d1d1i0w0w1d252m1t1t1t22330w0w0w11111818221t1t1t1t1t1t22222222222222221t0y1a1h2k1i1s1s1z1zbzbz1d1d1d1d1t0w0w111t25222222222m0w0w0w11111822221t1t1t1t2222222222222222221t0y1a1h2k1i1s1s1z1zbzbz1d1d1d1d1t110w111t25222222222m0w0w0w1111222222222222222222222222222222220y1a1h2k1i1s1s1z1zbzbz1d1d1d1d22110w0w1t25222222222m0w0w0w0w2222222222222222222222222222222213" +
+          "1i1n2r1p1x1x2424c5c51d1t1d1t2218110w1t25222222222m0w0w0w222222222222222222222222222222221a1n1q321t23232f2fcbcb1d1t1t1t221d180w1t25222222222m0w0w222222222222222222222222222222221a1n1q321t23232f2fcbcb1t1t1t1t221d180w1t25222222222m0w222222222222222222222222222222221a1n1q321t23232f2fcbcb1t1t1t1t221d180w1t25222222222m222222222222222222222222222222221a1n1q321t23232f2fcbcb1t1t1t1t221d180w1t25222222222m0w0w0w11111118181818181d1d1d11222m2q3v2s38383g3gczcz222222220w1t1t223h3y181818183y0w0w0w11111118181818181d1d0w222m2q3v2s38383g3gczcz222222220w1t1t22333h111818183y0w0w0w11111118181818181d0w1s2e2j3q2k2t2t3838cscs222222220w1t1t22333h111118183y0w0w0w11111118181818180w1s2e2j3q2k2t2t3838cscs222222220w1i1t22333h111111183y0w0w0w0w1111181818180w1s2e2j3q2k2t2t3838cscs222222220w1i1t22333h0w1111113y0w0w0w0w11111818180w1s2e2j3q2k2t2t3838cscs222222220w1t1t22333h0w1111113y0w0w0w0w111118180w222m2q3v2s38383g3gczcz1t2222220w1t1t22333h111111183y0w0w0w0w1111110w222m2q3v2s38383g3gczcz1t221t220w1t1t223h3y111118183y0w" +
+          "0w0w0w11110w242m2q3v2s38383g3gczcz1t1t1t1t111t1t223h3y111818183y0w0w0w0w1111242m2q3v2s38383g3gczcz1t1t1t1t111t22223h3y181818183y0w0w0w0w11262m2q3v2s38383g3gczcz1t1t1t1t112222223h3y181818183y0w0w0w18262m2q3v2s38383g3gczcz1t221t22182222223h3y1818181d3y0w0w18262m2q3v2s38383g3gczcz1t222222182222223h3y18181d1d3y0w18262m2q3v2s38383g3gczcz22222222182222223h3y181d1d1d3y18262m2q3v2s38383g3gczcz22222222182222223h3y1d1d1d1d3y1s2e2j3q2k2t2t3838cscs222222220w1i1t22333h0w1111113y0y1124141g1g1j1jbkbk1h1h1h1h1s130y1a2j32222424263o0e130m0x0x121296961q1q1q1q2e1i1a1n2u3h2m2m2m2m3y120e0x0x12128f8f1t1t1t1t2j1n1h1q333l2q2q2q2q441214141n1n7u7u383838383q2r2k32464m3v3v3v3v540m0m0w0w8e8e1z1z1z1z2k1p1i1t383o2s2s2s2s450e0m0m8080292929292t1x1s233h3u383838384i0m0m8080292929292t1x1s233h3u383838384i0e7d7d2k2k2k2k38241z2f3p443g3g3g3g4m7d7d2k2k2k2k38241z2f3p443g3g3g3g4m7dcececececsc5bzcbd4djczczczczdzcececececsc5bzcbd4djczczczczdz0w0w0w221d1d1t333h222222223y0w0w221d1d1t333h222222223y0w221d1d1t333h222222223y221d1d1t333h" +
+          "222222223y1i1t22333h0w1111113y0w1d252m1t1t1t223318252m1t1t2222331t2522222222251d3h3h3h3h113y3y3y3y250w0w0w3y0w0w3y0w3y3y",
+        chd: "0q0s0x0z14232d2h37373737393939393a3a3d3d3d3d3q3q3q3q3737322w2w323232393i3i3i3i3i3i484837372w2s2s2s2s2w2w334e4848484848484e4e4e4e4e4e4e4e48323a3a4f3d3l3l3s3s8e8e3i3i3i3i4837322w3z4l4e4e4e4e4y0s0s0s10232d2h37373737393939393a3a3d3d3d3d3q3q3q3q3737322w2w323232393i3i3i3i3i3i484837372w2s2s2s2s2w2w334e4848484848484e4e4e4e4e4e4e4e48323a3a4f3d3l3l3s3s8e8e3i3i3i3i4837322w3z4l4e4e4e4e4y0q0s0z232d2h37373737393939393a3a3d3d3d3d3q3q3q3q3737322w2w323232393i3i3i3i3i3i484837372w2s2s2s2s2w2w334e4848484848484e4e4e4e4e4e4e4e48323a3a4f3d3l3l3s3s8e8e3i3i3i3i4837322w3z4l4e4e4e4e4y0q0x232d2h37373737393939393a3a3d3d3d3d3q3q3q3q3737322w2w323232393i3i3i3i3i3i484837372w2s2s2s2s2w2w334e4848484848484e4e4e4e4e4e4e4e48323a3a4f3d3l3l3s3s8e8e3i3i3i3i4837322w3z4l4e4e4e4e4y0q232d2h37373737393939393a3a3d3d3d3d3q3q3q3q3737322w2w323232393i3i3i3i3i3i484837372w2s2s2s2s2w2w334e4848484848484e4e4e4e4e4e4e4e48323a3a4f3d3l3l3s3s8e8e3i3i3i3i4837322w3z4l4e4e4e4e4y1t242d32323232343434343636383838383l3l3l3l32322s2m2m2s2w2w353939393939" +
+          "393z3z32322m2m2m2m2m2m2m2w443z3z3z3z3z3z44444444444444443z2s363646383g3g3n3n8787393939393z312s2m3t4h444444444s0z161h1l1l1l1l1l1l1l1p1p1s1s1s1s252525251l1h1f17171f1f1h1l1n1n1n1n1n1n2j2j1l1l17171711110w0q0m2j2j2j2j2j2j2j2j2j2j2j2j2j2j2j2j1f1p1s2w1t202029296y6y1n1n1n1n2j1h1f0w282u2j2j2j2j3d0s13131313131313181i1i1k1k1k1k1v1v1v1v1311110w0w111118181d1d1d1d1d1d222213130w0w0w0w0w0w0w1122222222222222222222222222222222131i1n2r1p1x1x24246l6l1d1d1d1d2218110w1t25222222222m0w0y1010101011121i1c1f1f1f1f1q1q1q1q100w0w0w0w0w0w0w12181818181d1d1t1t0y0w0w0w0w0w11111818221t1t1t1t1t1t22222222222222221t0y1c1i2l1k1t1t20206f6f1d1d1d1d1t0w0w111t25222222222m0w1010101011181i1i1j1j1j1j1v1v1v1v100w0w0w0w1111181818181818181d1i1i0w0w0w1111181d1d1d1d1t1t1t1i1i1t1t1t1t1t22222222221i141i1n2s1q1z1z25256m6m1d1d1d1d1i0w0w1d252m1t1t1t22330m0w0w0w11181f1f1j1j1j1j202020200w0w0w0w111118181818181818181d1i1i000w1111131d1d1d1d1d1t1t1t1i1i1t1t1t1t1t22222222221i0s1f1i2e1i1t1t212167671d1d1d1d1i0w0w1d252m1t1t1t22330w0w0w0w0z1f0y151515" +
+          "151k1k1k1k0w0s0s0y0y0e0y0y0z1313131a1a1a1n1n0m0s0y0y0y131a1a1a1a20201s1n1n1s2020202026262626261i0e0y1426141g1g1j1j5y5y1h1h1h1h1n110y1a2j32202020263o0w0w0w181f1f1j1j1j1j1t1t1t1t0w0w0w0w0w1111181818181818181d1t1t0w0w0w1111181d1d1d1d1t1t1t1t1t1t1t1t1t2222222222221t0w1f1k2j1k1x1x21216l6l1d1d1d1d1t10101d252m1t1t2222330w0w0w1f1f1j1j1j1j1t1t1t1t0w0w0w0w0w0w110w0w1111111818181t1t0w0w111113181d1d1d1d1t1t1t1t1t1t1t1t1t2222222222221t0w1f1k2k1k1x1x21216l6l1d1d1d1d1t10101d252m1t1t2222330w0w1f1f1j1j1j1j1t1t1t1t0w0w0w0w0w0w0w0w0w0w11111118181t1t0w0w111113181d1d1d1d221t1t1t1t1t1t1t1t1t22222222221t0w1f1k2k1k1x1x21216l6l181d1d1d1t10101d252m1t222222330w1a1a1d1d1d1d1o1o1o1o0w0w110w0w0w0w0w0w0w0w111118181t1t1111111113181d1d1d1d22221t1t1t1t1t1t1t1t1t222222221t0w1a1h2k1i1s1s1z1z6f6f181d181d1t10101d252m22222222331a1a1d1d1d1d1o1o1o1o181811110w0w0w0w0w0w0w0w11111822221818111118181d1d1d1d222222222222221t1t1t1t1t222222220y1a1h2k1i1s1s1z1z6f6f181818182218121d252m22222222330j0s0s0s0s121212121f1a1a1a1a1a1a1a1a1i1i1i" +
+          "1n1n1n2e2e1f1f1a1a1a1i1n1n1n1n2m2m2e2e2e2e2m2m2m2m2m2m2m2m2m2e1a0s0s1f0s121212124p4p1q1q1q1q2e1i1i1n2u3h2m2m2m2m3y0j0s0s0s121212121f1a1a1a1a0x1a1a1a1i1i1i1n1n1n2e2e1f1f1a1a1a1i1n1n1n1n2m2m2e2e2e2e2m2m2m2m2m2m2m2m2m2e0y0e0e130m0x0x12124p4p1q1q1q1q2e1i1a1n2u3h2m2m2m2m3y0j0m0m0s0s0s0s1j1d1d1d1d141d1d1d1k1k1k1o1o1o2f2f1j1j1d1d1d1k1o1o1o1o2r2r2f2f2f2f2r2r2r2r2r2r2r2r2r2f150s0s1f0s121212124p4p1s1s1s1s2f1k1d1o303l2r2r2r2r460j0m0s0s0s0s1j1d1d1d1d141d1d1d1k1k1k1o1o1o2f2f1j1j1d1d1d1k1o1o1o1o2r2r2f2f2f2f2r2r2r2r2r2r2r2r2r2f150s0s1f0s121212124p4p1s1s1s1s2f1k1d1o303l2r2r2r2r460j0s0s0s0s1j1d1d1d1d141d1d1d1k1k1k1o1o1o2f2f1j1j1d1d1d1k1o1o1o1o2r2r2f2f2f2f2r2r2r2r2r2r2r2r2r2f150s0s1f0s121212124p4p1s1s1s1s2f1k1d1o303l2r2r2r2r460j0s0s0s1j1d1d1d1d141d1d1d1k1k1k1o1o1o2f2f1j1j1d1d1d1k1o1o1o1o2r2r2f2f2f2f2r2r2r2r2r2r2r2r2r2f150s0s1f0s121212124p4p1s1s1s1s2f1k1d1o303l2r2r2r2r460j0m0m201o1o1o1o1i1o1o1o1t1t1t2424242w2w201t1o1o1o1v2424242436362w2w2w2w3636363636363636362w1k12121i12121212124p4p282828282w1v1o243g3w36" +
+          "3636364l0j0m201o1o1o1o1i1o1o1o1t1t1t2424242w2w201t1o1o1o1v2424242436362w2w2w2w3636363636363636362w1k12121i12121212124p4p282828282w1v1o243g3w363636364l0j201o1o1o1o1i1o1o1o1t1t1t2424242w2w201t1o1o1o1v2424242436362w2w2w2w3636363636363636362w1k12121i12121212124p4p282828282w1v1o243g3w363636364l201o1o1o1o1i1o1o1o1t1t1t2424242w2w201t1o1o1o1v2424242436362w2w2w2w3636363636363636362w1k12121i12121212124p4p282828282w1v1o243g3w363636364l0w0w0w111118181818181818181d1t1t0w0w1111131d1d1d1d1d1t1t1t1t1t1t1t1t222222222222221t0w1f1k2j1k1x1x21216l6l1d1d1d1d1t10101d252m1t222222330w0w0w0w11111818181818181d1t1t0w0w0w0w1118181d1d1d1t1t1t1t1t1t1t1t1t1t22222222221t0s1a1h2j1i1s1s1z1z6f6f1d1d1d1d1t0w0w1d252m1t1t1t22330w0w0w0w111818181818181d1t1t0w0w0w0w0w11181818181t1t1t1t1t1t1t1t1t2222222222221t0m1a1h2j1i1s1s1z1z6f6f1d1d1d1d1t0w0w18252m1t1t2222330w0w0w0w1118181818181d1t1t0w0w0w0w0w11111818181t1t1t1t1t1t1t1t222222222222221t0s1a1h2k1i1s1s1z1z6f6f1d1d1d1d1t0w0w18252m1t222222330w0w0w1111181818181d1t1t110w0w0w0w111118" +
+          "1818221t1t1t1t1t1t22222222222222221t0y1a1h2k1i1s1s1z1z6f6f1d1d1d1d1t0w0w18252m22222222330w0w0w1111111818181t1t11110w0w0w111818181822221t1t1t1t2222222222222222221t0e0x1124131e1e1j1j5x5x1d1d1d1d1t110w18252m22222222330w0w0w1111111818222218110w0w111818181d1d222222222222222222222222222222220y1a1h2k1i1s1s1z1z6f6f181d1d1d22110w18252m22222222330w0w0w11111818222218180w111118181d1d1d22222222222222221t1t1t22222222220y1a1h2k1i1s1s1z1z6f6f181d181d2218111d252m22222222330w0w0w0w1111222218181118181d1d1d1d1d2222222222221t1t1t1t1t1t1t2222220y1a1h2k1i1s1s1z1z6f6f181818182218181d2m33222222223h0w0w0w0w11222218181818181d1d1d1d1d22222222221t1t1t1t1t1t1t1t1t2222131i1n2r1p1x1x24246l6l111818182218181d2m33222222223h0w0w0w0w222218181818181d1d1d1d1d222222221t1t1t1i1i1i1i1i1t1t1t1t131i1n2r1p1x1x24246l6l111811182218181d2m33222222223h0w0w0w222218181818181d1d1d1d1d222222221t1t1t1i1i1i1i1i1t1t1t1t131i1n2r1p1x1x24246l6l0w1111112218181d2m33222222223h0w0w222218181818181d1d1d1d1d222222221t1t1t1i1i1i1i1i1t1t1t1t1a1n1q321t23" +
+          "232f2f6s6s0w110w112218181d2m33222222223h0w222218181d1d1d1d1d1d1d1t222222221t1t1t1i1i1i1i1i1t1t1t1t1a1n1q321t23232f2f6s6s0w0w0w0w2218181d333h222222223y22221d1d1d1d1d1d1d1d1t1t22222222221t1t1t1t1t1t1t1t1t22221a1n1q321t23232f2f6s6s0w0w0w0w221d1d1d333h222222223y0w1i1i1t1t2222222222220w0w0w0w0w0w0w0w111111181818180w1s2e2j3q2k2t2t38387a7a22222222001i1t22333h0w1111113y1i1i1t1t2222222222220w0w0w0w0w0w0w0w111111181818180w1s2e2j3q2k2t2t38387a7a222222220w1i1t22333h0w1111113y0w1111131d1d1d1d1d1t1t1t1i1i1t1t1t1t1t22222222221i0s1f1i2e1i1t1t212167671d1d1d1d1i0w0w1d252m1t1t1t22330w1111181d1d1d1d1t1t1t1i1i1t1t1t1t1t22222222221i0w1f1k2j1k1x1x21216l6l1d1d1d1d1i0w0w1d252m1t1t1t22330w0w0w11111818221t1t1t1t1t1t22222222222222221t0y1a1h2k1i1s1s1z1z6f6f1d1d1d1d1t0w0w111t25222222222m0w0w0w11111822221t1t1t1t2222222222222222221t0y1a1h2k1i1s1s1z1z6f6f1d1d1d1d1t110w111t25222222222m0w0w0w1111222222222222222222222222222222220y1a1h2k1i1s1s1z1z6f6f1d1d1d1d22110w0w1t25222222222m0w0w0w0w2222222222222222222222222222222213" +
+          "1i1n2r1p1x1x24246l6l1d1t1d1t2218110w1t25222222222m0w0w0w222222222222222222222222222222221a1n1q321t23232f2f6s6s1d1t1t1t221d180w1t25222222222m0w0w222222222222222222222222222222221a1n1q321t23232f2f6s6s1t1t1t1t221d180w1t25222222222m0w222222222222222222222222222222221a1n1q321t23232f2f6s6s1t1t1t1t221d180w1t25222222222m222222222222222222222222222222221a1n1q321t23232f2f6s6s1t1t1t1t221d180w1t25222222222m0w0w0w11111118181818181d1d1d11222m2q3v2s38383g3g7k7k222222220w1t1t223h3y181818183y0w0w0w11111118181818181d1d0w222m2q3v2s38383g3g7k7k222222220w1t1t22333h111818183y0w0w0w11111118181818181d0w1s2e2j3q2k2t2t38387a7a222222220w1t1t22333h111118183y0w0w0w11111118181818180w1s2e2j3q2k2t2t38387a7a222222220w1i1t22333h111111183y0w0w0w0w1111181818180w1s2e2j3q2k2t2t38387a7a222222220w1i1t22333h0w1111113y0w0w0w0w11111818180w1s2e2j3q2k2t2t38387a7a222222220w1t1t22333h0w1111113y0w0w0w0w111118180w222m2q3v2s38383g3g7k7k1t2222220w1t1t22333h111111183y0w0w0w0w1111110w222m2q3v2s38383g3g7k7k1t221t220w1t1t223h3y111118183y0w" +
+          "0w0w0w11110w242m2q3v2s38383g3g7k7k1t1t1t1t111t1t223h3y111818183y0w0w0w0w1111242m2q3v2s38383g3g7k7k1t1t1t1t111t22223h3y181818183y0w0w0w0w11262m2q3v2s38383g3g7k7k1t1t1t1t112222223h3y181818183y0w0w0w18262m2q3v2s38383g3g7k7k1t221t22182222223h3y1818181d3y0w0w18262m2q3v2s38383g3g7k7k1t222222182222223h3y18181d1d3y0w18262m2q3v2s38383g3g7k7k22222222182222223h3y181d1d1d3y18262m2q3v2s38383g3g7k7k22222222182222223h3y1d1d1d1d3y1s2e2j3q2k2t2t38387a7a222222220w1i1t22333h0w1111113y0y1124141g1g1j1j5y5y1h1h1h1h1s130y1a2j32222424263o0e130m0x0x12124p4p1q1q1q1q2e1i1a1n2u3h2m2m2m2m3y120e0x0x12124a4a1t1t1t1t2j1n1h1q333l2q2q2q2q441214141n1n3w3w383838383q2r2k32464m3v3v3v3v540m0m0w0w48481z1z1z1z2k1p1i1t383o2s2s2s2s450e0m0m3z3z292929292t1x1s233h3u383838384i0m0m3z3z292929292t1x1s233h3u383838384i0e3p3p2k2k2k2k38241z2f3p443g3g3g3g4m3p3p2k2k2k2k38241z2f3p443g3g3g3g4m3p6w6w6w6w7a6l6f6s7n807k7k7k7k8e6w6w6w6w7a6l6f6s7n807k7k7k7k8e0w0w0w221d1d1t333h222222223y0w0w221d1d1t333h222222223y0w221d1d1t333h222222223y221d1d1t333h" +
+          "222222223y1i1t22333h0w1111113y0w1d252m1t1t1t223318252m1t1t2222331t2522222222251d3h3h3h3h113y3y3y3y250w0w0w3y0w0w3y0w3y3y",
+        sgl: "1j1o1t232n4b4q556e6o6o6o6o6o6o6o6j6j6t6t6t6t7i7i7i7i6o6o5z5z5z5z69696o7n7n7n7n7s7s8m8m6o6o5z5f5f5f5f5z5z698w8m8m8m8m8m8m8w8w8w8w8w8w8w8w8m5z6j6j8m6t7d7d7n7nhihi7s7s7s7s8m6e5z5z8c918w8w8w8wa51j1o1o234b4q556e6o6o6o6o6o6o6o6j6j6t6t6t6t7i7i7i7i6o6o5z5z5z5z69696o7n7n7n7n7s7s8m8m6o6o5z5f5f5f5f5z5z698w8m8m8m8m8m8m8w8w8w8w8w8w8w8w8m5z6j6j8m6t7d7d7n7nhihi7s7s7s7s8m6e5z5z8c918w8w8w8wa51j1j1t4b4q556e6o6o6o6o6o6o6o6j6j6t6t6t6t7i7i7i7i6o6o5z5z5z5z69696o7n7n7n7n7s7s8m8m6o6o5z5f5f5f5f5z5z698w8m8m8m8m8m8m8w8w8w8w8w8w8w8w8m5z6j6j8m6t7d7d7n7nhihi7s7s7s7s8m6e5z5z8c918w8w8w8wa51j1t4b4q556e6o6o6o6o6o6o6o6j6j6t6t6t6t7i7i7i7i6o6o5z5z5z5z69696o7n7n7n7n7s7s8m8m6o6o5z5f5f5f5f5z5z698w8m8m8m8m8m8m8w8w8w8w8w8w8w8w8m5z6j6j8m6t7d7d7n7nhihi7s7s7s7s8m6e5z5z8c918w8w8w8wa51j4b4q556e6o6o6o6o6o6o6o6j6j6t6t6t6t7i7i7i7i6o6o5z5z5z5z69696o7n7n7n7n7s7s8m8m6o6o5z5f5f5f5f5z5z698w8m8m8m8m8m8m8w8w8w8w8w8w8w8w8m5z6j6j8m6t7d7d7n7nhihi7s7s7s7s8m6e5z5z8c918w8w8w8wa54b4g4q5z5z5z5z64646464646464646464787878785z5z5f5f5f5f5z5z64787878787d" +
+          "7d8c8c5z5z5f555555555f5f5z8m8c8c8c8c8c8c8m8m8m8m8m8m8m8m8c5f64648c6473737d7dh3h37d7d7d7d8c5z5f5f878w8m8m8m8m9v232s3h3m3m3m3m3m3m3m3r3r3w3w3w3w4g4g4g4g3m3h2x2x2x2x3c3c3m4b4b4b4b4b4b5f5f3m3m2x23231o1o1o1e1e5u5f5f5f5f5f5f5u5u5u5u5u5u5u5u5f2x3r3r5z3w4b4b4l4legeg4b4b4b4b5f3h2x1o55695u5u5u5u7n1o2x2x2x2x2x2x2x2x3m3m3m3m3m3m4b4b4b4b2x23231o1o23232x2x3m3m3m3m3m3m4g4g2x2x1o1e1e1e1e1o1o234g4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g2x3m3r5z3w4b4b4l4ldrdr3m3m3m3m4g2x231o4b4q4g4g4g4g5u1o1t1t1t1t1t23283m2s2s2s2s2s3m3m3m3m1t1o1e1e1e1e1o1o282x2x2x2x3m3m4b4b1t1o1e1e1e1o23232x2x4g4b4b4b4b4b4b4g4g4g4g4g4g4g4g4b1t2s2x5a3c3r3r4646d2d23m3m3m3m4b1o1e234b4q4g4g4g4g5u1e1t1t1t1t232x3m3m3m3m3m3m4b4b4b4b1t1e1e1o1o23232x2x2x2x2x2x2x3m3h3h1e1e1o23232x3m3m3m3m4b4b4b3h3h4b4b4b4b4b4g4g4g4g4g3h283m3r5z3w4b4b4g4gdrdr3m3m3m3m3h1e1e3m4q5u4b4b4b4g731e1o1o1o232x3c3c3m3m3m3m4b4b4b4b1o1e1o1o23232x2x2x2x2x2x2x2x3m3h3h001e23232x3m3m3m3m3m4b4b4b3h3h4b4b4b4b4b4g4g4g4g4g3h1o3c3m553m4b4b4g4gcxcx3m3m3m3m3h1e1o3m4q5u4b4b4b4g731e1e1o1o233c1y2n2n2n" +
+          "2n3r3r3r3r1e1o1o1o1o141o1o232s2s2s3h3h3h46461e1e1o23232s3h3h3h3h4g4g4b46464b4g4g4q4q5a5a5a5a5a3h141y2d4g2d3c3c3m3mcici3w3w3w3w461y233h5k784g4q4q5a7x1e1e1o2x3c3c3m3m3m3m4b4b4b4b1e1e1e1o1o23232x2x2x2x2x2x2x3m4b4b1o1e1o23232x3m3m3m3m4b4b4b4b4b4b4b4b4b4g4g4g4g4g4g4b1o3c3m5z3r4b4b4g4gdrdr3m3m3m3m4b1t1t3m4q5u4b4b4g4g731e1e1o3c3c3m3m3m3m4b4b4b4b1e1e1o1o1o1o231o1o2323232x2x2x4b4b1o1o23232x2x3m3m3m3m4b4b4b4b4b4b4b4b4b4g4g4g4g4g4g4b1o3c3m5k3r4b4b4g4gdrdr3m3m3m3m4b1t1t3m4q5u4b4b4g4g731e1e3c3c3m3m3m3m4b4b4b4b1o1o1o1o1o1o1o1o1o1o2323232x2x4b4b1o1o23232x2x3m3m3m3m4g4b4b4b4b4b4b4b4b4b4g4g4g4g4g4b1o3c3m5k3r4b4b4g4gdrdr2x3m3m3m4b1t1t3m4q5u4b4g4g4g731e3c3c3c3c3c3c3w3w3w3w1o1o231o1o1o1o1e1e1o1o23232x2x4b4b232323232x2x3m3m3m3m4g4g4b4b4b4b4b4b4b4b4b4g4g4g4g4b1o3c3h5k3r41414b4bdcdc2x3m2x3m4b1t1t3m4q5u4g4g4g4g732s3c3c3c3c3c3w3w3w3w2x2x23231o1o1e1e1e1e1o1o23232x4g4g2x2x23232x2x3m3m3m3m4g4g4g4g4g4g4g4b4b4b4b4b4g4g4g4g233c3h5k3r41414b4bdcdc2x2x2x2x4g2x283m4q5u4g4g4g4g73141o1o1o1o282828283c3c3c2s2s2s2s2s3c3m3m3m" +
+          "3w3w3w5a5a3c3c2s3c3c3m3w3w3w3w5z5z5a5a5a5a5z5z5z5z5z5z5z5z5z5a2s1o1o3c1o282828289v9v4g4g4g4g5a3m3m3w697n5z5z5z5z8h141o1o1o282828283c3c3c2s2s1y2s2s3c3m3m3m3w3w3w5a5a3c3c2s3c3c3m3w3w3w3w5z5z5a5a5a5a5z5z5z5z5z5z5z5z5z5a1y1414281e1t1t28289v9v4g4g4g4g5a3m3c3w697n5z5z5z5z8h141e1e1o1o1o1o3m3c3c2s2s2n2s2s3c3m3m3m4646465a5a3m3m2s3c3c3m4646464664645a5a5a5a6464646464646464645a2n1o1o3c1o282828289v9v4g4g4g4g5a3m3c466t7x646464648r141e1o1o1o1o3m3c3c2s2s2n2s2s3c3m3m3m4646465a5a3m3m2s3c3c3m4646464664645a5a5a5a6464646464646464645a2n1o1o3c1o282828289v9v4g4g4g4g5a3m3c466t7x646464648r141o1o1o1o3m3c3c2s2s2n2s2s3c3m3m3m4646465a5a3m3m2s3c3c3m4646464664645a5a5a5a6464646464646464645a2n1o1o3c1o282828289v9v4g4g4g4g5a3m3c466t7x646464648r141o1o1o3m3c3c2s2s2n2s2s3c3m3m3m4646465a5a3m3m2s3c3c3m4646464664645a5a5a5a6464646464646464645a2n1o1o3c1o282828289v9v4g4g4g4g5a3m3c466t7x646464648r141e1e4b3w3w3h3h3h3h3h3w4b4b4b4q4q4q64644b4b3h3w3w4b4q4q4q4q787864646464787878787878787878643r28283m28282828289v9v5a5a5a5a644b3w4q7i8h78" +
+          "78787896141e4b3w3w3h3h3h3h3h3w4b4b4b4q4q4q64644b4b3h3w3w4b4q4q4q4q787864646464787878787878787878643r28283m28282828289v9v5a5a5a5a644b3w4q7i8h7878787896144b3w3w3h3h3h3h3h3w4b4b4b4q4q4q64644b4b3h3w3w4b4q4q4q4q787864646464787878787878787878643r28283m28282828289v9v5a5a5a5a644b3w4q7i8h78787878964b3w3w3h3h3h3h3h3w4b4b4b4q4q4q64644b4b3h3w3w4b4q4q4q4q787864646464787878787878787878643r28283m28282828289v9v5a5a5a5a644b3w4q7i8h78787878961e1o1o23232x2x2x2x2x2x2x2x3m4b4b1o1o23232x3m3m3m3m3m4b4b4b4b4b4b4b4b4g4g4g4g4g4g4g4b1o3c3m5z3r4b4b4g4gdrdr3m3m3m3m4b1t1t3m4q5u4b4g4g4g731e1e1o1o23232x2x2x2x2x2x3m4b4b1e1e1o1o232x2x3m3m3m4b4b4b4b4b4b4b4b4b4b4g4g4g4g4g4b1o3c3h5k3r41414b4bdcdc3m3m3m3m4b1e1e3m4q5u4b4b4b4g731e1e1o1o232x2x2x2x2x2x3m4b4b1o1e1e1o1o232x2x2x2x4b4b4b4b4b4b4b4b4b4g4g4g4g4g4g4b1e3c3h5k3r41414b4bdcdc3m3m3m3m4b1e1e2x4q5u4b4b4g4g731e1e1o1o232x2x2x2x2x3m4b4b1o1o1e1e1o23232x2x2x4b4b4b4b4b4b4b4b4g4g4g4g4g4g4g4b1e2s2x5a3c3r3r4646d2d23m3m3m3m4b1o1e2x4q5u4b4g4g4g731e1e1o23232x2x2x2x3m4b4b231o1e1e1o23232x" +
+          "2x2x4g4b4b4b4b4b4b4g4g4g4g4g4g4g4g4b1o2s2x5a3c3r3r4646d2d23m3m3m3m4b1o1e2x4q5u4g4g4g4g731e1e1o2323232x2x2x4b4b23231e1o1o232x2x2x2x4g4g4b4b4b4b4g4g4g4g4g4g4g4g4g4b141y234g2d3c3c3m3mcici3m3m3m3m4b231o2x4q5u4g4g4g4g731e1o1o2323232x2x4g4g2x231o1o232x2x2x3m3m4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g1o2s2x5a3c3r3r4646d2d22x3m3m3m4g231o2x4q5u4g4g4g4g731e1o1o23232x2x4g4g2x2x1o23232x2x3m3m3m4g4g4g4g4g4g4g4g4b4b4b4g4g4g4g4g1o2s2x5a3c3r3r4646d2d22x3m2x3m4g2x233m4q5u4g4g4g4g731e1e1e1o23234g4g2x2x232x2x3m3m3m3m3m4g4g4g4g4g4g4b4b4b4b4b4b4b4g4g4g233c3h5k3r41414b4bdcdc2x2x2x2x4g2x2x3m5u734g4g4g4g7s1e1e1e1o234g4g2x2x2x2x2x3m3m3m3m3m4g4g4g4g4g4b4b4b4b4b4b4b4b4b4g4g2s3m3r5z3w4b4b4l4ldrdr232x2x2x4g2x2x3m5u734g4g4g4g7s1e1e1o1o4g4g2x2x2x2x2x3m3m3m3m3m4g4g4g4g4b4b4b3h3h3h3h3h4b4b4b4b2s3m3r5z3w4b4b4l4ldrdr232x232x4g2x2x3m5u734g4g4g4g7s1e1e1o4g4g2x2x2x2x2x3m3m3m3m3m4g4g4g4g4b4b4b3h3h3h3h3h4b4b4b4b2s3m3r5z3w4b4b4l4ldrdr1o2323234g2x2x3m5u734g4g4g4g7s1e1e4g4g2x2x2x2x2x3m3m3m3m3m4g4g4g4g4b4b4b3h3h3h3h3h4b4b4b4b3h3w4b734b4q" +
+          "4q5f5fegeg1o231o234g2x2x3m5u734g4g4g4g7s1e4g4g2x2x3m3m3m3m3m3m3m4b4g4g4g4g4b4b4b3h3h3h3h3h4b4b4b4b3h3w4b734b4q4q5f5fegeg1e1o1o1o4g2x2x3m737s4g4g4g4g8m4g4g3m3m3m3m3m3m3m3m4b4b4g4g4g4g4g4b4b4b4b4b4b4b4b4b4g4g3h3w4b734b4q4q5f5fegeg1e1o1e1o4g3m3m3m737s4g4g4g4g8m1e3h3h4b4b4g4g4g4g4g4g1o1o1e1e1e1o1o1o2323232x2x2x2x1e4b5a5f7x5k64647373ffff4g4g4g4g003h4b4g737s1o2323238m3h3h4b4b4g4g4g4g4g4g1o1o1o1e1e1e1o1o2323232x2x2x2x1e4b5a5f7x5k64647373ffff4g4g4g4g1e3h4b4g737s1o2323238m1e23232x3m3m3m3m3m4b4b4b3h3h4b4b4b4b4b4g4g4g4g4g3h1o3c3m553m4b4b4g4gcxcx3m3m3m3m3h1e1o3m4q5u4b4b4b4g731o23232x3m3m3m3m4b4b4b3h3h4b4b4b4b4b4g4g4g4g4g3h1o3c3m5z3r4b4b4g4gdrdr3m3m3m3m3h1e1e3m4q5u4b4b4b4g731e1e1o23232x2x4g4b4b4b4b4b4b4g4g4g4g4g4g4g4g4b1o2s2x5a3c3r3r4646d2d23m3m3m3m4b1o1e234b4q4g4g4g4g5u1e1o1o23232x4g4g4b4b4b4b4g4g4g4g4g4g4g4g4g4b233c3h5k3r41414b4bdcdc3m3m3m3m4b231o234b4q4g4g4g4g5u1e1o1o23234g4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g233c3h5k3r41414b4bdcdc3m3m3m3m4g231o1o4b4q4g4g4g4g5u1e1e1o1o4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g2s" +
+          "3m3r5z3w4b4b4l4ldrdr3m4b3m4b4g2x231e4b4q4g4g4g4g5u1e1e1o4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g3h3w4b734b4q4q5f5fegeg3m4b4b4b4g3m2x1e4b4q4g4g4g4g5u1e1e4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g3h3w4b734b4q4q5f5fegeg4b4b4b4b4g3m2x1e4b4q4g4g4g4g5u1e4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g3h3w4b734b4q4q5f5fegeg4b4b4b4b4g3m2x1e4b4q4g4g4g4g5u4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g4g3h3w4b734b4q4q5f5fegeg4b4b4b4b4g3m2x1e4b4q4g4g4g4g5u1e1e1o2323232x2x2x2x2x3m3m3m234g5z648h697d7d7n7nfufu4g4g4g4g1o4b4b4g7s8m2x2x2x2x8m1e1e1o2323232x2x2x2x2x3m3m1o4g5z648h697d7d7n7nfufu4g4g4g4g1o4b4b4g737s232x2x2x8m1e1o1o2323232x2x2x2x2x3m1o4b5a5f7x5k64647373ffff4g4g4g4g1e4b4b4g737s23232x2x8m1o1o1o2323232x2x2x2x2x1o4b5a5f7x5k64647373ffff4g4g4g4g1e3h4b4g737s2323232x8m1e1e1o1o23232x2x2x2x1e4b5a5f7x5k64647373ffff4g4g4g4g1e3h4b4g737s1o2323238m1e1e1o1o23232x2x2x1e4b5a5f7x5k64647373ffff4g4g4g4g1o4b4b4g737s1o2323238m1e1e1o1o23232x2x1e4g5z648h697d7d7n7nfufu4b4g4g4g1o4b4b4g737s2323232x8m1e1e1o1o2323231o4g5z648h697d7d7n7nfufu4b4g4b4g1o4b4b4g7s8m23232x2x8m1e" +
+          "1e1o1o23231o4v5z648h697d7d7n7nfufu4b4b4b4b234b4b4g7s8m232x2x2x8m1e1e1o1o23234v5z648h697d7d7n7nfufu4b4b4b4b234b4g4g7s8m2x2x2x2x8m1e1e1o1o235a5z648h697d7d7n7nfufu4b4b4b4b234g4g4g7s8m2x2x2x2x8m1e1e1e2x5a5z648h697d7d7n7nfufu4b4g4b4g2x4g4g4g7s8m2x2x2x3m8m1e1e2x5a5z648h697d7d7n7nfufu4b4g4g4g2x4g4g4g7s8m2x2x3m3m8m1e2x5a5z648h697d7d7n7nfufu4g4g4g4g2x4g4g4g7s8m2x3m3m3m8m2x5a5z648h697d7d7n7nfufu4g4g4g4g2x4g4g4g7s8m3m3m3m3m8m4b5a5f7x5k64647373ffff4g4g4g4g1e3h4b4g737s1o2323238m1y234g2d3c3c3m3mcici3w3w3w3w4b28233h5k784g4v4v5a7x14281e1t1t28289v9v4g4g4g4g5a3m3c3w697n5z5z5z5z8h28141t1t28288w8w4l4l4l4l5f3r3h4b737s646464648m282s2s3w3w8c8c7i7i7i7i7x5z5k738r9q8h8h8h8haf1e1e1t1t8m8m4q4q4q4q5k3w3r4b787x696969698r141e1e8c8c5f5f5f5f644b414q7n8c7d7d7d7d911e1e8c8c5f5f5f5f644b414q7n8c7d7d7d7d91147s7s5z5z5z5z734g4b5f7s8m7n7n7n7n9l7s7s5z5z5z5z734g4b5f7s8m7n7n7n7n9l7seqeqeqeqffdrdcegg9hdfufufufuiceqeqeqeqffdrdcegg9hdfufufufuic1e1e1e4g3m3m4b737s4g4g4g4g8m1e1e4g3m3m4b737s4g4g4g4g8m1e4g3m3m4b737s4g4g4g4g8m4g3m3m4b737s" +
+          "4g4g4g4g8m3h4b4g737s1o2323238m1e3m4q5u4b4b4b4g732x4q5u4b4b4g4g734b4q4g4g4g4g4q3m7s7s7s7s238m8m8m8m4q1e1e1o8m1e1e8m1e8m8m"
+      };
+      var AEL_FARES = {
+        "HOK-AIR": [120, 60, 130], "HOK-AWE": [120, 60, 130],
+        "KOW-AIR": [105, 52.5, 115], "KOW-AWE": [105, 52.5, 115],
+        "TSY-AIR": [73, 36.5, 80], "TSY-AWE": [73, 36.5, 80],
+        "AIR-AWE": [6.5, 3.2, 7]
+      };
+      function renderMtrFare() {
+        var destSelect = document.getElementById("mtrDest");
+        if (!destSelect || !destSelect.value) return;
+        var from = mtr.station, to = destSelect.value;
+        var fromName = (mtrStationName[from] || from) + "站";
+        var toName = (mtrStationName[to] || to) + "站";
+        if (from === to) {
+          setFare("mtrFare", "車費（成人八達通）", "—",
+            "上車站同落車站都係「" + fromName + "」，揀返落車站先計到車費。");
+          return;
+        }
+        var ael = AEL_FARES[from + "-" + to] || AEL_FARES[to + "-" + from];
+        var i = MTR_FARE_ORDER.indexOf(from), j = MTR_FARE_ORDER.indexOf(to);
+        if (ael && (mtr.line === "AEL" || i < 0 || j < 0)) {
+          setFare("mtrFare", "車費（成人八達通）", fmtFare(ael[0]),
+            fromName + " → " + toName + "（機場快綫）· 小童八達通 " + fmtFare(ael[1]) +
+            " · 成人單程票 " + fmtFare(ael[2]) + "。");
+          return;
+        }
+        if (i < 0 || j < 0) {
+          setFare("mtrFare", "車費（成人八達通）", "—", "呢個車程暫時查唔到車費，請睇返站內車費表。");
+          return;
+        }
+        var n = MTR_FARE_ORDER.length;
+        var note = fromName + " → " + toName +
+          " · 學生八達通 " + fmtFare(triangleFare(MTR_FARES.std, n, i, j)) +
+          " · 小童八達通 " + fmtFare(triangleFare(MTR_FARES.chd, n, i, j)) +
+          " · 成人單程票 " + fmtFare(triangleFare(MTR_FARES.sgl, n, i, j)) + "。";
+        if (mtr.line === "EAL") note += "東鐵綫頭等車費另計。";
+        setFare("mtrFare", "車費（成人八達通）",
+          fmtFare(triangleFare(MTR_FARES.adt, n, i, j)), note);
+      }
+      var LRT_FARES = {
+        adt: "1f1f1h1h1h1i1i1i1i1i1i1i1p1p1p1i1i1i1i1i1i1i1i1i1i1f1f1h1h1h1i1i1i1i1i1i1i1i1p1p1t1t1t221t2222222222252225252525252525252522222525251h1f1f1h1h1h1i1i1i1i1i1i1p1p1i1i1i1i1i1i1i1i1i1i1i1f1h1h1h1i1i1i1i1i1i1i1i1p1p1p1t1t1t221t2222222222252225252525252525252522222525251i1f1f1h1h1h1i1i1i1i1i1p1i1i1i1i1i1i1i1i1h1i1i1i1h1h1h1i1i1i1i1i1i1i1i1i1i1p1p1p1t1t1t1t1t221t2222222222252225252525252522222225251i1f1f1h1h1i1i1i1i1i1i1i1i1i1i1i1h1i1h1h1i1i1i1h1h1i1i1i1i1i1h1i1i1i1i1i1i1p1p1p1t1t1t1t1t1t1t2222222222222222252525251t222222251i1f1f1h1h1i1i1i1i1i1i1i1i1i1h1h1h1h1h1h1i1i1h1i1i1i1i1i1h1h1h1i1i1i1i1i1i1p1p1p1t1p1t1t1t1t1t221t2222222222222525221t1t2222221i1f1f1h1h1i1i1i1i1i1i1i1h1h1h1h1h1f1h1h1i1i1i1i1i1h1h1h1h1h1h1i1i1i1i1i1i1p1p1p1p1p1t1p1t1t1t1t1t221t2222222222221t1t1t22221i1f1h1h1h1i1i1i1i1i1h1h1h1f1h1f1f1h1h1h1i1i1i1h1h1h1h1f1h1h1h1i1i1i1i1i1i1p1p1p1p1p1p1p1t1t1t1t1t1t1t1t222222221p1t1t1t221i1f1h1h1h1i1i1i1i1h1h1h1f1f1f1f1h1h1h1i1i1h1h1h1h1f1f1f1h1h1h1i1i1i1i1i1i1p1i1p1p1p1p1p1t1p1t1t1t1t1t1t22" +
+          "221t1p1p1t1t1t1h1f1f1h1h1h1h1i1i1i1h1h1h1h1h1h1h1f1i1i1h1h1h1h1f1f1f1h1h1h1h1h1i1i1i1i1i1i1i1i1i1i1p1p1p1p1p1p1p1p1t1t1t1t1i1p1p1p1t1h1f1f1h1h1h1h1i1h1h1h1h1h1h1h1f1f1i1i1i1h1h1h1h1f1h1h1h1h1h1h1h1i1i1i1i1i1i1i1i1i1i1p1i1p1p1p1p1p1p1t1t1p1i1i1p1p1p1i1f1f1h1h1h1h1h1h1h1h1h1h1h1f1f1i1i1i1i1h1h1h1h1h1h1h1h1h1h1h1h1i1i1i1i1i1i1i1i1i1i1i1i1p1i1p1p1p1p1p1p1i1i1i1p1p1i1f1f1f1h1h1h1h1h1i1i1i1h1h1f1i1i1i1i1i1i1h1h1h1h1h1h1f1f1h1h1h1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1p1p1p1p1i1i1i1i1p1i1f1f1f1h1h1h1i1i1i1i1h1h1h1i1i1i1i1i1i1i1h1h1h1h1f1f1f1f1h1h1h1i1h1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1f1f1h1h1h1i1i1i1i1i1h1h1p1i1i1i1i1i1i1i1i1h1h1h1f1f1h1h1h1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1p1p1p1p1i1i1i1i1p1i1f1f1h1h1h1i1i1i1h1h1h1p1i1i1i1i1i1i1i1i1h1h1h1f1f1h1h1h1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1p1p1p1p1i1i1i1i1p1i1f1f1h1h1h1i1h1h1h1h1p1p1i1i1i1i1i1i1i1i1h1h1h1h1h1h1i1i1i1i1i1i1i1i1i1i1i1i1p1i1p1p1p1p1p1p1i1i1i1p1p1i1f1f1h1h1h1h1h1h1h1p1i1i1i1i1i1i1i1i1i1i1h1h1h1h1i1i1i1i1i1i1i1i1i1i1p1i1p1p1p1p1p1p1t1t1p1i1i1p" +
+          "1p1p1i1f1f1h1h1h1f1h1h1i1i1i1i1i1i1i1h1i1i1i1i1h1h1i1i1i1i1i1i1i1i1i1i1p1p1p1p1p1p1p1p1t1t1t1t1i1p1p1p1t1i1f1f1h1f1f1f1h1i1i1i1i1i1i1h1h1h1i1i1i1i1i1i1i1i1i1i1i1i1p1i1p1p1p1p1p1t1p1t1t1t1t1t1t1p1p1p1t1t1i1f1f1f1f1f1h1i1i1i1i1h1h1h1h1h1h1i1i1i1i1i1i1i1i1p1i1p1p1p1p1p1t1p1t1t1t1t1t1t22221t1p1p1t1t1t1i1f1f1f1h1h1i1i1i1i1h1i1h1h1h1h1i1i1i1i1i1i1i1p1p1p1p1p1p1p1t1t1t1t1t1t1t1t222222221p1t1t1t221i1f1h1h1h1i1i1i1h1h1h1h1f1h1h1h1i1i1i1i1i1i1p1p1p1p1p1p1p1t1t1t1t1t1t1t1t222222221p1t1t1t221i1f1h1h1i1i1i1h1h1h1h1f1h1h1h1i1i1i1i1i1i1p1p1p1p1p1p1p1t1t1t1t1t1t1t1t222222221p1t1t1t221i1f1f1i1i1i1i1i1i1h1h1h1i1i1i1i1i1i1i1i1i1i1i1i1p1i1p1p1p1p1p1t1p1t1t1t1t1t1t1p1p1p1t1t1i1f1i1i1i1i1i1i1h1h1h1i1i1i1h1h1i1i1i1i1i1i1i1i1i1i1p1p1p1p1p1p1p1p1t1t1t1t1i1p1p1p1t1i1i1i1i1i1h1h1h1h1h1h1i1h1h1h1h1i1i1i1i1i1i1i1i1i1i1p1i1p1p1p1p1p1p1t1t1p1i1i1p1p1p1i1f1f1h1h1h1h1i1i1i1i1i1i1p1p1p1t1t1t1t1t221t2222222222252225252525252522222225251h1f1f1h1h1h1h1h1i1i1i1i1i1p1p1p1t1t1t1t1t1t1t2222222222222222252525251t222222251h1f1f" +
+          "1h1h1h1h1h1i1i1i1i1i1p1p1p1t1p1t1t1t1t1t221t2222222222222525221t1t2222221f1f1f1f1h1h1h1h1i1i1i1i1i1p1p1p1p1p1t1p1t1t1t1t1t221t2222222222221t1t1t22221f1f1f1f1f1h1h1h1i1i1i1i1i1p1p1p1p1p1p1p1t1t1t1t1t1t1t1t222222221p1t1t1t221f1f1f1f1h1h1h1i1i1i1i1i1p1p1p1p1p1p1p1t1t1t1t1t1t1t1t222222221p1t1t1t221h1f1f1f1h1h1h1i1i1i1i1i1p1i1p1p1p1p1p1t1p1t1t1t1t1t1t22221t1p1p1t1t1t1h1f1f1h1h1h1i1i1i1i1i1i1i1i1p1i1p1p1p1p1p1t1p1t1t1t1t1t1t1p1p1p1t1t1h1f1f1h1h1i1i1i1i1i1i1i1i1p1i1p1p1p1p1p1t1p1t1t1t1t1t1t1p1p1p1t1t1h1f1f1h1h1i1i1i1i1i1i1i1i1i1i1p1p1p1p1p1p1p1p1t1t1t1t1i1p1p1p1t1h1f1f1h1h1i1i1i1i1i1i1i1i1i1i1p1i1p1p1p1p1p1p1t1t1p1i1i1p1p1p1i1f1h1h1h1i1i1i1i1i1i1i1i1i1i1i1i1p1i1p1p1p1p1p1p1i1i1i1p1p1i1f1h1h1h1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1p1p1p1p1i1i1i1i1p1i1f1f1h1h1h1h1h1i1h1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1i1f1f1h1h1h1h1h1h1h1i1i1i1i1i1i1i1i1i1i1i1i1h1i1i1i1i1i1f1f1h1f1h1h1h1h1h1i1h1i1i1i1i1i1i1i1i1i1h1h1i1i1i1p1f1f1f1f1h1f1h1h1h1h1h1i1h1i1i1i1i1i1i1h1h1h1i1i1p1f1f1f1h1f1h1h1h1h1h1i1h1i1i1i1i1i1i1f1h1h1h" +
+          "1i1p1f1h1h1h1h1h1i1h1i1i1i1i1i1i1i1i1i1f1f1h1h1h1t1f1f1f1f1h1h1h1h1h1h1h1h1i1i1i1i1h1h1h1i1i1p1f1f1f1f1h1h1h1h1h1h1h1i1i1i1i1h1h1i1i1i1t1f1h1f1f1h1h1i1h1h1h1h1i1i1i1h1i1i1i1i1t1f1h1h1f1h1h1h1h1h1h1i1i1h1h1h1i1i1i1t1h1h1f1f1h1f1h1h1h1h1h1h1h1i1i1i1i1t1f1h1h1h1h1f1h1h1h1i1i1i1i1i1i1i1t1h1h1h1f1f1f1h1h1h1h1i1i1i1i1i221f1f1f1f1f1h1h1h1h1i1i1i1i1i1t1f1f1f1f1h1h1h1f1i1i1i1i1i221f1h1h1h1h1f1f1i1i1i1i1p221f1f1f1h1h1h1i1i1i1i1i221f1f1h1h1h1i1i1i1i1p221f1f1h1h1i1i1i1i1p221f1f1h1i1i1i1p1p221f1f1i1i1p1p1p251f1i1i1p1p1p251i1i1i1p1p221f1f1h1h1t1f1f1h1t1f1f221f2222",
+        chd: "0m0m0m0m0m0q0q0q0q0q0q0q0u0u0u0q0q0q0q0q0q0q0q0q0q0m0m0m0m0m0q0q0q0q0q0q0q0q0u0u0x0x0x0x0x0x0x0x0x0x120x1212121212121212120x0x1212120m0m0m0m0m0m0q0q0q0q0q0q0u0u0q0q0q0q0q0q0q0q0q0q0q0m0m0m0m0q0q0q0q0q0q0q0q0u0u0u0x0x0x0x0x0x0x0x0x0x120x1212121212121212120x0x1212120q0m0m0m0m0m0q0q0q0q0q0u0q0q0q0q0q0q0q0q0m0q0q0q0m0m0m0q0q0q0q0q0q0q0q0q0q0u0u0u0x0x0x0x0x0x0x0x0x0x0x0x120x1212121212120x0x0x12120q0m0m0m0m0q0q0q0q0q0q0q0q0q0q0q0m0q0m0m0q0q0q0m0m0q0q0q0q0q0m0q0q0q0q0q0q0u0u0u0x0x0x0x0x0x0x0x0x0x0x0x0x0x0x121212120x0x0x0x120q0m0m0m0m0q0q0q0q0q0q0q0q0q0m0m0m0m0m0m0q0q0m0q0q0q0q0q0m0m0m0q0q0q0q0q0q0u0u0u0x0u0x0x0x0x0x0x0x0x0x0x0x0x0x12120x0x0x0x0x0x0q0m0m0m0m0q0q0q0q0q0q0q0m0m0m0m0m0m0m0m0q0q0q0q0q0m0m0m0m0m0m0q0q0q0q0q0q0u0u0u0u0u0x0u0x0x0x0x0x0x0x0x0x0x0x0x0x0x0x0x0x0x0q0m0m0m0m0q0q0q0q0q0m0m0m0m0m0m0m0m0m0m0q0q0q0m0m0m0m0m0m0m0m0q0q0q0q0q0q0u0u0u0u0u0u0u0x0x0x0x0x0x0x0x0x0x0x0x0u0x0x0x0x0q0m0m0m0m0q0q0q0q0m0m0m0m0m0m0m0m0m0m0q0q0m0m0m0m0m0m0m0m0m0m0q0q0q0q0q0q0u0q0u0u0u0u0u0x0u0x0x0x0x0x0x0x" +
+          "0x0x0u0u0x0x0x0m0m0m0m0m0m0m0q0q0q0m0m0m0m0m0m0m0m0q0q0m0m0m0m0m0m0m0m0m0m0m0m0q0q0q0q0q0q0q0q0q0q0u0u0u0u0u0u0u0u0x0x0x0x0q0u0u0u0x0m0m0m0m0m0m0m0q0m0m0m0m0m0m0m0m0m0q0q0q0m0m0m0m0m0m0m0m0m0m0m0m0q0q0q0q0q0q0q0q0q0q0u0q0u0u0u0u0u0u0x0x0u0q0q0u0u0u0q0m0m0m0m0m0m0m0m0m0m0m0m0m0m0m0q0q0q0q0m0m0m0m0m0m0m0m0m0m0m0m0q0q0q0q0q0q0q0q0q0q0q0q0u0q0u0u0u0u0u0u0q0q0q0u0u0q0m0m0m0m0m0m0m0m0q0q0q0m0m0m0q0q0q0q0q0q0m0m0m0m0m0m0m0m0m0m0m0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0u0u0u0u0q0q0q0q0u0q0m0m0m0m0m0m0q0q0q0q0m0m0m0q0q0q0q0q0q0q0m0m0m0m0m0m0m0m0m0m0m0q0m0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0m0m0m0m0m0q0q0q0q0q0m0m0u0q0q0q0q0q0q0q0q0m0m0m0m0m0m0m0m0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0u0u0u0u0q0q0q0q0u0q0m0m0m0m0m0q0q0q0m0m0m0u0q0q0q0q0q0q0q0q0m0m0m0m0m0m0m0m0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0u0u0u0u0q0q0q0q0u0q0m0m0m0m0m0q0m0m0m0m0u0u0q0q0q0q0q0q0q0q0m0m0m0m0m0m0q0q0q0q0q0q0q0q0q0q0q0q0u0q0u0u0u0u0u0u0q0q0q0u0u0q0m0m0m0m0m0m0m0m0m0u0q0q0q0q0q0q0q0q0q0q0m0m0m0m0q0q0q0q0q0q0q0q0q0q0u0q0u0u0u0u0u0u0x0x0u0q0q0u" +
+          "0u0u0q0m0m0m0m0m0m0m0m0q0q0q0q0q0q0q0m0q0q0q0q0m0m0q0q0q0q0q0q0q0q0q0q0u0u0u0u0u0u0u0u0x0x0x0x0q0u0u0u0x0q0m0m0m0m0m0m0m0q0q0q0q0q0q0m0m0m0q0q0q0q0q0q0q0q0q0q0q0q0u0q0u0u0u0u0u0x0u0x0x0x0x0x0x0u0u0u0x0x0q0m0m0m0m0m0m0q0q0q0q0m0m0m0m0m0m0q0q0q0q0q0q0q0q0u0q0u0u0u0u0u0x0u0x0x0x0x0x0x0x0x0x0u0u0x0x0x0q0m0m0m0m0m0q0q0q0q0m0q0m0m0m0m0q0q0q0q0q0q0q0u0u0u0u0u0u0u0x0x0x0x0x0x0x0x0x0x0x0x0u0x0x0x0x0q0m0m0m0m0q0q0q0m0m0m0m0m0m0m0m0q0q0q0q0q0q0u0u0u0u0u0u0u0x0x0x0x0x0x0x0x0x0x0x0x0u0x0x0x0x0q0m0m0m0q0q0q0m0m0m0m0m0m0m0m0q0q0q0q0q0q0u0u0u0u0u0u0u0x0x0x0x0x0x0x0x0x0x0x0x0u0x0x0x0x0q0m0m0q0q0q0q0q0q0m0m0m0q0q0q0q0q0q0q0q0q0q0q0q0u0q0u0u0u0u0u0x0u0x0x0x0x0x0x0u0u0u0x0x0q0m0q0q0q0q0q0q0m0m0m0q0q0q0m0m0q0q0q0q0q0q0q0q0q0q0u0u0u0u0u0u0u0u0x0x0x0x0q0u0u0u0x0q0q0q0q0q0m0m0m0m0m0m0q0m0m0m0m0q0q0q0q0q0q0q0q0q0q0u0q0u0u0u0u0u0u0x0x0u0q0q0u0u0u0q0m0m0m0m0m0m0q0q0q0q0q0q0u0u0u0x0x0x0x0x0x0x0x0x0x0x0x120x1212121212120x0x0x12120m0m0m0m0m0m0m0m0q0q0q0q0q0u0u0u0x0x0x0x0x0x0x0x0x0x0x0x0x0x0x121212120x0x0x0x120m0m0m" +
+          "0m0m0m0m0m0q0q0q0q0q0u0u0u0x0u0x0x0x0x0x0x0x0x0x0x0x0x0x12120x0x0x0x0x0x0m0m0m0m0m0m0m0m0q0q0q0q0q0u0u0u0u0u0x0u0x0x0x0x0x0x0x0x0x0x0x0x0x0x0x0x0x0x0m0m0m0m0m0m0m0m0q0q0q0q0q0u0u0u0u0u0u0u0x0x0x0x0x0x0x0x0x0x0x0x0u0x0x0x0x0m0m0m0m0m0m0m0q0q0q0q0q0u0u0u0u0u0u0u0x0x0x0x0x0x0x0x0x0x0x0x0u0x0x0x0x0m0m0m0m0m0m0m0q0q0q0q0q0u0q0u0u0u0u0u0x0u0x0x0x0x0x0x0x0x0x0u0u0x0x0x0m0m0m0m0m0m0q0q0q0q0q0q0q0q0u0q0u0u0u0u0u0x0u0x0x0x0x0x0x0u0u0u0x0x0m0m0m0m0m0q0q0q0q0q0q0q0q0u0q0u0u0u0u0u0x0u0x0x0x0x0x0x0u0u0u0x0x0m0m0m0m0m0q0q0q0q0q0q0q0q0q0q0u0u0u0u0u0u0u0u0x0x0x0x0q0u0u0u0x0m0m0m0m0m0q0q0q0q0q0q0q0q0q0q0u0q0u0u0u0u0u0u0x0x0u0q0q0u0u0u0q0m0m0m0m0q0q0q0q0q0q0q0q0q0q0q0q0u0q0u0u0u0u0u0u0q0q0q0u0u0q0m0m0m0m0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0u0u0u0u0q0q0q0q0u0q0m0m0m0m0m0m0m0q0m0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0q0m0m0m0m0m0m0m0m0m0q0q0q0q0q0q0q0q0q0q0q0q0m0q0q0q0q0q0m0m0m0m0m0m0m0m0m0q0m0q0q0q0q0q0q0q0q0q0m0m0q0q0q0u0m0m0m0m0m0m0m0m0m0m0m0q0m0q0q0q0q0q0q0m0m0m0q0q0u0m0m0m0m0m0m0m0m0m0m0q0m0q0q0q0q0q0q0m0m0m0m" +
+          "0q0u0m0m0m0m0m0m0q0m0q0q0q0q0q0q0q0q0q0m0m0m0m0m0x0m0m0m0m0m0m0m0m0m0m0m0m0q0q0q0q0m0m0m0q0q0u0m0m0m0m0m0m0m0m0m0m0m0q0q0q0q0m0m0q0q0q0x0m0m0m0m0m0m0q0m0m0m0m0q0q0q0m0q0q0q0q0x0m0m0m0m0m0m0m0m0m0m0q0q0m0m0m0q0q0q0x0m0m0m0m0m0m0m0m0m0m0m0m0m0q0q0q0q0x0m0m0m0m0m0m0m0m0m0q0q0q0q0q0q0q0x0m0m0m0m0m0m0m0m0m0m0q0q0q0q0q0x0m0m0m0m0m0m0m0m0m0q0q0q0q0q0x0m0m0m0m0m0m0m0m0q0q0q0q0q0x0m0m0m0m0m0m0m0q0q0q0q0u0x0m0m0m0m0m0m0q0q0q0q0q0x0m0m0m0m0m0q0q0q0q0u0x0m0m0m0m0q0q0q0q0u0x0m0m0m0q0q0q0u0u0x0m0m0q0q0u0u0u120m0q0q0u0u0u120q0q0q0u0u0x0m0m0m0m0x0m0m0m0x0m0m0x0m0x0x",
+        sgl: "1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t282828282828282828282828282828282828282828282828281j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t282828282828282828282828282828282828282828282828281j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t282828282828282828282828282828282828282828282828281j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t282828282828282828282828282828282828282828282828281j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t282828282828282828282828282828282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828" +
+          "282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1j1j1t1t1t1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1j1j1t1t1t1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1j1j1t1t1t1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1j1j1t1t1t1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1j1j1t1t1t1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1j1j1t1t1t1t1t1t1t1t" +
+          "1t1t1t1j1j1j1j1j1j1j1j1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1j1j1t1t1t1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1j1j1t1t1t1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t282828282828282828282828282828282828282828282828281j1j1j1j1j1j1j1j1j1j1j1t1t1t1t282828282828282828282828282828282828282828282828281j1j1j" +
+          "1j1j1j1j1j1j1j1t1t1t1t282828282828282828282828282828282828282828282828281j1j1j1j1j1j1j1j1j1t1t1t1t282828282828282828282828282828282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1t1t1t1t1t1t1t1t1t1t1t28281t1t282828282828282828281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1j1j1t1t1t1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1t1t1j1j1t1t1t1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1t1t1j1j1t1t1t1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1t1t1j1j1t1t1t1t1t1t1t1t1t1t1t1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j" +
+          "1j281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j1j281j1j1j1j1j1j1j1j1j1j1j1j1j1j1j281j1j1j1j1j1j1j1j1j1j1j1j1j1j281j1j1j1j1j1j1j1j1t1t1t1t1t281j1j1j1j1j1j1j1t1t1t1t1t281j1j1j1j1j1j1j1j1j1j1j281j1j1j1j1j1j1j1j1j1j281j1j1j1j1t1t1t1t1t281j1j1j1t1t1t1t1t281j1j1t1t1t1t1t281j1t1t1t1t1t281t1t1t1t1t281j1j1j1j281j1j1j281j1j281j2828"
+      };
+      function renderLrtFare() {
+        var destSelect = document.getElementById("lrtDest");
+        if (!destSelect || !destSelect.value) return;
+        var fromId = lrt.stationId, toId = parseInt(destSelect.value, 10);
+        var fromName = lrtStationName() + "站";
+        var toName = "";
+        LRT_STATIONS.forEach(function (s) { if (s[0] === toId) toName = s[1] + "站"; });
+        if (fromId === toId) {
+          setFare("lrtFare", "車費（成人八達通）", "—",
+            "上車站同落車站都係「" + fromName + "」，揀返落車站先計到車費。");
+          return;
+        }
+        var order = LRT_STATIONS.map(function (s) { return s[0]; });
+        var i = order.indexOf(fromId), j = order.indexOf(toId), n = order.length;
+        setFare("lrtFare", "車費（成人八達通）",
+          fmtFare(triangleFare(LRT_FARES.adt, n, i, j)),
+          fromName + " → " + toName +
+          " · 小童／學生八達通 " + fmtFare(triangleFare(LRT_FARES.chd, n, i, j)) +
+          " · 成人單程票 " + fmtFare(triangleFare(LRT_FARES.sgl, n, i, j)) +
+          "。八達通按乘搭站數收費，出站記得拍卡。");
+      }
+      var FERRY_FARES = {
+        "1": { weekday: 30.9, holiday: 43.5, childWeekday: 15.4, childHoliday: 21.7 },
+        "2": { weekday: 24.9, holiday: 34.7, childWeekday: 12.4, childHoliday: 17.3 },
+        "3": { weekday: 31.9, holiday: 46.6, childWeekday: 15.9, childHoliday: 23.3 },
+        "4": { weekday: 21, holiday: 21, childWeekday: 10.5, childHoliday: 10.5 }
+      };
+      function renderFerryFare() {
+        var f = FERRY_FARES[ferry.routeId];
+        if (!f) return;
+        var ft = ferryFromTo();
+        var holiday = isFareHoliday();
+        if (f.weekday === f.holiday) {
+          setFare("ferryFare", "票價（成人單程）", fmtFare(f.weekday),
+            ft.from + " → " + ft.to + "，星期一至日同公眾假期劃一票價。小童／長者 " +
+            fmtFare(f.childWeekday) + "。");
+          return;
+        }
+        setFare("ferryFare",
+          "票價（成人單程 · " + (holiday ? "星期日／公眾假期" : "星期一至六") + "）",
+          fmtFare(holiday ? f.holiday : f.weekday),
+          ft.from + " → " + ft.to + "。" +
+          (holiday
+            ? "星期一至六（公眾假期除外）成人 " + fmtFare(f.weekday) + "。"
+            : "星期日及公眾假期成人 " + fmtFare(f.holiday) + "。") +
+          "小童／長者今日 " + fmtFare(holiday ? f.childHoliday : f.childWeekday) + "。");
+      }
+
+      /* ---------- 地鐵實時到站（港鐵開放數據，瀏覽器直接讀取） ---------- */
+      var MTR_LINES = [
+        { code: "TML", name: "屯馬綫", stations: [["TUM","屯門"],["SIH","兆康"],["TIS","天水圍"],["LOP","朗屏"],["YUL","元朗"],["KSR","錦上路"],["TWW","荃灣西"],["MEF","美孚"],["NAC","南昌"],["AUS","柯士甸"],["ETS","尖東"],["HUH","紅磡"],["HOM","何文田"],["TKW","土瓜灣"],["SUW","宋皇臺"],["KAT","啟德"],["DIH","鑽石山"],["HIK","顯徑"],["TAW","大圍"],["CKT","車公廟"],["STW","沙田圍"],["CIO","第一城"],["SHM","石門"],["TSH","大水坑"],["HEO","恒安"],["MOS","馬鞍山"],["WKS","烏溪沙"]] },
+        { code: "KTL", name: "觀塘綫", stations: [["WHA","黃埔"],["HOM","何文田"],["YMT","油麻地"],["MOK","旺角"],["PRE","太子"],["SKM","石硤尾"],["KOT","九龍塘"],["LOF","樂富"],["WTS","黃大仙"],["DIH","鑽石山"],["CHO","彩虹"],["KOB","九龍灣"],["NTK","牛頭角"],["KWT","觀塘"],["LAT","藍田"],["YAT","油塘"],["TIK","調景嶺"]] },
+        { code: "TWL", name: "荃灣綫", stations: [["CEN","中環"],["ADM","金鐘"],["TST","尖沙咀"],["JOR","佐敦"],["YMT","油麻地"],["MOK","旺角"],["PRE","太子"],["SSP","深水埗"],["CSW","長沙灣"],["LCK","荔枝角"],["MEF","美孚"],["LAK","荔景"],["KWF","葵芳"],["KWH","葵興"],["TWH","大窩口"],["TSW","荃灣"]] },
+        { code: "ISL", name: "港島綫", stations: [["KET","堅尼地城"],["HKU","香港大學"],["SYP","西營盤"],["SHW","上環"],["CEN","中環"],["ADM","金鐘"],["WAC","灣仔"],["CAB","銅鑼灣"],["TIH","天后"],["FOH","炮台山"],["NOP","北角"],["QUB","鰂魚涌"],["TAK","太古"],["SWH","西灣河"],["SKW","筲箕灣"],["HFC","杏花邨"],["CHW","柴灣"]] },
+        { code: "EAL", name: "東鐵綫", stations: [["ADM","金鐘"],["EXC","會展"],["HUH","紅磡"],["MKK","旺角東"],["KOT","九龍塘"],["TAW","大圍"],["SHT","沙田"],["FOT","火炭"],["RAC","馬場"],["UNI","大學"],["TAP","大埔墟"],["TWO","太和"],["FAN","粉嶺"],["SHS","上水"],["LOW","羅湖"],["LMC","落馬洲"]] },
+        { code: "TKL", name: "將軍澳綫", stations: [["NOP","北角"],["QUB","鰂魚涌"],["YAT","油塘"],["TIK","調景嶺"],["TKO","將軍澳"],["LHP","康城"],["HAH","坑口"],["POA","寶琳"]] },
+        { code: "TCL", name: "東涌綫", stations: [["HOK","香港"],["KOW","九龍"],["OLY","奧運"],["NAC","南昌"],["LAK","荔景"],["TSY","青衣"],["SUN","欣澳"],["TUC","東涌"]] },
+        { code: "AEL", name: "機場快綫", stations: [["HOK","香港"],["KOW","九龍"],["TSY","青衣"],["AIR","機場"],["AWE","博覽館"]] },
+        { code: "SIL", name: "南港島綫", stations: [["ADM","金鐘"],["OCP","海洋公園"],["WCH","黃竹坑"],["LET","利東"],["SOH","海怡半島"]] },
+        { code: "DRL", name: "迪士尼綫", stations: [["SUN","欣澳"],["DIS","迪士尼"]] }
+      ];
+      var mtrStationName = {};
+      MTR_LINES.forEach(function (l) {
+        l.stations.forEach(function (s) { mtrStationName[s[0]] = s[1]; });
+      });
+      var mtr = { line: "TML", station: "TKW", walk: 5, data: null, currTime: null, delayed: false, loading: false, req: 0 };
+      var mtrLineSelect = document.getElementById("mtrLine");
+      var mtrStationSelect = document.getElementById("mtrStation");
+      var mtrStatus = document.getElementById("mtrStatus");
+      var mtrList = document.getElementById("mtrList");
+
+      function setMtrStatus(msg, isError) {
+        if (mtrStatus.textContent === msg && !isError) return;
+        mtrStatus.textContent = msg;
+        mtrStatus.className = "kmb-status" + (isError ? " error" : "");
+      }
+      function mtrLineInfo() {
+        for (var i = 0; i < MTR_LINES.length; i++) {
+          if (MTR_LINES[i].code === mtr.line) return MTR_LINES[i];
+        }
+        return MTR_LINES[0];
+      }
+      function renderMtrStations(keepStation) {
+        var info = mtrLineInfo();
+        mtrStationSelect.innerHTML = "";
+        info.stations.forEach(function (s) {
+          var opt = document.createElement("option");
+          opt.value = s[0];
+          opt.textContent = s[1] + "站";
+          mtrStationSelect.appendChild(opt);
+        });
+        var exists = info.stations.some(function (s) { return s[0] === keepStation; });
+        mtr.station = exists ? keepStation : info.stations[0][0];
+        mtrStationSelect.value = mtr.station;
+      }
+      function initMtr() {
+        MTR_LINES.forEach(function (l) {
+          var opt = document.createElement("option");
+          opt.value = l.code;
+          opt.textContent = l.name;
+          mtrLineSelect.appendChild(opt);
+        });
+        mtrLineSelect.value = mtr.line;
+        renderMtrStations(mtr.station);
+        var destSelect = document.getElementById("mtrDest");
+        MTR_LINES.forEach(function (l) {
+          var group = document.createElement("optgroup");
+          group.label = l.name;
+          l.stations.forEach(function (s) {
+            var opt = document.createElement("option");
+            opt.value = s[0];
+            opt.textContent = s[1] + "站";
+            group.appendChild(opt);
+          });
+          destSelect.appendChild(group);
+        });
+        destSelect.value = "DIH";
+        renderMtrFare();
+      }
+      function fetchMtr() {
+        var req = ++mtr.req, line = mtr.line, station = mtr.station;
+        mtr.loading = true;
+        var btn = document.getElementById("mtrRefresh");
+        btn.disabled = true;
+        btn.textContent = "更新緊…";
+        var t0 = Date.now();
+        var url = "https://rt.data.gov.hk/v1/transport/mtr/getSchedule.php?line=" +
+          encodeURIComponent(line) + "&sta=" + encodeURIComponent(station);
+        fetchJson(url).then(function (json) {
+          if (req !== mtr.req) return;
+          var sys = parseHk(json && json.sys_time);
+          if (sys) noteServerTime(sys.getTime(), t0, Date.now());
+          var key = line + "-" + station;
+          mtr.data = (json && json.data && json.data[key]) || {};
+          mtr.currTime = json && json.curr_time && json.curr_time !== "-" ? parseHk(json.curr_time) : null;
+          mtr.delayed = !!(json && json.isdelay === "Y");
+          renderMtr();
+        }).catch(function () {
+          if (req === mtr.req) setMtrStatus("地鐵班次暫時拎唔到，檢查吓網絡，遲啲再撳「更新到站時間」。", true);
+        }).then(function () {
+          if (req !== mtr.req) return;
+          mtr.loading = false;
+          btn.disabled = false;
+          btn.textContent = "更新到站時間";
+        });
+      }
+      function renderMtr() {
+        var info = mtrLineInfo();
+        var stationName = mtrStationName[mtr.station] || mtr.station;
+        var groups = [];
+        ["UP", "DOWN"].forEach(function (dir) {
+          var trains = ((mtr.data && mtr.data[dir]) || [])
+            .filter(function (t) { return t && t.valid !== "N"; })
+            .map(function (t) {
+              var eta = t.time && t.time !== "-" ? parseHk(t.time) : null;
+              if (!eta && t.ttnt != null && mtr.currTime) {
+                var mins = parseInt(t.ttnt, 10);
+                if (!isNaN(mins)) eta = new Date(mtr.currTime.getTime() + mins * 60000);
+              }
+              return { eta: eta, dest: t.dest, plat: t.plat };
+            })
+            .filter(function (t) { return notYetPassed(t.eta); })
+            .slice(0, 3);
+          if (trains.length) groups.push({ dir: dir, trains: trains });
+        });
+        if (groups.length === 0) {
+          mtrList.innerHTML = "";
+          setMtrStatus(mtr.line === "TWL"
+            ? "港鐵開放數據暫時未提供荃灣綫實時班次，所以「" + stationName + "站」查唔到下一班車；其他路線就查到。"
+            : info.name + "「" + stationName + "站」暫時冇班次資料，可能未開車、已經收車，或者港鐵數據暫時未有更新。");
+          return;
+        }
+        mtrList.innerHTML = groups.map(function (g) {
+          var destName = mtrStationName[g.trains[0].dest] || g.trains[0].dest || "";
+          var items = g.trains.map(function (t, idx) {
+            var trainDest = mtrStationName[t.dest] || t.dest || destName;
+            return etaItemHtml({
+              eta: t.eta, next: idx === 0,
+              small: fmtClock(t.eta, true) + " 到「" + esc(stationName) + "站」 · 往" + esc(trainDest) +
+                (t.plat ? " · " + esc(t.plat) + " 號月台" : "")
+            }, mtr.walk);
+          }).join("");
+          return '<p class="mtr-dir">往' + esc(destName) + '方向</p><ul class="eta-list" style="margin-top:8px">' + items + "</ul>";
+        }).join("");
+        var updated = mtr.currTime ? fmtClock(mtr.currTime, true) : fmtClock(nowDate(), true);
+        setMtrStatus(info.name + "「" + stationName + "站」 · 數據時間 " + updated + "，" + REFRESH_NOTE + freshNote(mtr.currTime) +
+          (mtr.delayed ? "留意：港鐵顯示呢條綫而家有延誤。" : ""));
+      }
+      mtrLineSelect.addEventListener("change", function () {
+        mtr.line = mtrLineSelect.value;
+        renderMtrStations(mtr.station);
+        renderMtrFare();
+        mtrList.innerHTML = "";
+        setMtrStatus("載入緊地鐵班次…");
+        fetchMtr();
+      });
+      mtrStationSelect.addEventListener("change", function () {
+        mtr.station = mtrStationSelect.value;
+        renderMtrFare();
+        mtrList.innerHTML = "";
+        setMtrStatus("載入緊地鐵班次…");
+        fetchMtr();
+      });
+      document.getElementById("mtrRefresh").addEventListener("click", fetchMtr);
+      document.getElementById("mtrDest").addEventListener("change", renderMtrFare);
+      document.getElementById("mtrWalkMinus").addEventListener("click", function () {
+        mtr.walk = Math.max(0, mtr.walk - 1);
+        document.getElementById("mtrWalkValue").textContent = mtr.walk + " 分鐘";
+        if (mtr.data) renderMtr();
+      });
+      document.getElementById("mtrWalkPlus").addEventListener("click", function () {
+        mtr.walk = Math.min(60, mtr.walk + 1);
+        document.getElementById("mtrWalkValue").textContent = mtr.walk + " 分鐘";
+        if (mtr.data) renderMtr();
+      });
+
+      /* ---------- 城巴實時到站（政府開放數據，瀏覽器直接讀取） ---------- */
+      var CTB = "https://rt.data.gov.hk/v2/transport/citybus";
+      var ctb = { route: "", dir: "O", directions: [], stopId: "", etas: [], generatedAt: null, dataAt: null, loading: false, req: 0 };
+      var ctbStopCache = {};
+      var ctbStatus = document.getElementById("ctbStatus");
+      var ctbEtaList = document.getElementById("ctbEtaList");
+      var ctbStopSelect = document.getElementById("ctbStopSelect");
+      var ctbRouteInput = document.getElementById("ctbRouteInput");
+
+      function ctbDirection() {
+        for (var i = 0; i < ctb.directions.length; i++) {
+          if (ctb.directions[i].dir === ctb.dir) return ctb.directions[i];
+        }
+        return ctb.directions[0] || null;
+      }
+      function renderCtbDirections() {
+        var wrap = document.getElementById("ctbDirOptions");
+        wrap.innerHTML = "";
+        ctb.directions.forEach(function (d) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "dir-btn";
+          btn.setAttribute("aria-pressed", d.dir === ctb.dir ? "true" : "false");
+          btn.innerHTML = "往 " + esc(d.destTc) + "<small>由 " + esc(d.origTc) + " 開出</small>";
+          btn.addEventListener("click", function () {
+            if (ctb.dir === d.dir) return;
+            ctb.dir = d.dir;
+            renderCtbDirections();
+            renderCtbStops();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+      function renderCtbStops() {
+        var d = ctbDirection();
+        ctbStopSelect.innerHTML = "";
+        if (!d || !d.stops.length) {
+          ctbStopSelect.innerHTML = '<option value="">冇車站資料</option>';
+          ctb.stopId = "";
+          ctbEtaList.innerHTML = "";
+          return;
+        }
+        d.stops.forEach(function (s) {
+          var opt = document.createElement("option");
+          opt.value = s.stopId;
+          opt.textContent = s.seq + ". " + (ctbStopCache[s.stopId] || s.stopId);
+          ctbStopSelect.appendChild(opt);
+        });
+        ctb.stopId = d.stops[0].stopId;
+        ctbStopSelect.value = ctb.stopId;
+        renderCtbFare();
+        fetchCtbEta();
+      }
+      function searchCtbRoute() {
+        var route = (ctbRouteInput.value || "").trim().toUpperCase();
+        ctbRouteInput.value = route;
+        if (!/^[0-9A-Z]{1,6}$/.test(route)) {
+          setStatus(ctbStatus, "入返正確嘅城巴路線號碼，例如 1、720、962。", true);
+          return;
+        }
+        if (ctb.loading) return;
+        ctb.loading = true;
+        setStatus(ctbStatus, "查緊城巴 " + route + " 號路線…");
+        ctbEtaList.innerHTML = "";
+        jsonFetch(CTB + "/route/CTB/" + route).then(function (json) {
+          var r = (json && json.data) || {};
+          if (!r.route) throw new Error("notfound");
+          return Promise.all(["outbound", "inbound"].map(function (dirName) {
+            return jsonFetch(CTB + "/route-stop/CTB/" + route + "/" + dirName)
+              .then(function (j) { return (j && j.data) || []; })
+              .catch(function () { return []; });
+          })).then(function (lists) {
+            var dirs = [];
+            if (lists[0].length) dirs.push({ dir: "O", origTc: r.orig_tc || "", destTc: r.dest_tc || "", stops: lists[0] });
+            if (lists[1].length) dirs.push({ dir: "I", origTc: r.dest_tc || "", destTc: r.orig_tc || "", stops: lists[1] });
+            dirs.forEach(function (d) {
+              d.stops = d.stops.map(function (row) {
+                return { seq: parseInt(row.seq, 10) || 0, stopId: row.stop };
+              }).filter(function (s) { return s.stopId; }).sort(function (a, b) { return a.seq - b.seq; });
+            });
+            if (!dirs.length) throw new Error("notfound");
+            ctb.route = route;
+            ctb.directions = dirs;
+            ctb.dir = dirs[0].dir;
+            var ids = [];
+            dirs.forEach(function (d) { d.stops.forEach(function (s) { if (ids.indexOf(s.stopId) < 0) ids.push(s.stopId); }); });
+            setStatus(ctbStatus, "載入緊車站名…");
+            var missing = ids.filter(function (id) { return !ctbStopCache[id]; });
+            var chain = Promise.resolve();
+            for (var i = 0; i < missing.length; i += 12) {
+              (function (chunk) {
+                chain = chain.then(function () {
+                  return Promise.all(chunk.map(function (id) {
+                    return jsonFetch(CTB + "/stop/" + id).then(function (j) {
+                      ctbStopCache[id] = ((j && j.data) || {}).name_tc || id;
+                    }).catch(function () { ctbStopCache[id] = id; });
+                  }));
+                });
+              })(missing.slice(i, i + 12));
+            }
+            return chain.then(function () {
+              renderCtbDirections();
+              renderCtbStops();
+            });
+          });
+        }).catch(function (err) {
+          ctb.route = "";
+          ctb.stopId = "";
+          ctb.directions = [];
+          renderCtbFare();
+          renderCtbDirections();
+          ctbStopSelect.innerHTML = '<option value="">搵唔到車站</option>';
+          setStatus(ctbStatus, err && err.message === "notfound"
+            ? "搵唔到城巴 " + route + " 號路線，檢查吓號碼啱唔啱。"
+            : "城巴數據暫時拎唔到，檢查吓網絡，遲啲再撳「查路線」。", true);
+        }).then(function () { ctb.loading = false; });
+      }
+      function fetchCtbEta() {
+        if (!ctb.route || !ctb.stopId) return;
+        var btn = document.getElementById("ctbRefresh");
+        var req = ++ctb.req, route = ctb.route, stopId = ctb.stopId, dir = ctb.dir;
+        var t0 = Date.now();
+        btn.disabled = true;
+        btn.textContent = "更新緊…";
+        jsonFetch(CTB + "/eta/CTB/" + stopId + "/" + route).then(function (json) {
+          if (req !== ctb.req) return;
+          var gen = parseHk(json.generated_timestamp);
+          if (gen) noteServerTime(gen.getTime(), t0, Date.now());
+          ctb.generatedAt = gen;
+          var rows = ((json && json.data) || []).filter(function (row) { return row.dir === dir && row.eta; });
+          ctb.dataAt = rows.length ? parseHk(rows[0].data_timestamp) : gen;
+          ctb.etas = rows
+            .map(function (row) { return { eta: parseHk(row.eta), remark: row.rmk_tc || "", dest: row.dest_tc || "" }; })
+            .filter(function (e) { return e.eta; })
+            .sort(function (a, b) { return a.eta - b.eta; })
+            .slice(0, 4);
+          renderCtbEta();
+        }).catch(function () {
+          if (req === ctb.req) setStatus(ctbStatus, "城巴實時到站時間暫時拎唔到，遲啲再撳「更新到站時間」。", true);
+        }).then(function () {
+          if (req !== ctb.req) return;
+          btn.disabled = false;
+          btn.textContent = "更新到站時間";
+        });
+      }
+      function renderCtbEta() {
+        var d = ctbDirection();
+        var stopName = ctbStopCache[ctb.stopId] || "";
+        var upcoming = ctb.etas.filter(function (e) { return notYetPassed(e.eta); }).slice(0, 3);
+        if (!upcoming.length) {
+          ctbEtaList.innerHTML = "";
+          setStatus(ctbStatus, "城巴 " + ctb.route + " 號往" + (d ? d.destTc : "") + "，喺「" + stopName + "」暫時冇到站時間，可能未開車或者已經收車。" + freshNote(ctb.dataAt));
+          return;
+        }
+        ctbEtaList.innerHTML = upcoming.map(function (e, idx) {
+          return etaItemHtml({
+            eta: e.eta, next: idx === 0,
+            small: fmtClock(e.eta, true) + " 到「" + esc(stopName) + "」 · 往" + esc(e.dest || (d ? d.destTc : "")) + (e.remark ? " · " + esc(e.remark) : "")
+          }, walkMins.ctb);
+        }).join("");
+        var updated = ctb.dataAt ? fmtClock(ctb.dataAt, true) : fmtClock(nowDate(), true);
+        setStatus(ctbStatus, "城巴 " + ctb.route + " 號往" + (d ? d.destTc : "") + " · 「" + stopName + "」 · 數據時間 " + updated + "，" + REFRESH_NOTE + freshNote(ctb.dataAt));
+      }
+      walkRender.ctb = function () { if (ctb.etas.length) renderCtbEta(); };
+      document.getElementById("ctbRouteSearch").addEventListener("click", searchCtbRoute);
+      ctbRouteInput.addEventListener("keydown", function (ev) { if (ev.key === "Enter") searchCtbRoute(); });
+      ctbStopSelect.addEventListener("change", function () { ctb.stopId = ctbStopSelect.value; renderCtbFare(); fetchCtbEta(); });
+      document.getElementById("ctbRefresh").addEventListener("click", fetchCtbEta);
+
+      /* ---------- 專線小巴實時到站（運輸署開放數據，瀏覽器直接讀取） ---------- */
+      var GMB = "https://data.etagmb.gov.hk";
+      var gmb = { region: "KLN", route: "", options: [], current: null, stopSeq: null, etas: [], enabled: true, generatedAt: null, loading: false, req: 0 };
+      var gmbStatus = document.getElementById("gmbStatus");
+      var gmbEtaList = document.getElementById("gmbEtaList");
+      var gmbStopSelect = document.getElementById("gmbStopSelect");
+      var gmbRouteInput = document.getElementById("gmbRouteInput");
+      var gmbRegionSelect = document.getElementById("gmbRegion");
+      var GMB_REGION_NAME = { HKI: "港島", KLN: "九龍", NT: "新界" };
+
+      function renderGmbDirections() {
+        var wrap = document.getElementById("gmbDirOptions");
+        wrap.innerHTML = "";
+        gmb.options.forEach(function (o) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "dir-btn";
+          btn.setAttribute("aria-pressed", o === gmb.current ? "true" : "false");
+          btn.innerHTML = "往 " + esc(o.destTc) + "<small>由 " + esc(o.origTc) + " 開出" +
+            (o.description && o.description !== "正常班次" ? " · " + esc(o.description) : "") + "</small>";
+          btn.addEventListener("click", function () {
+            if (gmb.current === o) return;
+            gmb.current = o;
+            renderGmbDirections();
+            loadGmbStops();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+      function loadGmbStops() {
+        var o = gmb.current;
+        if (!o) return;
+        setStatus(gmbStatus, "載入緊車站…");
+        gmbEtaList.innerHTML = "";
+        jsonFetch(GMB + "/route-stop/" + o.routeId + "/" + o.routeSeq).then(function (json) {
+          o.stops = (((json && json.data) || {}).route_stops || []).slice()
+            .sort(function (a, b) { return a.stop_seq - b.stop_seq; });
+          gmbStopSelect.innerHTML = "";
+          if (!o.stops.length) {
+            gmbStopSelect.innerHTML = '<option value="">冇車站資料</option>';
+            setStatus(gmbStatus, "呢個方向暫時冇車站資料。", true);
+            return;
+          }
+          o.stops.forEach(function (s) {
+            var opt = document.createElement("option");
+            opt.value = s.stop_seq;
+            opt.textContent = s.stop_seq + ". " + s.name_tc;
+            gmbStopSelect.appendChild(opt);
+          });
+          gmb.stopSeq = o.stops[0].stop_seq;
+          gmbStopSelect.value = gmb.stopSeq;
+          renderGmbFare();
+          fetchGmbEta();
+        }).catch(function () {
+          setStatus(gmbStatus, "小巴車站資料暫時拎唔到，遲啲再試。", true);
+        });
+      }
+      function searchGmbRoute() {
+        var route = (gmbRouteInput.value || "").trim().toUpperCase();
+        gmbRouteInput.value = route;
+        gmb.region = gmbRegionSelect.value;
+        if (!/^[0-9A-Z]{1,6}$/.test(route)) {
+          setStatus(gmbStatus, "入返正確嘅小巴路線號碼，例如 2、44、101M。", true);
+          return;
+        }
+        if (gmb.loading) return;
+        gmb.loading = true;
+        setStatus(gmbStatus, "查緊" + GMB_REGION_NAME[gmb.region] + " " + route + " 號小巴路線…");
+        gmbEtaList.innerHTML = "";
+        jsonFetch(GMB + "/route/" + gmb.region + "/" + route).then(function (json) {
+          var entries = (json && json.data) || [];
+          var options = [];
+          entries.forEach(function (entry) {
+            (entry.directions || []).forEach(function (d) {
+              options.push({
+                routeId: entry.route_id, routeSeq: d.route_seq,
+                origTc: d.orig_tc || "", destTc: d.dest_tc || "",
+                description: entry.description_tc || "", stops: []
+              });
+            });
+          });
+          if (!options.length) throw new Error("notfound");
+          gmb.route = route;
+          gmb.options = options;
+          gmb.current = options[0];
+          renderGmbDirections();
+          loadGmbStops();
+        }).catch(function (err) {
+          gmb.options = [];
+          gmb.current = null;
+          renderGmbFare();
+          renderGmbDirections();
+          gmbStopSelect.innerHTML = '<option value="">搵唔到車站</option>';
+          setStatus(gmbStatus, err && err.message === "notfound"
+            ? "喺" + GMB_REGION_NAME[gmb.region] + "搵唔到 " + route + " 號專線小巴，檢查吓地區同號碼啱唔啱。"
+            : "小巴數據暫時拎唔到，檢查吓網絡，遲啲再撳「查路線」。", true);
+        }).then(function () { gmb.loading = false; });
+      }
+      function fetchGmbEta() {
+        var o = gmb.current;
+        if (!o || gmb.stopSeq == null) return;
+        var btn = document.getElementById("gmbRefresh");
+        var req = ++gmb.req, stopSeq = gmb.stopSeq;
+        var t0 = Date.now();
+        btn.disabled = true;
+        btn.textContent = "更新緊…";
+        jsonFetch(GMB + "/eta/route-stop/" + o.routeId + "/" + o.routeSeq + "/" + stopSeq).then(function (json) {
+          if (req !== gmb.req) return;
+          var gen = parseHk(json.generated_timestamp);
+          if (gen) noteServerTime(gen.getTime(), t0, Date.now());
+          gmb.generatedAt = gen;
+          var data = (json && json.data) || {};
+          gmb.enabled = data.enabled !== false;
+          gmb.etas = (data.eta || []).map(function (row) {
+            return { eta: parseHk(row.timestamp), remark: row.remarks_tc || "" };
+          }).filter(function (e) { return e.eta; })
+            .sort(function (a, b) { return a.eta - b.eta; }).slice(0, 4);
+          renderGmbEta();
+        }).catch(function () {
+          if (req === gmb.req) setStatus(gmbStatus, "小巴實時到站時間暫時拎唔到，遲啲再撳「更新到站時間」。", true);
+        }).then(function () {
+          if (req !== gmb.req) return;
+          btn.disabled = false;
+          btn.textContent = "更新到站時間";
+        });
+      }
+      function gmbStopName() {
+        var o = gmb.current;
+        if (!o) return "";
+        for (var i = 0; i < o.stops.length; i++) {
+          if (o.stops[i].stop_seq === gmb.stopSeq) return o.stops[i].name_tc;
+        }
+        return "";
+      }
+      function renderGmbEta() {
+        var o = gmb.current;
+        var stopName = gmbStopName();
+        if (!gmb.enabled) {
+          gmbEtaList.innerHTML = "";
+          setStatus(gmbStatus, GMB_REGION_NAME[gmb.region] + " " + gmb.route + " 號小巴往" + (o ? o.destTc : "") + "暫時未提供實時到站時間，班次請睇返站牌公布。");
+          return;
+        }
+        var upcoming = gmb.etas.filter(function (e) { return notYetPassed(e.eta); }).slice(0, 3);
+        if (!upcoming.length) {
+          gmbEtaList.innerHTML = "";
+          setStatus(gmbStatus, GMB_REGION_NAME[gmb.region] + " " + gmb.route + " 號小巴往" + (o ? o.destTc : "") + "，喺「" + stopName + "」暫時冇到站時間，可能未開車或者已經收車。" + freshNote(gmb.generatedAt));
+          return;
+        }
+        gmbEtaList.innerHTML = upcoming.map(function (e, idx) {
+          return etaItemHtml({
+            eta: e.eta, next: idx === 0,
+            small: fmtClock(e.eta, true) + " 到「" + esc(stopName) + "」 · 往" + esc(o ? o.destTc : "") + (e.remark ? " · " + esc(e.remark) : "")
+          }, walkMins.gmb);
+        }).join("");
+        var updated = gmb.generatedAt ? fmtClock(gmb.generatedAt, true) : fmtClock(nowDate(), true);
+        setStatus(gmbStatus, GMB_REGION_NAME[gmb.region] + " " + gmb.route + " 號小巴往" + (o ? o.destTc : "") + " · 「" + stopName + "」 · 數據時間 " + updated + "，" + REFRESH_NOTE + freshNote(gmb.generatedAt));
+      }
+      walkRender.gmb = function () { if (gmb.etas.length) renderGmbEta(); };
+      document.getElementById("gmbRouteSearch").addEventListener("click", searchGmbRoute);
+      gmbRouteInput.addEventListener("keydown", function (ev) { if (ev.key === "Enter") searchGmbRoute(); });
+      gmbRegionSelect.addEventListener("change", searchGmbRoute);
+      gmbStopSelect.addEventListener("change", function () { gmb.stopSeq = parseInt(gmbStopSelect.value, 10); renderGmbFare(); fetchGmbEta(); });
+      document.getElementById("gmbRefresh").addEventListener("click", fetchGmbEta);
+
+      /* ---------- 輕鐵實時到站（港鐵開放數據，瀏覽器直接讀取） ---------- */
+      var LRT_STATIONS = [[1,"屯門碼頭"],[10,"美樂"],[15,"蝴蝶"],[20,"輕鐵車廠"],[30,"龍門"],[40,"青山村"],[50,"青雲"],[60,"建安"],[70,"河田"],[75,"蔡意橋"],[80,"澤豐"],[90,"屯門醫院"],[100,"兆康"],[110,"麒麟"],[120,"青松"],[130,"建生"],[140,"田景"],[150,"良景"],[160,"新圍"],[170,"石排"],[180,"山景（北）"],[190,"山景（南）"],[200,"鳴琴"],[212,"大興（北）"],[220,"大興（南）"],[230,"銀圍"],[240,"兆禧"],[250,"海皇路"],[260,"豐景園"],[265,"兆麟"],[270,"安定"],[275,"友愛"],[280,"市中心"],[295,"屯門"],[300,"杯渡"],[310,"何福堂"],[320,"新墟"],[330,"景峰"],[340,"鳳地"],[350,"藍地"],[360,"泥圍"],[370,"鍾屋村"],[380,"洪水橋"],[390,"塘坊村"],[400,"屏山"],[425,"坑尾村"],[430,"天水圍"],[435,"天慈"],[445,"天耀"],[448,"樂湖"],[450,"天湖"],[455,"銀座"],[460,"天瑞"],[468,"頌富"],[480,"天富"],[490,"翠湖"],[500,"天榮"],[510,"天悅"],[520,"天秀"],[530,"濕地公園"],[540,"天恒"],[550,"天逸"],[560,"水邊圍"],[570,"豐年路"],[580,"康樂路"],[590,"大棠路"],[600,"元朗"],[920,"三聖"]];
+      var lrt = { stationId: 600, platforms: [], trains: [], systemTime: null, loading: false, req: 0 };
+      var lrtStatus = document.getElementById("lrtStatus");
+      var lrtList = document.getElementById("lrtList");
+      var lrtStationSelect = document.getElementById("lrtStation");
+      LRT_STATIONS.forEach(function (s) {
+        var opt = document.createElement("option");
+        opt.value = s[0];
+        opt.textContent = s[1] + "站";
+        lrtStationSelect.appendChild(opt);
+      });
+      lrtStationSelect.value = String(lrt.stationId);
+      var lrtDestSelect = document.getElementById("lrtDest");
+      LRT_STATIONS.forEach(function (s) {
+        var opt = document.createElement("option");
+        opt.value = s[0];
+        opt.textContent = s[1] + "站";
+        lrtDestSelect.appendChild(opt);
+      });
+      lrtDestSelect.value = "430";
+      function lrtStationName() {
+        for (var i = 0; i < LRT_STATIONS.length; i++) {
+          if (LRT_STATIONS[i][0] === lrt.stationId) return LRT_STATIONS[i][1];
+        }
+        return "";
+      }
+      function fetchLrt() {
+        var req = ++lrt.req, stationId = lrt.stationId;
+        lrt.loading = true;
+        var btn = document.getElementById("lrtRefresh");
+        btn.disabled = true;
+        btn.textContent = "更新緊…";
+        var t0 = Date.now();
+        jsonFetch("https://rt.data.gov.hk/v1/transport/mtr/lrt/getSchedule?station_id=" + stationId + "&with_special=1")
+          .then(function (json) {
+            if (req !== lrt.req) return;
+            var sys = parseHk(json.system_time);
+            if (sys) noteServerTime(sys.getTime(), t0, Date.now());
+            lrt.systemTime = sys;
+            var anchor = sys || nowDate();
+            var prev = lrt.trains;
+            var trains = [];
+            (json.platform_list || []).forEach(function (pl) {
+              (pl.route_list || []).forEach(function (t) {
+                var timeCh = String(t.time_ch || "").trim();
+                var mins = null;
+                if (/即將|到站|離站/.test(timeCh)) mins = 0;
+                else {
+                  var m = timeCh.match(/(\d+)/);
+                  if (m) mins = parseInt(m[1], 10);
+                }
+                var eta = mins == null ? null : new Date(anchor.getTime() + mins * 60000);
+                var key = pl.platform_id + "|" + (t.route_no || "") + "|" + (t.dest_ch || "");
+                /* 輕鐵只俾「幾分鐘」，每次更新重新起錨會令倒數跳返上去；
+                   同一班車新舊估計相差唔大就保留舊錨點，倒數先會順住落。 */
+                if (eta) {
+                  for (var i = 0; i < prev.length; i++) {
+                    if (prev[i].key === key && prev[i].eta && !prev[i].used &&
+                        Math.abs(prev[i].eta.getTime() - eta.getTime()) <= 90000) {
+                      eta = prev[i].eta;
+                      prev[i].used = true;
+                      break;
+                    }
+                  }
+                }
+                trains.push({
+                  key: key, platform: pl.platform_id, route: t.route_no || "",
+                  dest: t.dest_ch || "", length: t.train_length, timeCh: timeCh, eta: eta
+                });
+              });
+            });
+            lrt.trains = trains;
+            lrt.platforms = json.platform_list || [];
+            renderLrt();
+          }).catch(function () {
+            if (req === lrt.req) setStatus(lrtStatus, "輕鐵班次暫時拎唔到，檢查吓網絡，遲啲再撳「更新到站時間」。", true);
+          }).then(function () {
+            if (req !== lrt.req) return;
+            lrt.loading = false;
+            btn.disabled = false;
+            btn.textContent = "更新到站時間";
+          });
+      }
+      function renderLrt() {
+        var stationName = lrtStationName();
+        var visible = lrt.trains.filter(function (t) { return !t.eta || notYetPassed(t.eta); });
+        if (!visible.length) {
+          lrtList.innerHTML = "";
+          setStatus(lrtStatus, "輕鐵「" + stationName + "站」暫時冇班次資料，可能未開車、已經收車，或者港鐵數據暫時未有更新。" + freshNote(lrt.systemTime));
+          return;
+        }
+        var byPlatform = {};
+        var order = [];
+        visible.forEach(function (t) {
+          if (!byPlatform[t.platform]) { byPlatform[t.platform] = []; order.push(t.platform); }
+          if (byPlatform[t.platform].length < 4) byPlatform[t.platform].push(t);
+        });
+        lrtList.innerHTML = order.map(function (platform) {
+          var items = byPlatform[platform].map(function (t, idx) {
+            return etaItemHtml({
+              eta: t.eta, mins: t.eta ? null : undefined, next: idx === 0,
+              small: (t.eta ? "約 " + fmtClock(t.eta) + " " : "") + "到「" + esc(stationName) + "站」" + esc(platform) + " 號月台 · " +
+                esc(t.route) + " 綫往" + esc(t.dest) +
+                (t.length ? " · " + esc(t.length) + " 卡車" : "") +
+                (!t.eta && t.timeCh ? " · " + esc(t.timeCh) : "")
+            }, walkMins.lrt);
+          }).join("");
+          return '<p class="mtr-dir">' + esc(platform) + ' 號月台</p><ul class="eta-list" style="margin-top:8px">' + items + "</ul>";
+        }).join("");
+        var updated = lrt.systemTime ? fmtClock(lrt.systemTime, true) : fmtClock(nowDate(), true);
+        setStatus(lrtStatus, "輕鐵「" + stationName + "站」 · 數據時間 " + updated + "，" + REFRESH_NOTE + freshNote(lrt.systemTime));
+      }
+      walkRender.lrt = function () { if (lrt.trains.length) renderLrt(); };
+      lrtDestSelect.addEventListener("change", renderLrtFare);
+      lrtStationSelect.addEventListener("change", function () {
+        lrt.stationId = parseInt(lrtStationSelect.value, 10);
+        lrt.trains = [];
+        renderLrtFare();
+        lrtList.innerHTML = "";
+        setStatus(lrtStatus, "載入緊輕鐵班次…");
+        fetchLrt();
+      });
+      document.getElementById("lrtRefresh").addEventListener("click", fetchLrt);
+      renderLrtFare();
+
+      /* ---------- 電車到站實況（香港電車提供；未開放跨網站讀取時會講明） ---------- */
+      var TRAM_STATIONS = {
+        westbound: [["SKT","筲箕灣總站"],["02W","柴灣道"],["04W","新成街"],["06W","海富街"],["08W","聖十字徑"],["10W","太康街"],["12W","太古城道"],["14W","康山"],["16W","船塢里"],["18W","柏架山道"],["20W","芬尼街"],["22W","渣華道"],["24W","健康東街"],["26W","健康西街"],["28W","電照街"],["30W","書局街"],["NPT","北角總站"],["32W","北角道"],["34W","炮台山"],["36W","木星街"],["38W","琉璃街"],["40W","留仙街"],["42W","維多利亞公園"],["44W","信德街"],["CBT","銅鑼灣總站"],["46W","邊寧頓街"],["48W","百德新街"],["105","富明街"],["106","禮頓道"],["107","樂活道"],["108","黃泥涌道"],["HVT","跑馬地總站"],["109","香港墳場"],["110","皇后大道東"],["111","摩理臣山道"],["112","天樂里"],["50W","堅拿道西"],["52W","杜老誌道"],["54W","巴路士街"],["56W","柯布連道"],["58W","汕頭街"],["60W","機利臣街"],["62W","軍器廠街"],["64W","金鐘港鐵站"],["66W","紅棉道"],["68W","銀行街"],["70W","畢打街"],["72W","砵甸乍街"],["74W","機利文街"],["76W","文華里"],["WM","上環（西港城）"],["78W","港澳碼頭"],["80W","干諾道西"],["82W","修打蘭街"],["84W","東邊街"],["86W","西邊街"],["88W","水街"],["90W","屈地街"],["92W","山道"],["96W","皇后大道西"],["98W","堅尼地城海傍"],["100W","山市街"],["102W","士美菲路"],["104W","爹核士街"],["KTT","堅尼地城總站"]],
+        eastbound: [["KTT","堅尼地城總站"],["01E","北街"],["03E","荷蘭街"],["05E","皇后大道西"],["07E","山道"],["WST","石塘咀總站"],["09E","屈地街"],["11E","水街"],["13E","西邊街"],["15E","東邊街"],["17E","皇后街"],["19E","港澳碼頭"],["WMT","上環（西港城）總站"],["21E","禧利街"],["23E","機利文街"],["25E","租庇利街"],["27E","畢打街"],["29E","雪廠街"],["31E","銀行街"],["33E","美利道"],["35E","金鐘港鐵站"],["37E","軍器廠街"],["39E","分域街"],["41E","盧押道"],["43E","柯布連道"],["45E","菲林明道"],["47E","杜老誌道"],["49E","堅拿道西"],["105","富明街"],["106","禮頓道"],["107","樂活道"],["108","黃泥涌道"],["HVT","跑馬地總站"],["109","香港墳場"],["110","皇后大道東"],["111","摩理臣山道"],["112","天樂里"],["51E","波斯富街"],["53E","百德新街"],["55E","信德街"],["57E","維多利亞公園"],["59E","興發街"],["61E","永興街"],["63E","木星街"],["65E","炮台山"],["67E","春秧街"],["69E","北角道"],["71E","書局街"],["73E","電照街"],["75E","健康西街"],["77E","健康東街"],["79E","渣華道"],["81E","芬尼街"],["83E","柏架山道"],["85E","船塢里"],["87E","康山"],["89E","太古城道"],["91E","太康街"],["93E","太安街"],["95E","海富街"],["99E","南康街"],["101E","柴灣道"],["SKT","筲箕灣總站"]]
+      };
+      var TRAM_DEST_TC = { KTT: "堅尼地城", SKT: "筲箕灣", HVT: "跑馬地", CBT: "銅鑼灣", NPT: "北角", WST: "石塘咀", WM: "上環（西港城）", WMT: "上環（西港城）", WD: "屈地街車廠" };
+      var tram = { dir: "westbound", station: "70W", etas: [], fetchedAt: null, loading: false, req: 0 };
+      var tramStatus = document.getElementById("tramStatus");
+      var tramEtaList = document.getElementById("tramEtaList");
+      var tramStationSelect = document.getElementById("tramStation");
+      function renderTramStations(keep) {
+        tramStationSelect.innerHTML = "";
+        TRAM_STATIONS[tram.dir].forEach(function (s) {
+          var opt = document.createElement("option");
+          opt.value = s[0];
+          opt.textContent = s[1];
+          tramStationSelect.appendChild(opt);
+        });
+        var exists = TRAM_STATIONS[tram.dir].some(function (s) { return s[0] === keep; });
+        tram.station = exists ? keep : TRAM_STATIONS[tram.dir][0][0];
+        tramStationSelect.value = tram.station;
+      }
+      function tramStationName() {
+        var list = TRAM_STATIONS[tram.dir];
+        for (var i = 0; i < list.length; i++) {
+          if (list[i][0] === tram.station) return list[i][1];
+        }
+        return tram.station;
+      }
+      function setTramDir(dir) {
+        tram.dir = dir;
+        document.getElementById("tramWest").setAttribute("aria-pressed", dir === "westbound" ? "true" : "false");
+        document.getElementById("tramEast").setAttribute("aria-pressed", dir === "eastbound" ? "true" : "false");
+        renderTramStations(tram.station);
+        tram.etas = [];
+        fetchTram();
+      }
+      function fetchTram() {
+        var req = ++tram.req, station = tram.station, dir = tram.dir;
+        tram.loading = true;
+        var btn = document.getElementById("tramRefresh");
+        btn.disabled = true;
+        btn.textContent = "更新緊…";
+        setStatus(tramStatus, "查緊下一班電車…");
+        jsonFetch("https://api.hktramways.com/api/v1/tram-eta/" + encodeURIComponent(station) + "/" + dir)
+          .then(function (json) {
+            if (req !== tram.req) return;
+            tram.fetchedAt = nowDate();
+            var prev = tram.etas;
+            tram.etas = (((json && json.data) || {}).etas || []).slice(0, 4).map(function (row, idx) {
+              var eta = parseHk(row.estimated_arrival_time);
+              var mins = parseInt(row.arriving_in, 10);
+              if (!eta && !isNaN(mins)) {
+                eta = new Date(nowMs() + mins * 60000);
+                var old = prev[idx];
+                if (old && old.eta && Math.abs(old.eta.getTime() - eta.getTime()) <= 90000) eta = old.eta;
+              }
+              return {
+                eta: eta,
+                dest: TRAM_DEST_TC[row.destination_code] || row.destination || ""
+              };
+            }).filter(function (e) { return e.eta; });
+            renderTram();
+          }).catch(function () {
+            if (req !== tram.req) return;
+            tram.etas = [];
+            tramEtaList.innerHTML = "";
+            setStatus(tramStatus, "電車公司嘅即時到站數據暫時未開放俾其他網站直接讀取，所以呢度顯示唔到「" + tramStationName() + "」下一班電車。請撳下面官方班次頁，或者用香港電車官方渠道查即時到站。", true);
+          }).then(function () {
+            if (req !== tram.req) return;
+            tram.loading = false;
+            btn.disabled = false;
+            btn.textContent = "更新到站時間";
+          });
+      }
+      function renderTram() {
+        var upcoming = tram.etas.filter(function (e) { return notYetPassed(e.eta); }).slice(0, 3);
+        if (!upcoming.length) {
+          tramEtaList.innerHTML = "";
+          setStatus(tramStatus, "「" + tramStationName() + "」暫時冇電車到站資料，可能未開車或者已經收車。");
+          return;
+        }
+        tramEtaList.innerHTML = upcoming.map(function (e, idx) {
+          return etaItemHtml({
+            eta: e.eta, next: idx === 0,
+            small: fmtClock(e.eta, true) + " 到「" + esc(tramStationName()) + "」 · 往" + esc(e.dest)
+          }, walkMins.tram);
+        }).join("");
+        setStatus(tramStatus, (tram.dir === "westbound" ? "西行" : "東行") + "「" + tramStationName() + "」 · 數據時間 " +
+          fmtClock(tram.fetchedAt || nowDate(), true) + "，" + REFRESH_NOTE);
+      }
+      walkRender.tram = function () { if (tram.etas.length) renderTram(); };
+      document.getElementById("tramWest").addEventListener("click", function () { setTramDir("westbound"); });
+      document.getElementById("tramEast").addEventListener("click", function () { setTramDir("eastbound"); });
+      tramStationSelect.addEventListener("change", function () { tram.station = tramStationSelect.value; tram.etas = []; fetchTram(); });
+      document.getElementById("tramRefresh").addEventListener("click", fetchTram);
+      renderTramStations(tram.station);
+
+      /* ---------- 渡輪到站實況（港九小輪開放數據，瀏覽器直接讀取） ---------- */
+      var FERRY_ROUTES = {
+        "1": { origin: "中環", dest: "索罟灣" },
+        "2": { origin: "中環", dest: "榕樹灣" },
+        "3": { origin: "中環", dest: "坪洲" },
+        "4": { origin: "坪洲", dest: "喜靈洲" }
+      };
+      var ferry = { routeId: "2", dir: "outbound", rows: [], generatedAt: null, loading: false, req: 0 };
+      var ferryStatus = document.getElementById("ferryStatus");
+      var ferryEtaList = document.getElementById("ferryEtaList");
+      var ferryRouteSelect = document.getElementById("ferryRoute");
+      function ferryFromTo() {
+        var r = FERRY_ROUTES[ferry.routeId];
+        return ferry.dir === "outbound"
+          ? { from: r.origin, to: r.dest }
+          : { from: r.dest, to: r.origin };
+      }
+      function renderFerryDirections() {
+        var wrap = document.getElementById("ferryDirOptions");
+        var r = FERRY_ROUTES[ferry.routeId];
+        wrap.innerHTML = "";
+        [["outbound", r.origin, r.dest], ["inbound", r.dest, r.origin]].forEach(function (cfg) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "dir-btn";
+          btn.setAttribute("aria-pressed", ferry.dir === cfg[0] ? "true" : "false");
+          btn.innerHTML = esc(cfg[1]) + " → " + esc(cfg[2]) + "<small>由" + esc(cfg[1]) + "碼頭開出</small>";
+          btn.addEventListener("click", function () {
+            if (ferry.dir === cfg[0]) return;
+            ferry.dir = cfg[0];
+            renderFerryDirections();
+            fetchFerry();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+      function fetchFerry() {
+        var req = ++ferry.req, routeId = ferry.routeId, dir = ferry.dir;
+        ferry.loading = true;
+        var btn = document.getElementById("ferryRefresh");
+        btn.disabled = true;
+        btn.textContent = "更新緊…";
+        setStatus(ferryStatus, "載入緊渡輪實況…");
+        var t0 = Date.now();
+        jsonFetch("https://www.hkkfeta.com/opendata/eta/" + routeId + "/" + dir)
+          .then(function (json) {
+            if (req !== ferry.req) return;
+            var gen = parseHk(json.generated_timestamp);
+            if (gen) noteServerTime(gen.getTime(), t0, Date.now());
+            ferry.generatedAt = gen;
+            ferry.rows = ((json && json.data) || []).map(function (row) {
+              var depart = row.date && row.session_time ? parseHk(row.date + " " + row.session_time) : null;
+              return { depart: depart, eta: parseHk(row.ETA) };
+            }).filter(function (row) { return row.eta || row.depart; })
+              .sort(function (a, b) { return (a.depart || a.eta) - (b.depart || b.eta); });
+            renderFerry();
+          }).catch(function () {
+            if (req !== ferry.req) return;
+            ferry.rows = [];
+            ferryEtaList.innerHTML = "";
+            setStatus(ferryStatus, "渡輪實況暫時拎唔到，檢查吓網絡，遲啲再撳「更新到站時間」。", true);
+          }).then(function () {
+            if (req !== ferry.req) return;
+            ferry.loading = false;
+            btn.disabled = false;
+            btn.textContent = "更新到站時間";
+          });
+      }
+      function renderFerry() {
+        var ft = ferryFromTo();
+        var now = nowDate();
+        var rows = ferry.rows.filter(function (row) {
+          return notYetPassed(row.eta) || (row.depart && row.depart > now);
+        });
+        if (!rows.length) {
+          ferryEtaList.innerHTML = "";
+          setStatus(ferryStatus, ft.from + " → " + ft.to + "暫時冇行緊嘅船嘅到站資料，可能未開船、已經收船，或者下一班未開出；開船時間請睇碼頭船期表。" + freshNote(ferry.generatedAt));
+          return;
+        }
+        ferryEtaList.innerHTML = rows.map(function (row, idx) {
+          var notDeparted = row.depart && row.depart > now;
+          var headline;
+          if (notDeparted) {
+            var leaveBy = new Date(row.depart.getTime() - walkMins.ferry * 60000);
+            headline = leaveBy <= now
+              ? '<span class="leave missed">就嚟開船，要快啲去碼頭</span>'
+              : '<span class="leave">最遲 ' + fmtClock(leaveBy, true) + " 出門</span>（行 " + walkMins.ferry + " 分鐘去碼頭）";
+          } else {
+            headline = '<span class="leave">呢班船已經開出</span>';
+          }
+          /* 大數字計「仲有幾耐開船」先啱用嚟趕船；開咗先改計幾耐到達 */
+          return etaItemHtml({
+            eta: notDeparted ? row.depart : row.eta,
+            unit: notDeparted ? "後開船" : "後到達",
+            dueN: notDeparted ? "就嚟" : "即將",
+            dueU: notDeparted ? "開船" : "到達",
+            next: idx === 0, headline: headline,
+            small: (row.depart ? fmtClock(row.depart) + " 由" + esc(ft.from) + "開出 · " : "") +
+              (row.eta ? "預計 " + fmtClock(row.eta) + " 到達" + esc(ft.to) + "碼頭" : "")
+          }, walkMins.ferry);
+        }).join("");
+        var updated = ferry.generatedAt ? fmtClock(ferry.generatedAt, true) : fmtClock(now, true);
+        setStatus(ferryStatus, "港九小輪 " + ft.from + " → " + ft.to + " · 數據時間 " + updated + "，" + REFRESH_NOTE + freshNote(ferry.generatedAt));
+      }
+      walkRender.ferry = function () { if (ferry.rows.length) renderFerry(); };
+      ferryRouteSelect.addEventListener("change", function () {
+        ferry.routeId = ferryRouteSelect.value;
+        renderFerryDirections();
+        renderFerryFare();
+        fetchFerry();
+      });
+      document.getElementById("ferryRefresh").addEventListener("click", fetchFerry);
+      renderFerryDirections();
+      renderFerryFare();
+
+      applyMode();
+      searchRoute(); // 預設查 26 號，一開頁就見到實時到站
+      initMtr();
+      fetchMtr(); // 預設查屯馬綫土瓜灣站，撳去地鐵分頁即刻見到
+      /* 倒數每秒跳（用已拎到嘅到站時間即時重計），數據每 15 秒重新拎；
+         切分頁、返嚟頁面、重新上網都即刻更新，唔好睇舊數。 */
+      function refreshTraffic(which) {
+        if (which === "kmb") fetchEta();
+        else if (which === "mtr") fetchMtr();
+        else if (which === "ctb") fetchCtbEta();
+        else if (which === "lrt") fetchLrt();
+        else if (which === "gmb") fetchGmbEta();
+        else if (which === "tram") fetchTram();
+        else if (which === "ferry") fetchFerry();
+      }
+      function tickTraffic() {
+        if (trafficNow === "kmb" && kmb.etas.length) renderEta();
+        else if (trafficNow === "mtr" && mtr.data) renderMtr();
+        else if (trafficNow === "ctb" && ctb.etas.length) renderCtbEta();
+        else if (trafficNow === "lrt" && lrt.trains.length) renderLrt();
+        else if (trafficNow === "gmb" && gmb.etas.length) renderGmbEta();
+        else if (trafficNow === "tram" && tram.etas.length) renderTram();
+        else if (trafficNow === "ferry" && ferry.rows.length) renderFerry();
+      }
+      setInterval(function () {
+        if (document.hidden) return;
+        updateCountdown();
+        tickTraffic();
+      }, 1000);
+      setInterval(function () {
+        if (!document.hidden) refreshTraffic(trafficNow);
+      }, 15000);
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) {
+          updateCountdown();
+          tickTraffic();
+          refreshTraffic(trafficNow);
+        }
+      });
+      window.addEventListener("online", function () { refreshTraffic(trafficNow); });
+    </script>
+  </body>
+</html>
