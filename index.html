@@ -214,8 +214,8 @@
       .progress { color: var(--muted); font-size: .95rem; margin: 10px 0 0; }
       .progress.all { color: var(--good); font-weight: 700; }
 
-      .note { background: var(--warn-soft); border-radius: 14px; padding: 13px 15px; font-size: 1rem; line-height: 1.55; margin: 0; }
-      .note strong { color: var(--warn); }
+      .note { background: var(--surface); color: var(--ink); border: 2px solid var(--accent); border-radius: 14px; padding: 13px 15px; font-size: 1rem; line-height: 1.55; margin: 0; }
+      .note strong { color: var(--accent); }
       .source { color: var(--muted); font-size: .88rem; text-align: center; margin: 4px 0 0; line-height: 1.5; }
 
       @media (max-width: 560px) {
@@ -235,13 +235,148 @@
         .timeline .t { flex-basis: 4.7em; font-size: 1.18rem; }
         .actions .action-btn { flex: 1 1 100%; justify-content: center; }
       }
+
+      /* Background themes */
+      body[data-theme="candy"]{--bg:#ffe4f1;--surface:#fff7fb;--surface-2:#ffd6ea;--ink:#5b2140;--muted:#965a7d;--line:#f3a9cc;--accent:#e64980;--accent-soft:#ffe0ee;background:#ffe4f1}
+      body[data-theme="rainbow"]{--bg:#fff4e6;--surface:#ffffff;--surface-2:#ffe8cc;--ink:#3d2c00;--muted:#7a5c2e;--line:#ffd8a8;--accent:#f08c00;--accent-soft:#fff0d6;background:linear-gradient(135deg,#ff8787,#ffd43b 30%,#69db7c 55%,#4dabf7 80%,#b197fc)}
+      body[data-theme="ocean"]{--bg:#e0f7fa;--surface:#f4fdff;--surface-2:#c5f0f5;--ink:#083344;--muted:#3a6b7a;--line:#8fd8e8;--accent:#0891b2;--accent-soft:#cffafe;background:#e0f7fa}
+      body[data-theme="mint"]{--bg:#e6fcf5;--surface:#fbfffd;--surface-2:#c3fae8;--ink:#0b3d2e;--muted:#3f7a66;--line:#96e6c8;--accent:#0ca678;--accent-soft:#d3f9e5;background:#e6fcf5}
+      body[data-theme="sunset"]{--bg:#fff0e6;--surface:#fffaf5;--surface-2:#ffdcc2;--ink:#5c2700;--muted:#9a5a33;--line:#ffb98a;--accent:#e8590c;--accent-soft:#ffe8d6;background:#fff0e6}
+      body[data-theme="galaxy"]{--bg:#14102e;--surface:#241d4d;--surface-2:#322866;--ink:#f3f0ff;--muted:#b8b0e0;--line:#4a3f8a;--accent:#9775fa;--accent-ink:#ffffff;--accent-soft:#352a6e;background:radial-gradient(circle at 20% 20%,#5f3dc4,transparent 45%),linear-gradient(170deg,#14102e,#2b1055)}
+      body[data-theme="sakura"]{--bg:#fff0f6;--surface:#fffafd;--surface-2:#ffe0ec;--ink:#5c1a33;--muted:#9c5a74;--line:#f7b8d0;--accent:#d6336c;--accent-soft:#ffe0ec;background:#fff0f6}
+
+      body[data-theme="lemon"]{--bg:#fff9db;--surface:#fffef5;--surface-2:#fff3bf;--ink:#5c4a00;--muted:#8a7500;--line:#ffe066;--accent:#f08c00;--accent-soft:#fff3bf;background:#fff9db}
+      body[data-theme="lavender"]{--bg:#f3f0ff;--surface:#fcfaff;--surface-2:#e5dbff;--ink:#3b2a6b;--muted:#6b5ca5;--line:#cbb8ff;--accent:#7048e8;--accent-soft:#e5dbff;background:#f3f0ff}
+      body[data-theme="peach"]{--bg:#ffe8d6;--surface:#fffaf5;--surface-2:#ffd8b8;--ink:#6b3410;--muted:#a06a45;--line:#ffc59e;--accent:#e8590c;--accent-soft:#ffe8d6;background:#ffe8d6}
+      body[data-theme="sky"]{--bg:#dbeafe;--surface:#f8fbff;--surface-2:#bfdbfe;--ink:#1e3a5f;--muted:#4a6b8a;--line:#93c5fd;--accent:#2563eb;--accent-soft:#dbeafe;background:#dbeafe}
+      body[data-theme="lime"]{--bg:#ecfccb;--surface:#fcfff5;--surface-2:#d9f99d;--ink:#365314;--muted:#5f7a3a;--line:#bef264;--accent:#65a30d;--accent-soft:#ecfccb;background:#ecfccb}
+      body[data-theme="coral"]{--bg:#ffe4e6;--surface:#fffafa;--surface-2:#fecdd3;--ink:#6b1a2a;--muted:#a05a68;--line:#fda4af;--accent:#e11d48;--accent-soft:#ffe4e6;background:#ffe4e6}
+
+      body[data-theme="christmas"]{--bg:#0b3d2e;--surface:#14532d;--surface-2:#1a6b3c;--ink:#fef9e7;--muted:#c8e6c9;--line:#2e7d32;--accent:#e53935;--accent-ink:#ffffff;--accent-soft:#7f1d1d;background:linear-gradient(165deg,#0b3d2e,#14532d 55%,#7f1d1d)}
+      body[data-theme="newyear"]{--bg:#7f1d1d;--surface:#991b1b;--surface-2:#b91c1c;--ink:#fff7ed;--muted:#fed7aa;--line:#dc2626;--accent:#fbbf24;--accent-ink:#451a03;--accent-soft:#7c2d12;background:linear-gradient(165deg,#7f1d1d,#b91c1c 55%,#92400e)}
+      body[data-theme="halloween"]{--bg:#1a0f2e;--surface:#2d1b4e;--surface-2:#3d2566;--ink:#fff7ed;--muted:#d8b4fe;--line:#6d28d9;--accent:#f97316;--accent-ink:#ffffff;--accent-soft:#431407;background:linear-gradient(165deg,#1a0f2e,#3d2566 55%,#431407)}
+
+      .theme-deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;font-size:2rem;opacity:.55}
+      .theme-deco span{position:absolute}
+      main{position:relative;z-index:1}
+
+      body[data-theme="midautumn"]{--bg:#1e2a5a;--surface:#2a3a7a;--surface-2:#35499c;--ink:#fffbe6;--muted:#c7d2fe;--line:#4f6fd8;--accent:#fbbf24;--accent-ink:#451a03;--accent-soft:#3a2f0a;background:linear-gradient(165deg,#1e2a5a,#3b2f6b 60%,#7c2d12)}
+      body[data-theme="dragonboat"]{--bg:#064e3b;--surface:#065f46;--surface-2:#047857;--ink:#ecfdf5;--muted:#a7f3d0;--line:#10b981;--accent:#f59e0b;--accent-ink:#451a03;--accent-soft:#3a2f0a;background:linear-gradient(165deg,#064e3b,#0f766e 60%,#155e75)}
+      body[data-theme="easter"]{--bg:#fdf2f8;--surface:#fffafd;--surface-2:#fbcfe8;--ink:#5c2140;--muted:#9c5a7d;--line:#f9a8d4;--accent:#db2777;--accent-soft:#fce7f3;background:linear-gradient(165deg,#fdf2f8,#e0f2fe 60%,#fef9c3)}
+
+      body[data-theme="fathersday"]{--bg:#1e3a5f;--surface:#274b73;--surface-2:#315e8f;--ink:#eff6ff;--muted:#bfdbfe;--line:#3b82f6;--accent:#fbbf24;--accent-ink:#451a03;--accent-soft:#3a2f0a;background:linear-gradient(165deg,#1e3a5f,#2563eb 60%,#0ea5e9)}
+      body[data-theme="mothersday"]{--bg:#fdf2f8;--surface:#fffafd;--surface-2:#fbcfe8;--ink:#6b2140;--muted:#a05a7d;--line:#f472b6;--accent:#db2777;--accent-soft:#fce7f3;background:linear-gradient(165deg,#fdf2f8,#fbcfe8 60%,#fef3c7)}
+
+      .custom-bg{margin:0 0 14px;padding:12px;border:2px dashed var(--line);border-radius:14px;background:var(--surface)}
+      .custom-bg .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+      .custom-bg input[type=color]{width:52px;height:40px;border:2px solid var(--line);border-radius:10px;background:var(--surface);padding:2px}
+      .pay-btn{appearance:none;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:9px 16px;font-weight:800}
+      .lock-note{color:var(--muted);font-size:.92rem}
+
+      .ad-banner{margin:14px 0;padding:14px;border:2px dashed var(--line);border-radius:14px;background:var(--surface-2);text-align:center;color:var(--muted)}
+      .ad-banner strong{color:var(--ink)}
+      .theme-picker{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;align-items:center}
+      .theme-picker .tp-label{font-weight:700;font-size:.95rem}
+      .theme-btn{appearance:none;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:.92rem;font-weight:600}
+      .theme-btn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+
+      /* ux-improvements */
+      button{min-height:48px}
+      .theme-btn,.pay-btn{min-height:48px;padding:10px 16px}
+      input,select{min-height:52px;font-size:1.05rem}
+      :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+      nav{position:sticky;top:0;z-index:5;background:var(--surface);padding:8px;border-radius:14px;border:1px solid var(--line)}
+      .card{scroll-margin-top:76px}
+      @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+      /* ios-glass-buttons */
+      button,.theme-btn,.preset,.action-btn,.traffic-tab,.dir-btn{backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);background:color-mix(in srgb,var(--surface) 62%,transparent);border:1px solid color-mix(in srgb,var(--line) 55%,transparent);box-shadow:0 6px 20px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.45);border-radius:999px}
+      .preset{border-radius:20px}
+      button:active{transform:scale(.98)}
+      .pay-btn,.action-btn:not(.secondary){background:color-mix(in srgb,var(--accent) 82%,transparent);color:var(--accent-ink)}
+      nav{backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);background:color-mix(in srgb,var(--surface) 58%,transparent)}
+
+      /* glass-panels */
+      .card,.result,.preset-card,section.card{background:color-mix(in srgb,var(--surface) 28%,transparent)!important;backdrop-filter:blur(14px) saturate(180%);-webkit-backdrop-filter:blur(14px) saturate(180%);border:1px solid color-mix(in srgb,var(--line) 50%,transparent);box-shadow:0 10px 30px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.45)}
+      .note{background:color-mix(in srgb,var(--surface) 72%,transparent)}
+      /* button-center */
+      button{display:inline-flex;align-items:center;justify-content:center;text-align:center}
+
+      /* preset-small-below */
+      .preset{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+      .preset small{display:block;margin-top:2px}
+      input[type="date"],input[type="time"]{text-align:center}
+
+      /* stepper-center */
+      .stepper{display:flex;align-items:center;justify-content:center;gap:10px}
+      .stepper .value{text-align:center;min-width:90px}
+      .inputs .field{text-align:center}
+      .inputs input{margin-left:auto;margin-right:auto;display:block}
+
+      /* tab-column-fix */
+      .traffic-tab,.dir-btn,.preset{flex-direction:column!important;align-items:center;justify-content:center;text-align:center;white-space:normal}
+      .traffic-tab small,.dir-btn small{display:block;width:100%;text-align:center}
+      input[type="date"],input[type="time"]{text-align:center;text-align-last:center}
+      input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date-and-time-value{text-align:center}
     </style>
   </head>
   <body>
+    <div class="theme-deco" id="themeDeco" aria-hidden="true"></div>
     <main>
       <h1>TimeMasterhk</h1>
       <p class="sub">幾點要出門？揀去邊、入開始時間，即刻計好幾點開始準備、幾點出門。仲可以喺「交通實況」查九巴、城巴、地鐵、輕鐵、小巴、電車同渡輪嘅到站實況同車費，睇下一班車趕唔趕得切，要俾幾多錢。</p>
 
+      <nav style="display:flex;gap:8px;margin:0 0 14px">
+        <button type="button" class="theme-btn" id="navHome" aria-pressed="true">主畫面</button>
+        <button type="button" class="theme-btn" id="navSettings" aria-pressed="false">背景與付款</button>
+      </nav>
+      <section id="settingsPage" hidden>
+        <h2>背景與付款</h2>
+      <div class="theme-picker" role="group" aria-label="更換背景">
+        <span class="tp-label">🎨 背景</span>
+        <button type="button" class="theme-btn" data-theme-btn="default">預設</button>
+        <button type="button" class="theme-btn" data-theme-btn="candy">🍬 糖果</button>
+        <button type="button" class="theme-btn" data-theme-btn="rainbow">🌈 彩虹</button>
+        <button type="button" class="theme-btn" data-theme-btn="ocean">🌊 海洋</button>
+        <button type="button" class="theme-btn" data-theme-btn="mint">🌿 薄荷</button>
+        <button type="button" class="theme-btn" data-theme-btn="sunset">🌅 日落</button>
+        <button type="button" class="theme-btn" data-theme-btn="sakura">🌸 櫻花</button>
+        <button type="button" class="theme-btn" data-theme-btn="galaxy">🌌 星空</button>
+        <button type="button" class="theme-btn" data-theme-btn="lemon">🍋 檸檬黃</button>
+        <button type="button" class="theme-btn" data-theme-btn="lavender">💜 薰衣草</button>
+        <button type="button" class="theme-btn" data-theme-btn="peach">🍑 蜜桃</button>
+        <button type="button" class="theme-btn" data-theme-btn="sky">☁️ 天空藍</button>
+        <button type="button" class="theme-btn" data-theme-btn="lime">🍏 青檸</button>
+        <button type="button" class="theme-btn" data-theme-btn="coral">🪸 珊瑚紅</button>
+        <button type="button" class="theme-btn" data-theme-btn="christmas">🎄 聖誕</button>
+        <button type="button" class="theme-btn" data-theme-btn="newyear">🧧 新年</button>
+        <button type="button" class="theme-btn" data-theme-btn="halloween">🎃 萬聖節</button>
+        <button type="button" class="theme-btn" data-theme-btn="midautumn">🥮 中秋節</button>
+        <button type="button" class="theme-btn" data-theme-btn="dragonboat">🐉 端午節</button>
+        <button type="button" class="theme-btn" data-theme-btn="easter">🐰 復活節</button>
+        <button type="button" class="theme-btn" data-theme-btn="fathersday">👔 父親節</button>
+        <button type="button" class="theme-btn" data-theme-btn="mothersday">💐 母親節</button>
+      </div>
+      <div class="ad-banner" id="adBanner">
+        <strong>廣告</strong><br>呢度會顯示廣告，支持 TimeMasterhk 免費使用。
+        <div class="row" style="display:flex;justify-content:center;margin-top:8px"><button type="button" class="pay-btn" id="removeAdsBtn">HK$28 解鎖免廣告</button></div>
+      </div>
+      <div class="custom-bg" id="customBg">
+        <strong>🎨 自訂背景（付費功能）</strong>
+        <div class="lock-note" id="customBgNote">🔒 解鎖後可以自己揀背景顏色同卡片顏色，一次付費 HK$18，永久使用。</div>
+        <div class="row">
+          <label>背景 <input type="color" id="customBgColor" value="#ffe4f1" disabled></label>
+          <label>卡片 <input type="color" id="customCardColor" value="#ffffff" disabled></label>
+          <button type="button" class="pay-btn" id="unlockCustomBg">HK$18 解鎖自訂背景</button>
+        </div>
+      </div>
+      <div class="custom-bg" id="bundleBox" style="border-style:solid">
+        <strong>⭐ 套裝優惠</strong>
+        <div class="lock-note">自訂背景（HK$18）＋免廣告（HK$28）一齊買，套裝價 <strong>HK$28</strong>，包自訂背景同免廣告，一次付費永久使用。</div>
+        <div class="row"><button type="button" class="pay-btn" id="bundleBtn">HK$28 解鎖套裝</button></div>
+      </div>
+      </section>
+      <section id="homePage">
       <div role="group" aria-label="揀去邊">
         <div class="presets">
           <button type="button" class="preset" data-preset="school" aria-pressed="true">返學校<small>上堂唔遲到</small></button>
@@ -320,6 +455,15 @@
         <ul class="timeline" id="timeline"></ul>
       </section>
 
+      <section class="card" aria-label="常用同分享">
+        <h2>常用路線與分享</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="theme-btn" id="favRouteBtn">收藏而家設定</button>
+          <button type="button" class="theme-btn" id="loadFavBtn">載入收藏</button>
+          <button type="button" class="theme-btn" id="shareBtn">一㩒分享時間表</button>
+        </div>
+        <p class="lock-note" id="favNote">收藏會記住開始時間；分享會用手機分享選單，冇就複製文字。交通資料離線時會顯示上次更新時間提示。</p>
+      </section>
       <section class="card" aria-label="交通實況">
         <h2>交通實況</h2>
         <div class="traffic-tabs" role="tablist" aria-label="揀交通工具">
@@ -587,6 +731,7 @@
 
       <p class="note"><strong>提提你：</strong>呢頁只係幫你計時間，唔會自動幫你 set 鬧鐘。計好之後，撳上面加入行事曆，或者自己喺手機時鐘 set 返「開始準備」同「出門」兩個鬧鐘。</p>
       <p class="source">到站時間來自各營運商開放數據：九巴（data.etabus.gov.hk）、城巴／地鐵／輕鐵（data.gov.hk）、專線小巴（data.etagmb.gov.hk）、港九小輪（hkkfeta.com）；電車實況由香港電車提供。數據每 15 秒自動更新，倒數每秒跳，並會按營運商伺服器時間校準手機時鐘嘅偏差；所有時間以香港時間顯示，實際到站以現場情況為準。車費方面：巴士／小巴分段車費來自運輸署公共交通路線及收費資料（經 hkbus.app 每日整理）；地鐵同輕鐵車費來自港鐵開放數據車費表（2026 年凍結票價）；電車票價按香港電車公布，渡輪票價按運輸署 2026 年 4 月 1 日起嘅票價表。實際車費以營運商公布為準，小童、學生、長者同樂悠咭等優惠另計。</p>
+      </section>
     </main>
 
     <script>
@@ -1219,7 +1364,19 @@
         el.textContent = msg;
         el.className = "kmb-status" + (isError ? " error" : "");
       }
-      function jsonFetch(url, timeoutMs) { return fetchJson(url, timeoutMs); }
+      function jsonFetch(url, timeoutMs) {
+        if (url.indexOf("data.etagmb.gov.hk") === -1) return fetchJson(url, timeoutMs);
+        var bust = url + (url.indexOf("?") > -1 ? "&" : "?") + "_=" + Date.now();
+        function plain(u) { return fetch(u, { method: "GET" }).then(function(r){ if(!r.ok) throw new Error("http "+r.status); return r.json(); }); }
+        return plain(bust).catch(function(){
+          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp) {
+            return window.Capacitor.Plugins.CapacitorHttp.get({ url: url }).then(function(r){ return typeof r.data === "string" ? JSON.parse(r.data) : r.data; });
+          }
+          return plain("https://api.allorigins.win/raw?url=" + encodeURIComponent(url));
+        }).catch(function(){
+          return plain("https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(url));
+        });
+      }
 
       /* ---------- 車費 ----------
          巴士／小巴：運輸署路線及收費資料（經 hkbus.app 每日整理，瀏覽器直接讀取），
@@ -2379,6 +2536,32 @@
         }
       });
       window.addEventListener("online", function () { refreshTraffic(trafficNow); });
+    </script>
+
+    <script>
+      (function(){var k='timemasterhk-theme';var deco={christmas:['🎄','🎅','🦌','⛄','🎁','🔔','⭐','❄️'],newyear:['🧧','🏮','🐲','🧨','🍊','🎆','💰','🐴'],halloween:['🎃','👻','🦇','🕷️','💀','🍬','🌙','🕸️'],candy:['🍬','🍭','🧁','🍩'],rainbow:['🌈','☁️','⭐','🦄'],ocean:['🌊','🐠','🐚','🦀'],sakura:['🌸','🌸','🦋','🍡'],galaxy:['⭐','🌙','🚀','🪐'],midautumn:['🥮','🌕','🐰','🏮','⭐','🍵'],dragonboat:['🐉','🚣','🍙','🌊','🥁','🎋'],easter:['🐰','🥚','🌷','🐣','🦋','🌼'],fathersday:['👔','👨','🏆','☕','🎩','💙'],mothersday:['💐','🌹','👩','💗','🌸','🎀']};function apply(t){var d=document.getElementById('themeDeco');if(d){var arr=deco[t]||[];d.innerHTML=arr.map(function(e,i){return '<span style="left:'+(4+i*12)+'%;top:'+(3+(i%3)*8)+'%'+'">'+e+'</span><span style="right:'+(3+i*11)+'%;bottom:'+(4+(i%2)*7)+'%'+'">'+e+'</span>'}).join('')}if(t&&t!=='default')document.body.dataset.theme=t;else delete document.body.dataset.theme;document.querySelectorAll('[data-theme-btn]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.themeBtn===(t||'default')))});}var saved=null;try{saved=localStorage.getItem(k)}catch(e){}apply(saved||'default');document.querySelectorAll('[data-theme-btn]').forEach(function(b){b.addEventListener('click',function(){var t=b.dataset.themeBtn;apply(t);try{localStorage.setItem(k,t)}catch(e){}})});})();
+
+      (function(){var unlocked=false;try{unlocked=localStorage.getItem('timemasterhk-custom-bg-unlocked')==='1'}catch(e){}
+      var bg=document.getElementById('customBgColor'),card=document.getElementById('customCardColor'),btn=document.getElementById('unlockCustomBg'),note=document.getElementById('customBgNote');
+      function applyCustom(){if(!unlocked)return;document.body.style.background=bg.value;document.documentElement.style.setProperty('--surface',card.value);try{localStorage.setItem('timemasterhk-custom-bg',bg.value);localStorage.setItem('timemasterhk-custom-card',card.value)}catch(e){}}
+      function setUnlocked(){bg.disabled=false;card.disabled=false;btn.textContent='已解鎖 ✓';btn.disabled=true;note.textContent='✅ 已解鎖：揀顏色即時生效，會自動記住。';try{var b=localStorage.getItem('timemasterhk-custom-bg'),c=localStorage.getItem('timemasterhk-custom-card');if(b)bg.value=b;if(c)card.value=c}catch(e){}applyCustom()}
+      if(unlocked)setUnlocked();
+      bg.addEventListener('input',applyCustom);card.addEventListener('input',applyCustom);
+      btn.addEventListener('click',function(){alert('付費解鎖即將推出：上架 App Store 後會透過 Apple 內購 HK$18 一次付費解鎖，唔會喺呢度收錢。');});})();
+
+      (function(){var free=false;try{free=localStorage.getItem('timemasterhk-ad-free')==='1'}catch(e){}var b=document.getElementById('adBanner'),btn=document.getElementById('removeAdsBtn');if(free&&b)b.hidden=true;if(btn)btn.addEventListener('click',function(){alert('免廣告即將推出：上架 App Store 後會透過 Apple 內購 HK$28 一次付費解鎖，永久免廣告，唔會喺呢度收錢。');});})();
+
+      (function(){var b=document.getElementById('bundleBtn');if(b)b.addEventListener('click',function(){alert('套裝即將推出：上架 App Store 後會透過 Apple 內購 HK$28 一次付費，同時解鎖自訂背景同免廣告，唔會喺呢度收錢。');});})();
+
+      (function(){var h=document.getElementById('homePage'),st=document.getElementById('settingsPage'),nh=document.getElementById('navHome'),ns=document.getElementById('navSettings');function show(settings){h.hidden=settings;st.hidden=!settings;nh.setAttribute('aria-pressed',String(!settings));ns.setAttribute('aria-pressed',String(settings));window.scrollTo(0,0)}nh.addEventListener('click',function(){show(false)});ns.addEventListener('click',function(){show(true)});})();
+
+      (function(){try{var k='timemasterhk-inputs';var ids=['dateInput','startTime'];ids.forEach(function(id){var el=document.getElementById(id);if(!el)return;var saved=JSON.parse(localStorage.getItem(k)||'{}');if(saved[id]&&id!=='dateInput')el.value=saved[id];el.addEventListener('change',function(){var o=JSON.parse(localStorage.getItem(k)||'{}');o[id]=el.value;localStorage.setItem(k,JSON.stringify(o))})})}catch(e){}})();
+
+      (function(){var note=document.getElementById('favNote');
+      document.getElementById('favRouteBtn').addEventListener('click',function(){var t=document.getElementById('startTime');try{localStorage.setItem('timemasterhk-fav',JSON.stringify({startTime:t?t.value:''}))}catch(e){}note.textContent='已收藏而家設定。';});
+      document.getElementById('loadFavBtn').addEventListener('click',function(){try{var o=JSON.parse(localStorage.getItem('timemasterhk-fav')||'{}');if(o.startTime){document.getElementById('startTime').value=o.startTime;document.getElementById('startTime').dispatchEvent(new Event('change',{bubbles:true}));note.textContent='已載入收藏。'}else note.textContent='未有收藏，先㩒收藏而家設定。'}catch(e){}});
+      document.getElementById('shareBtn').addEventListener('click',async function(){var txt=document.body.innerText.slice(0,500);try{if(navigator.share)await navigator.share({title:'TimeMasterhk',text:txt});else{await navigator.clipboard.writeText(txt);note.textContent='已複製時間表，可以貼俾朋友。'}}catch(e){}});
+      window.addEventListener('offline',function(){note.textContent='而家離線，交通資料可能係上次更新，連返網會自動更新。'});})();
     </script>
   </body>
 </html>
